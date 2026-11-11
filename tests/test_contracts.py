@@ -351,7 +351,8 @@ class ContractTest(unittest.TestCase):
             for i in range(1, 13)
         ]
         espontaneo = build_prompt(Archetype.ESPONTANEO, donors, round_number=1)
-        self.assertIn("PROIBIDO usar os termos CTA, CRO, conversão", espontaneo)
+        self.assertIn("PROIBIDO usar os termos CTA, conversão", espontaneo)
+        self.assertIn("Siglas de registro profissional (CRO/CRM) são permitidas", espontaneo)
         self.assertIn("`adjustment_instruction`", espontaneo)
         self.assertIn("Não cite ferramentas", espontaneo)
         self.assertIn("não repita o texto de `visual_problem`", espontaneo)

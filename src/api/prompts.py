@@ -53,11 +53,12 @@ def _schema_for_archetype(model, archetype: Archetype) -> dict[str, Any]:
 
 def _anti_jargon_rule() -> str:
     return (
-        "- PROIBIDO usar os termos CTA, CRO, conversão, retenção de scroll, "
+        "- PROIBIDO usar os termos CTA, conversão, retenção de scroll, "
         "hierarquia tipográfica, assets e fricção em `free_reaction`, `evidence`, "
         "`praise`, `visual_problem` e `adjustment_instruction`. Escreva como dono "
         "de negócio falando no balcão: diga o que está errado e o que fazer, sem "
-        "nome técnico de agência."
+        "nome técnico de agência. Siglas de registro profissional (CRO/CRM) são "
+        "permitidas apenas em contexto de saúde."
     )
 
 
@@ -69,9 +70,10 @@ def _visual_fix_rule() -> str:
         "recomendação genérica nesse campo.\n"
         "- `adjustment_instruction` deve ser uma ação prática de design e "
         "comunicação visual da oferta, aplicável em qualquer ferramenta ou "
-        "suporte (WhatsApp, panfleto, encarte, story, PDF ou arte gráfica). "
-        "Não cite ferramentas, não use siglas e não repita o texto de "
-        "`visual_problem`."
+        "suporte (panfleto, encarte, story, PDF ou arte gráfica). Não cite "
+        "ferramentas de design; em `channel`, pode citar WhatsApp, @, telefone, "
+        "bairro/morada ou tiqueteira. Não use siglas de marketing e não repita o "
+        "texto de `visual_problem`."
     )
 
 
@@ -137,7 +139,9 @@ def _identity_rule() -> str:
         "- IDENTIDADE LEGAL: NUNCA peça CNPJ, razão social ou endereço na arte. "
         "Para `identidade_legal`, oriente sinais humanos e comerciais de confiança: "
         "@ do perfil oficial, telefone/WhatsApp, produtora/casa de shows ou onde "
-        "encontrar/comprar o produto."
+        "encontrar/comprar o produto. Em saúde/estética médica, aceite o nome da "
+        "clínica por extenso e o registro do responsável (CRO/CRM) como "
+        "identificação, sem pedir CNPJ."
     )
 
 

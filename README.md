@@ -43,7 +43,7 @@ A plateia não é um chute. O motor combina dados oficiais do IBGE — Censo 202
 
 | Faz agora | Fica para depois |
 |---|---|
-| Imagem estática (PNG/JPG/WEBP) | Legenda, destino, vídeo, carrossel e stories |
+| Imagem estática (PNG/JPG/WEBP), com legenda/contexto como apoio | Destino pós-clique, vídeo, carrossel e stories |
 | Faixa etária, renda em SM e UF/região | Mais filtros e granularidade geográfica |
 | 3 barreiras de compra | Benchmarks por categoria |
 | 12 doadores + auditoria de medoides | Mais personas e experimentos |
@@ -194,7 +194,7 @@ A suavização estatística da v0.2-MVP está implementada: prior empírico de 1
 ### Limitações conhecidas
 
 - A nota do LLM é diagnóstica; não é uma previsão calibrada de conversão.
-- O MVP avalia a arte estática; a legenda do post e o contexto da oferta são opcionais, entram apenas como contexto para o LLM e não são tratados como parte visível da arte. Destino e comentários não entram.
+- O MVP avalia a arte estática; a legenda do post e o contexto da oferta são opcionais, entram apenas como contexto para o LLM e não são tratados como parte visível da arte. Destino pós-clique, checkout, marketplace, comentários reais e prints de avaliação não entram; canal e prova social são avaliados apenas pelos sinais visíveis na arte ou declarados no contexto.
 - A TIC não tem resolução estadual; o comportamento digital é regional.
 - A amostra pode exigir fallback; o semáforo mostra isso.
 - A cobertura do lote LLM é menor que 100%; a UI precisa deixar isso claro.

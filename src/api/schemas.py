@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 from .taxonomy import ARCHETYPE_OBJECTIONS, ObjectionId
 
-FORBIDDEN_WORDS = re.compile(r"\b(?:cta|cro|assets)\b", re.IGNORECASE)
+FORBIDDEN_WORDS = re.compile(r"\b(?:cta|assets)\b", re.IGNORECASE)
 FORBIDDEN_PHRASES = (
     "conversão",
     "retenção de scroll",

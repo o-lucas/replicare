@@ -5,7 +5,7 @@ from typing import Any
 
 from api.orchestrator import CallOutcome, _aggregate, _sanitize_health_price_fix
 from api.prompts import build_prompt, is_health_context
-from api.schemas import Archetype
+from api.schemas import Archetype, PracticalFix
 
 
 def _donor(persona_id: str) -> dict[str, Any]:
@@ -53,6 +53,17 @@ class HealthContextTest(unittest.TestCase):
         self.assertIn("NÃO exija preço exato", prompt)
         self.assertIn("Consulte condições de avaliação", prompt)
         self.assertIn("formas de pagamento permitidas", prompt)
+
+    def test_health_professional_registration_is_not_rejected_as_jargon(self):
+        fix = PracticalFix.model_validate(
+            {
+                "objection_id": "confianca_institucional",
+                "axis": "visual",
+                "visual_problem": "O logo está pequeno e sem o nome da clínica por extenso.",
+                "adjustment_instruction": "Escreva o nome da clínica e inclua um selo curto com o CRO do responsável.",
+            }
+        )
+        self.assertIn("CRO", fix.adjustment_instruction)
 
     def test_health_sanitizer_replaces_fixed_price_with_evaluation_conditions(self):
         sanitized = _sanitize_health_price_fix(_price_fix(), None, None)
