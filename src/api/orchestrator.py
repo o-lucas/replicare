@@ -19,6 +19,7 @@ from .prompts import (
     build_prompt,
     build_single_prompt,
     caption_has_sales_signal,
+    is_health_context,
     is_launch_context,
 )
 from .schemas import FORBIDDEN_ECOMMERCE_PHRASES, Archetype, LLMBatch, PersonaResult
@@ -227,6 +228,80 @@ def _sanitize_launch_fix(fix: dict, caption: str | None, offer_context: str | No
         "adjustment_instruction": (
             "Destaque o volume (ml), o tamanho ou o benefício principal perto das "
             "embalagens; se a marca não define o valor de venda, não invente."
+        ),
+    }
+
+
+_HEALTH_PRICE_IDS = frozenset(
+    {
+        ObjectionId.PRECO_AUSENTE.value,
+        ObjectionId.PRECO_PERCEBIDO.value,
+        ObjectionId.PARCELAMENTO.value,
+    }
+)
+_HEALTH_PRICE_TITLES = {
+    ObjectionId.PRECO_AUSENTE.value: "Falta indicar como consultar as condições de avaliação",
+    ObjectionId.PRECO_PERCEBIDO.value: "O valor do procedimento não deve ser o foco",
+    ObjectionId.PARCELAMENTO.value: "Faltam condições de pagamento permitidas",
+}
+_HEALTH_PRICE_DESCRIPTIONS = {
+    ObjectionId.PRECO_AUSENTE.value: "Condições de avaliação ou de pagamento não informadas.",
+    ObjectionId.PRECO_PERCEBIDO.value: "O valor do procedimento não deve ser o foco da comunicação.",
+    ObjectionId.PARCELAMENTO.value: "Formas de pagamento permitidas pela clínica não estão claras.",
+}
+
+
+def _has_health_context(outcomes: list[CallOutcome], caption: str | None, offer_context: str | None) -> bool:
+    if is_health_context(caption, offer_context):
+        return True
+    for outcome in outcomes:
+        if outcome.status != "ok" or not outcome.batch:
+            continue
+        for persona in outcome.batch.get("personas", []):
+            texts = [str(persona.get("free_reaction") or ""), str(persona.get("praise") or "")]
+            texts.extend(str(item.get("evidence") or "") for item in persona.get("objections", []))
+            if is_health_context(" ".join(texts), None):
+                return True
+    return False
+
+
+def _apply_health_price_titles(item: dict, health_context: bool) -> None:
+    if not health_context:
+        return
+    objection_id = str(item.get("objection_id") or "")
+    if title := _HEALTH_PRICE_TITLES.get(objection_id):
+        item["titulo"] = title
+    if description := _HEALTH_PRICE_DESCRIPTIONS.get(objection_id):
+        item["descricao"] = description
+
+
+def _sanitize_health_price_fix(
+    fix: dict,
+    caption: str | None,
+    offer_context: str | None,
+    health_context: bool = False,
+) -> dict:
+    objection_id = str(fix.get("objection_id") or "")
+    if objection_id not in _HEALTH_PRICE_IDS:
+        return fix
+    text = f"{fix.get('visual_problem', '')} {fix.get('adjustment_instruction', '')}"
+    if not health_context and not is_health_context(f"{caption or ''} {offer_context or ''} {text}", None):
+        return fix
+    if objection_id == ObjectionId.PARCELAMENTO.value:
+        return {
+            **fix,
+            "visual_problem": "A arte não informa as formas de pagamento permitidas pela clínica.",
+            "adjustment_instruction": (
+                "Informe apenas as formas de pagamento permitidas pela clínica, sem valor fixo de procedimento."
+            ),
+        }
+    return {
+        **fix,
+        "visual_problem": "A arte não indica como o paciente pode consultar as condições de avaliação.",
+        "adjustment_instruction": (
+            'Inclua uma chamada discreta como "Consulte condições de avaliação" e, '
+            "se houver, formas de pagamento permitidas. Não divulgue preço fixo de "
+            "procedimento."
         ),
     }
 
@@ -590,6 +665,7 @@ def _aggregate(
     for outcome in outcomes:
         by_arch[outcome.archetype].append(outcome)
     donors_by_persona = {d["persona_id"]: d for d in donors}
+    health_context = _has_health_context(outcomes, caption, offer_context)
 
     per_archetype: dict[str, dict] = {}
     positive_candidates_by_archetype: dict[str, list[dict]] = {}
@@ -618,6 +694,8 @@ def _aggregate(
                     target["frequencia"] += item["frequencia"] / len(obj_maps)
                     target["severidade"] += item["severidade"] / len(obj_maps)
             top = _top_three(combined)
+            for item in top:
+                _apply_health_price_titles(item, health_context)
         else:
             top = []
         combined_by_archetype[archetype.value] = combined
@@ -846,12 +924,14 @@ def _aggregate(
     fixes_by_objection = _top_fixes_index(outcomes)
     for item in top_overall:
         item["evidencia"] = _representative_evidence(item["objection_id"], outcomes, final_score, donors_by_persona, uf)
+        _apply_health_price_titles(item, health_context)
         if item.get("family") == "channel_identity":
             fix = _channel_identity_fix(item["objection_id"], caption)
             fix = _sanitize_ecommerce_fix(fix)
         else:
             fix = _sanitize_identity_fix(fixes_by_objection.get(item["objection_id"], {}))
             fix = _sanitize_launch_fix(fix, caption, offer_context)
+            fix = _sanitize_health_price_fix(fix, caption, offer_context, health_context)
             fix = _sanitize_caption_cta_fix(fix, caption)
             fix = _sanitize_ecommerce_fix(fix)
         item["axis"] = _default_axis(item["objection_id"])

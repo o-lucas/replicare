@@ -46,6 +46,12 @@ const MEI_LABELS = {
   adequacao_publico: 'A oferta não fala com o público escolhido',
 };
 
+const HEALTH_LABELS = {
+  preco_ausente: 'Falta indicar como consultar as condições de avaliação',
+  preco_percebido: 'O valor do procedimento não deve ser o foco',
+  parcelamento: 'Faltam condições de pagamento permitidas',
+};
+
 const ACTIONS = {
   preco_percebido: 'Inclua o valor total e o que está incluído antes do clique.',
   preco_ausente: 'Inclua no rodapé: “A partir de R$ X — [condição]”.',
@@ -63,6 +69,15 @@ const ACTIONS = {
   hierarquia_visual: 'Destaque primeiro “o que é · quando · onde”; reduza o que é secundário.',
   legibilidade_mobile: 'Aumente o corpo de data/local e teste a leitura no celular.',
   adequacao_publico: 'Ajuste a linguagem e a referência para o público escolhido.',
+};
+
+const HEALTH_ACTIONS = {
+  preco_ausente:
+    'Inclua: “Consulte condições de avaliação” ou as formas de pagamento permitidas; não divulgue valor fixo de procedimento.',
+  preco_percebido:
+    'Não destaque o valor do procedimento; use “Consulte condições de avaliação”.',
+  parcelamento:
+    'Informe apenas as formas de pagamento permitidas pela clínica, sem valor fixo de procedimento.',
 };
 
 const EVENT_DESCRIPTIONS = {
@@ -90,6 +105,12 @@ const LAUNCH_ACTIONS = {
     'Destaque o volume (ml), o tamanho ou o benefício principal perto das embalagens; se a marca não define o valor de venda, não invente.',
 };
 
+function isHealthContext(text) {
+  return /cl[ií]nica|consult[oó]rio|odont|dentista|implante|ortodont|periodont|dermatolog|fisioterap|psic[oó]log|nutricion|m[eé]dic[oa]|cirurgia|procedimento|harmoniza(?:ção|cao)|est[eé]tica m[eé]dica|\b(?:cro|crm|cfo|cfm)\b|sa[uú]de/i.test(
+    text || ''
+  );
+}
+
 function isEventContext(text) {
   return /evento|show|música|musica|ingresso|festival|turnê|turne/i.test(text || '');
 }
@@ -101,6 +122,7 @@ function isLaunchContext(text) {
 }
 
 function actionFor(id, context) {
+  if (isHealthContext(context) && HEALTH_ACTIONS[id]) return HEALTH_ACTIONS[id];
   if (isEventContext(context) && EVENT_ACTIONS[id]) return EVENT_ACTIONS[id];
   if (isLaunchContext(context) && LAUNCH_ACTIONS[id]) return LAUNCH_ACTIONS[id];
   return ACTIONS[id];
@@ -297,8 +319,15 @@ function objectionDescription(item, context) {
   return item.descricao;
 }
 
-function labelFor(id) {
+function labelFor(id, context) {
+  if (isHealthContext(context) && HEALTH_LABELS[id]) return HEALTH_LABELS[id];
   return MEI_LABELS[id] || id;
+}
+
+function itemTitle(item, context) {
+  if (item.family === 'channel_identity') return item.titulo || labelFor(item.objection_id, context);
+  if (isHealthContext(context) && HEALTH_LABELS[item.objection_id]) return HEALTH_LABELS[item.objection_id];
+  return item.titulo || labelFor(item.objection_id, context);
 }
 
 function renderTopThree(items, context) {
@@ -316,7 +345,7 @@ function renderTopThree(items, context) {
     const conditional = frequency > 0 ? Number(item.severidade || 0) / frequency : 0;
     const severity = conditional >= 2.5 ? 'alta' : (conditional >= 1.5 ? 'media' : 'baixa');
     const severityLabel = severity === 'alta' ? 'Alta' : (severity === 'media' ? 'Média' : 'Baixa');
-    const title = item.titulo || labelFor(item.objection_id);
+    const title = itemTitle(item, context);
     const main = el('div', 'fix-step-main');
     main.appendChild(el('h4', 'fix-step-title', title));
     main.appendChild(el('span', `severity ${severity}`, `${severityLabel} gravidade · Citado por ${pct(frequency)}`));
@@ -415,7 +444,7 @@ function renderCriteriaTable(map, positives, highlights, context) {
     if (topItems.length) {
       const list = el('ul', 'barreira-lista');
       for (const item of topItems) {
-        list.appendChild(el('li', null, item.titulo || labelFor(item.objection_id)));
+        list.appendChild(el('li', null, itemTitle(item, context)));
       }
       badCell.appendChild(list);
     } else {

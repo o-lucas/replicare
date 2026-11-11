@@ -55,6 +55,7 @@ A taxonomia é **fechada e separada por barreira de compra**: cada barreira só 
 - O agregador usa `praise` como fala positiva e a evidência da objeção mais severa como fala negativa nos destaques.
 - A chamada de lote pode retornar até 3 `top_fixes` na raiz, um por `objection_id`, com `axis` (`offer`, `visual` ou `channel`), `visual_problem` e `adjustment_instruction`. Use no máximo um item por eixo, na ordem oferta/condição, visual/leitura e canal/ação. Os ajustes ficam fora das 12 personas para não inflar o lote.
 - No Top-3 global, `identidade_legal`, `atendimento` e `cta_ausente` formam a família **Canal & Identificação** e são fundidos em um único cartão quando mais de um aparece. O cartão pede uma faixa única de rodapé com @ oficial, WhatsApp e bairro/morada, em vez de repetir contato e localização em passos separados.
+- Em contexto de saúde/estética médica, `preco_ausente`, `preco_percebido` e `parcelamento` não pedem valor fixo de procedimento. A orientação é “Consulte condições de avaliação” e formas de pagamento permitidas; o título do relatório também muda para não sugerir que o preço deveria estar na arte.
 - `adjustment_instruction` é agnóstica de ferramenta e de canal: descreve design e comunicação visual da oferta, sem citar Canva, Instagram, WhatsApp ou anúncio pago.
 - Cada ajuste resolve apenas a própria objeção: preço/lote/condição não inclui convite para clicar ou comprar; `cta_ausente` não repete preço ou condição.
 - Nunca peça CNPJ, razão social ou endereço na arte; use @ oficial, contato, produtora ou ponto de venda.

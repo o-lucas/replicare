@@ -97,6 +97,41 @@ def is_launch_context(caption: str | None, offer_context: str | None) -> bool:
     )
 
 
+_HEALTH_CONTEXT = re.compile(
+    r"cl[ií]nica|consult[oó]rio|odont|dentista|implante|ortodont|periodont|"
+    r"dermatolog|fisioterap|psic[oó]log|nutricion|m[eé]dic[oa]|cirurgia|"
+    r"procedimento|harmoniza(?:ção|cao)|est[eé]tica m[eé]dica|"
+    r"\b(?:cro|crm|cfo|cfm)\b|sa[uú]de",
+    re.IGNORECASE,
+)
+
+
+def is_health_context(caption: str | None, offer_context: str | None) -> bool:
+    text = f"{caption or ''} {offer_context or ''}"
+    return bool(_HEALTH_CONTEXT.search(text))
+
+
+def _regulated_health_rule(archetype: Archetype, caption: str | None, offer_context: str | None) -> str:
+    if archetype != Archetype.COMPETITIVO:
+        return ""
+    if is_health_context(caption, offer_context):
+        return (
+            "- CONTEXTO REGULADO DE SAÚDE/ESTÉTICA MÉDICA detectado: NÃO exija "
+            "preço exato, valor de procedimento ou faixa de preço. Em "
+            "`preco_ausente`, `preco_percebido` ou `parcelamento`, oriente a indicar "
+            '"Consulte condições de avaliação" e, se houver, formas de pagamento '
+            "permitidas. Em parcelamento, não informe valor de parcela do "
+            "procedimento. Nunca sugira valor fixo de cirurgia/procedimento."
+        )
+    return (
+        "- SERVIÇOS REGULADOS DE SAÚDE/ESTÉTICA MÉDICA: se a imagem ou o "
+        "contexto indicarem clínica, consultório, odontologia, implante, estética "
+        "médica ou procedimento regulado, NÃO exija preço fixo nem faixa de valor; "
+        'oriente "Consulte condições de avaliação" ou formas de pagamento permitidas, '
+        "sem valor de parcela ou de procedimento."
+    )
+
+
 def _identity_rule() -> str:
     return (
         "- IDENTIDADE LEGAL: NUNCA peça CNPJ, razão social ou endereço na arte. "
@@ -370,6 +405,7 @@ def build_prompt(
     independent_score_rule = _independent_score_rule(archetype)
     universal_rule = _universal_art_direction_rule()
     budget_rule = _budget_rule(archetype)
+    health_rule = _regulated_health_rule(archetype, caption, offer_context)
     return f"""{ARCHETYPE_INSTRUCTIONS[archetype]}
 
 {universal_rule}
@@ -412,6 +448,7 @@ REGRAS:
 - `evidence` deve citar o que na arte justifica a objeção, em primeira pessoa e de forma curta.
 - Adapte identidade legal, garantia e atendimento ao contexto da oferta. Para evento/show, cobre produtora, casa de shows ou tiqueteira oficial; não exija CNPJ nem política de troca de produto.
 {price_rule}
+{health_rule}
 {anti_jargon}
 {visual_fix}
 {fix_list}
@@ -453,6 +490,7 @@ def build_single_prompt(
     independent_score_rule = _independent_score_rule(archetype)
     universal_rule = _universal_art_direction_rule()
     budget_rule = _budget_rule(archetype)
+    health_rule = _regulated_health_rule(archetype, caption, offer_context)
     return f"""MODO: MEDOIDE 1:1
 {ARCHETYPE_INSTRUCTIONS[archetype]}
 
@@ -496,6 +534,7 @@ REGRAS:
 - `evidence` deve citar o que na arte justifica a objeção, em primeira pessoa e de forma curta.
 - Adapte identidade legal, garantia e atendimento ao contexto da oferta. Para evento/show, cobre produtora, casa de shows ou tiqueteira oficial; não exija CNPJ nem política de troca de produto.
 {price_rule}
+{health_rule}
 {anti_jargon}
 - Use a faixa de renda exatamente como informada. `1_3` é a faixa intermediária; só use "baixa renda" para `ate_1`.
 - Não presuma que o Texto do post aparece na imagem, mas use-o para não inventar falhas que ele já resolve.
