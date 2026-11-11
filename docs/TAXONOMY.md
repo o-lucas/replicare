@@ -1,0 +1,56 @@
+# Taxonomia de objeções — v0.2-MVP
+
+A taxonomia é **fechada e separada por barreira de compra**: cada barreira só pode devolver os 5 `objection_id` do seu bloco. Internamente, os blocos continuam com os nomes `Metodico`, `Competitivo` e `Espontaneo`. Texto livre não entra na agregação.
+
+## Valor e custo — `Competitivo` (6)
+
+| ID | Leitura técnica | Título no relatório (linguagem ME/MEI) |
+|---|---|---|
+| `preco_percebido` | Preço visível percebido como alto para o benefício. | O preço parece alto pelo que entrega |
+| `preco_ausente` | Preço, lote ou condição de ingresso não informados. | Falta dizer quanto custa |
+| `frete` | Frete pesa no total ou não está claro. | O frete encarece ou não está claro |
+| `prazo_entrega` | Prazo incerto ou longo. | Não dá para saber quando chega |
+| `parcelamento` | Falta parcelamento ou condição não está clara. | Falta dizer se dá para parcelar |
+| `pix_desconto` | Pix mencionado sem vantagem percebida. | O Pix não mostra vantagem |
+
+## Confiança e segurança — `Metodico` (5)
+
+| ID | Leitura técnica | Título no relatório (linguagem ME/MEI) |
+|---|---|---|
+| `confianca_institucional` | Selos, reputação e sinais de segurança da loja. | Falta sinal de que a loja é confiável |
+| `identidade_legal` | CNPJ, razão social, endereço e sinais de existência legal. | Falta mostrar quem está vendendo |
+| `garantia` | Falta garantia, troca ou reembolso. | Falta dizer se tem troca ou reembolso |
+| `prova_social` | Faltam avaliações, clientes, prints ou provas sociais. | Falta mostrar clientes ou avaliações |
+| `atendimento` | Canais de atendimento não estão claros. | Falta dizer como falar com você |
+
+## Clareza e atenção — `Espontaneo` (5)
+
+| ID | Leitura técnica | Título no relatório (linguagem ME/MEI) |
+|---|---|---|
+| `clareza_oferta` | Não fica claro o que está sendo vendido. | Não dá para entender de cara o que você vende |
+| `cta_ausente` | Chamada para ação fraca ou ausente. | Falta dizer onde comprar ou clicar |
+| `hierarquia_visual` | A informação principal não tem destaque. | Excesso de informação brigando por atenção |
+| `legibilidade_mobile` | Texto pequeno, contraste baixo ou difícil no celular. | O texto some na tela do celular |
+| `adequacao_publico` | A oferta não conversa com o recorte selecionado. | A oferta não fala com o público escolhido |
+
+**Total: 16 IDs.**
+
+## Severidade
+
+| Valor | Significado |
+|---:|---|
+| 1 | Fricção leve; não bloqueia a compra. |
+| 2 | Fricção relevante; reduz a propensão de compra. |
+| 3 | Fricção crítica; pode impedir a compra. |
+
+## Contrato
+
+- `personas` deve ter exatamente 12 itens, `P01`–`P12`.
+- `score` entre 0 e 10; maior = melhor.
+- Cada `objection_id` precisa existir no bloco da barreira de compra da chamada.
+- Ausência de preço/condição comercial usa `preco_ausente`; `preco_percebido` só vale quando o preço aparece e é percebido como alto. Ausência de Pix não é `pix_desconto`.
+- Não pode repetir `objection_id` na mesma persona.
+- `evidence` deve citar o que na arte justifica a objeção, em primeira pessoa e de forma curta.
+- Cada persona também deve retornar `ponto_positivo` (elogio/praise restrito ao domínio do arquétipo) e `ponto_negativo`: frases curtas, em primeira pessoa, com no máximo 240 caracteres cada.
+- A chamada de lote pode retornar até 4 `top_fixes` na raiz, um por `objection_id`, com `visual_problem`, `canva_instruction` e `suggested_art_text` (até 7 palavras). Os ajustes ficam fora das 12 personas para não inflar o lote.
+- Apenas o arquétipo `Espontaneo` na Rodada 1 preenche `draft_caption`; nas demais chamadas o campo é `null`.

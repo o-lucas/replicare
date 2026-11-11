@@ -1,0 +1,1713 @@
+﻿registro;var_original;codigo;rotulo;origem
+individuos;COD_REGIAO_2;1;Sudeste;dicionario
+individuos;COD_REGIAO_2;2;Nordeste;dicionario
+individuos;COD_REGIAO_2;3;Sul;dicionario
+individuos;COD_REGIAO_2;4;Norte;dicionario
+individuos;COD_REGIAO_2;5;Centro-Oeste;dicionario
+individuos;CLASSE_2015;1;A;dicionario
+individuos;CLASSE_2015;2;B;dicionario
+individuos;CLASSE_2015;3;C;dicionario
+individuos;CLASSE_2015;4;DE;dicionario
+individuos;AREA;1;Urbana;dicionario
+individuos;AREA;2;Rural;dicionario
+individuos;RENDA_FAMILIAR;1;Até R$ 1.518,00;dicionario
+individuos;RENDA_FAMILIAR;2;De R$ 1.518,01 até R$ 3.036,00;dicionario
+individuos;RENDA_FAMILIAR;3;De R$ 3.036,01 até R$ 4.554,00;dicionario
+individuos;RENDA_FAMILIAR;4;De R$ 4.554,01 até R$ 7.590,00;dicionario
+individuos;RENDA_FAMILIAR;5;De R$ 7.590,01 até R$ 15.180,00;dicionario
+individuos;RENDA_FAMILIAR;6;De R$ 15.180,01 até R$ 30.360,00;dicionario
+individuos;RENDA_FAMILIAR;7;De R$ 30.360,01 até R$ 45.540,00;dicionario
+individuos;RENDA_FAMILIAR;8;Mais de R$ 45.540,00;dicionario
+individuos;RENDA_FAMILIAR;9;Não tem renda;dicionario
+individuos;RENDA_FAMILIAR;97;Não sabe;dicionario
+individuos;RENDA_FAMILIAR;98;Não respondeu;dicionario
+individuos;COD_UF;11;RO;dicionario
+individuos;COD_UF;12;AC;dicionario
+individuos;COD_UF;13;AM;dicionario
+individuos;COD_UF;14;RR;dicionario
+individuos;COD_UF;15;PA;dicionario
+individuos;COD_UF;16;AP;dicionario
+individuos;COD_UF;17;TO;dicionario
+individuos;COD_UF;21;MA;dicionario
+individuos;COD_UF;22;PI;dicionario
+individuos;COD_UF;23;CE;dicionario
+individuos;COD_UF;24;RN;dicionario
+individuos;COD_UF;25;PB;dicionario
+individuos;COD_UF;26;PE;dicionario
+individuos;COD_UF;27;AL;dicionario
+individuos;COD_UF;28;SE;dicionario
+individuos;COD_UF;29;BA;dicionario
+individuos;COD_UF;31;MG;dicionario
+individuos;COD_UF;32;ES;dicionario
+individuos;COD_UF;33;RJ;dicionario
+individuos;COD_UF;35;SP;dicionario
+individuos;COD_UF;41;PR;dicionario
+individuos;COD_UF;42;SC;dicionario
+individuos;COD_UF;43;RS;dicionario
+individuos;COD_UF;50;MS;dicionario
+individuos;COD_UF;51;MT;dicionario
+individuos;COD_UF;52;GO;dicionario
+individuos;COD_UF;53;DF;dicionario
+individuos;SEXO;1;Masculino;dicionario
+individuos;SEXO;2;Feminino;dicionario
+individuos;FAIXA_ETARIA;1;De 10 a 15 anos;dicionario
+individuos;FAIXA_ETARIA;2;De 16 a 24 anos;dicionario
+individuos;FAIXA_ETARIA;3;De 25 a 34 anos;dicionario
+individuos;FAIXA_ETARIA;4;De 35 a 44 anos;dicionario
+individuos;FAIXA_ETARIA;5;De 45 a 59 anos;dicionario
+individuos;FAIXA_ETARIA;6;De 60 anos ou mais;dicionario
+individuos;GRAU_INSTRUCAO_1;1;Não frequentou escola;dicionario
+individuos;GRAU_INSTRUCAO_1;2;Até creche ou pré-escola incompleto;dicionario
+individuos;GRAU_INSTRUCAO_1;3;Até creche ou pré-escola completo;dicionario
+individuos;GRAU_INSTRUCAO_1;4;Classe de alfabetização – CA;dicionario
+individuos;GRAU_INSTRUCAO_1;5;Alfabetização de jovens e adultos;dicionario
+individuos;GRAU_INSTRUCAO_1;6;Primeiros anos/ciclos da EJA do Ensino Fundamental ou supletivo do 1º grau;dicionario
+individuos;GRAU_INSTRUCAO_1;7;Último ano/ciclo da EJA do Ensino Fundamental ou supletivo do 1º grau;dicionario
+individuos;GRAU_INSTRUCAO_1;8;Primeiros anos/ciclos da EJA do Ensino Médio ou supletivo do 2º grau;dicionario
+individuos;GRAU_INSTRUCAO_1;9;Último ano/ciclo da EJA do Ensino Médio ou supletivo do 2º grau;dicionario
+individuos;GRAU_INSTRUCAO_1;10;1º a 4º ano do Ensino Fundamental I, 1ª a 3ª série do Primário/1º Grau;dicionario
+individuos;GRAU_INSTRUCAO_1;11;5º ano do Ensino Fundamental I, 4ª série do Primário/1º Grau;dicionario
+individuos;GRAU_INSTRUCAO_1;12;6º a 8º ano do Fundamental II, 5ª a 7ª série do Ginásio/1º grau;dicionario
+individuos;GRAU_INSTRUCAO_1;13;9º ano do Fundamental II, 8ª série do Ginásio/1º Grau;dicionario
+individuos;GRAU_INSTRUCAO_1;14;1º e 2º ano do Ensino Médio - 1ª e 2ª série do Colegial/2º grau;dicionario
+individuos;GRAU_INSTRUCAO_1;15;3º ano do Ensino Médio - 3ª série do Colegial/2º grau;dicionario
+individuos;GRAU_INSTRUCAO_1;16;Superior incompleto;dicionario
+individuos;GRAU_INSTRUCAO_1;17;Superior completo;dicionario
+individuos;GRAU_INSTRUCAO_1;18;Especialização de nível superior;dicionario
+individuos;GRAU_INSTRUCAO_1;19;Mestrado;dicionario
+individuos;GRAU_INSTRUCAO_1;20;Doutorado;dicionario
+individuos;GRAU_INSTRUCAO_1;97;Não sabe;dicionario
+individuos;GRAU_INSTRUCAO_1;98;Não respondeu;dicionario
+individuos;ESTUD;0;Não;dicionario
+individuos;ESTUD;1;Sim;dicionario
+individuos;ESTUD;97;Não sabe;dicionario
+individuos;ESTUD;98;Não respondeu;dicionario
+individuos;APOSENT;0;Não;dicionario
+individuos;APOSENT;1;Sim;dicionario
+individuos;APOSENT;97;Não sabe;dicionario
+individuos;APOSENT;98;Não respondeu;dicionario
+individuos;PEA;1;Trabalha em atividade remunerada (na força de trabalho);dicionario
+individuos;PEA;2;Trabalha em atividade não remunerada, como ajudante (na força de trabalho);dicionario
+individuos;PEA;3;Trabalha, mas está afastado (na força de trabalho);dicionario
+individuos;PEA;4;Tomou providência para conseguir trabalho nos últimos 30 dias (na força de trabalho);dicionario
+individuos;PEA;5;Não trabalha e não procurou trabalho nos últimos 30 dias (fora da força de trabalho);dicionario
+individuos;OCUP_12;1;Trabalhador doméstico;dicionario
+individuos;OCUP_12;2;Militar do exército, da marinha, da aeronáutica,da polícia militar ou do corpo de bombeiros militar;dicionario
+individuos;OCUP_12;3;Empregado do setor privado;dicionario
+individuos;OCUP_12;4;Empregado do setor público(inclusive empresas de economia mista);dicionario
+individuos;OCUP_12;5;Empregador;dicionario
+individuos;OCUP_12;6;Conta própria;dicionario
+individuos;OCUP_12;7;Trabalhador familiar não remunerado;dicionario
+individuos;OCUP_12;97;Não sabe;dicionario
+individuos;OCUP_12;98;Não respondeu;dicionario
+individuos;OCUP_12;99;Não se aplica;dicionario
+individuos;OCUP_29;0;Não;dicionario
+individuos;OCUP_29;1;Sim;dicionario
+individuos;OCUP_29;98;Não respondeu;dicionario
+individuos;OCUP_29;99;Não se aplica;dicionario
+individuos;OCUP_32;0;Não;dicionario
+individuos;OCUP_32;1;Sim;dicionario
+individuos;OCUP_32;98;Não respondeu;dicionario
+individuos;OCUP_32;99;Não se aplica;dicionario
+individuos;RENDA_PESSOAL;1;Até R$ 1.518,00;dicionario
+individuos;RENDA_PESSOAL;2;De R$ 1.518,01 até R$ 3.036,00;dicionario
+individuos;RENDA_PESSOAL;3;De R$ 3.036,01 até R$ 4.554,00;dicionario
+individuos;RENDA_PESSOAL;4;De R$ 4.554,01 até R$ 7.590,00;dicionario
+individuos;RENDA_PESSOAL;5;De R$ 7.590,01 até R$ 15.180,00;dicionario
+individuos;RENDA_PESSOAL;6;De R$ 15.180,01 até R$ 30.360,00;dicionario
+individuos;RENDA_PESSOAL;7;De R$ 30.360,01 até R$ 45.540,00;dicionario
+individuos;RENDA_PESSOAL;8;Mais de R$ 45.540,00;dicionario
+individuos;RENDA_PESSOAL;9;Não tem renda;dicionario
+individuos;RENDA_PESSOAL;97;Não sabe;dicionario
+individuos;RENDA_PESSOAL;98;Não respondeu;dicionario
+individuos;RELIGIAO;1;Católica;dicionario
+individuos;RELIGIAO;2;Luterana, presbiteriana, metodista, batista;dicionario
+individuos;RELIGIAO;3;Outras Igrejas Evangélicas;dicionario
+individuos;RELIGIAO;4;Outras religiosidades cristãs;dicionario
+individuos;RELIGIAO;5;Islamismo;dicionario
+individuos;RELIGIAO;6;Espírita;dicionario
+individuos;RELIGIAO;7;Umbanda;dicionario
+individuos;RELIGIAO;8;Candomblé;dicionario
+individuos;RELIGIAO;9;Judaísmo;dicionario
+individuos;RELIGIAO;10;Hinduísmo;dicionario
+individuos;RELIGIAO;11;Budismo;dicionario
+individuos;RELIGIAO;12;Sem religião;dicionario
+individuos;RELIGIAO;13;Agnóstico;dicionario
+individuos;RELIGIAO;14;Ateu;dicionario
+individuos;RELIGIAO;16;Outras religiões;dicionario
+individuos;RELIGIAO;98;Não respondeu;dicionario
+individuos;RACA;1;Branca;dicionario
+individuos;RACA;2;Preta;dicionario
+individuos;RACA;3;Parda;dicionario
+individuos;RACA;4;Amarela;dicionario
+individuos;RACA;5;Indígena;dicionario
+individuos;RACA;98;Não respondeu;dicionario
+individuos;C1;0;Não;dicionario
+individuos;C1;1;Sim;dicionario
+individuos;C1;97;Não sabe;dicionario
+individuos;C1;98;Não respondeu;dicionario
+individuos;C2_I;0;Não;dicionario
+individuos;C2_I;1;Sim;dicionario
+individuos;C2_I;97;Não sabe;dicionario
+individuos;C2_I;98;Não respondeu;dicionario
+individuos;C2_I;99;Não se aplica;dicionario
+individuos;C2_J;0;Não;dicionario
+individuos;C2_J;1;Sim;dicionario
+individuos;C2_J;97;Não sabe;dicionario
+individuos;C2_J;98;Não respondeu;dicionario
+individuos;C2_J;99;Não se aplica;dicionario
+individuos;C2_D;0;Não;dicionario
+individuos;C2_D;1;Sim;dicionario
+individuos;C2_D;97;Não sabe;dicionario
+individuos;C2_D;98;Não respondeu;dicionario
+individuos;C2_D;99;Não se aplica;dicionario
+individuos;C2_E;0;Não;dicionario
+individuos;C2_E;1;Sim;dicionario
+individuos;C2_E;97;Não sabe;dicionario
+individuos;C2_E;98;Não respondeu;dicionario
+individuos;C2_E;99;Não se aplica;dicionario
+individuos;C2_F;0;Não;dicionario
+individuos;C2_F;1;Sim;dicionario
+individuos;C2_F;97;Não sabe;dicionario
+individuos;C2_F;98;Não respondeu;dicionario
+individuos;C2_F;99;Não se aplica;dicionario
+individuos;C2_G;0;Não;dicionario
+individuos;C2_G;1;Sim;dicionario
+individuos;C2_G;97;Não sabe;dicionario
+individuos;C2_G;98;Não respondeu;dicionario
+individuos;C2_G;99;Não se aplica;dicionario
+individuos;C2_OUTRO;0;Não;dicionario
+individuos;C2_OUTRO;1;Sim;dicionario
+individuos;C2_OUTRO;99;Não se aplica;dicionario
+individuos;C2A;4;Por não ter onde acessar;dicionario
+individuos;C2A;5;Por ser muito caro;dicionario
+individuos;C2A;6;Por ter preocupações com segurança ou privacidade;dicionario
+individuos;C2A;7;Por evitar o contato com conteúdo perigoso;dicionario
+individuos;C2A;8;Por outro motivo;dicionario
+individuos;C2A;9;Por falta de interesse ou necessidade;dicionario
+individuos;C2A;10;Por não saber usar;dicionario
+individuos;C2A;97;Não sabe;dicionario
+individuos;C2A;98;Não respondeu;dicionario
+individuos;C2A;99;Não se aplica;dicionario
+individuos;C3;1;Há menos de três meses (usuário);dicionario
+individuos;C3;2;Entre três e doze meses;dicionario
+individuos;C3;3;Mais de doze meses atrás;dicionario
+individuos;C3;99;Não se aplica;dicionario
+individuos;C4;1;Todos os dias ou quase todos os dias;dicionario
+individuos;C4;2;Pelo menos uma vez por semana;dicionario
+individuos;C4;3;Pelo menos uma vez por mês;dicionario
+individuos;C4;4;Menos do que uma vez por mês;dicionario
+individuos;C4;99;Não se aplica;dicionario
+individuos;C5_A;0;Não;dicionario
+individuos;C5_A;1;Sim;dicionario
+individuos;C5_A;97;Não sabe;dicionario
+individuos;C5_A;98;Não respondeu;dicionario
+individuos;C5_A;99;Não se aplica;dicionario
+individuos;C5_B;0;Não;dicionario
+individuos;C5_B;1;Sim;dicionario
+individuos;C5_B;97;Não sabe;dicionario
+individuos;C5_B;98;Não respondeu;dicionario
+individuos;C5_B;99;Não se aplica;dicionario
+individuos;C5_C;0;Não;dicionario
+individuos;C5_C;1;Sim;dicionario
+individuos;C5_C;97;Não sabe;dicionario
+individuos;C5_C;98;Não respondeu;dicionario
+individuos;C5_C;99;Não se aplica;dicionario
+individuos;C5_D;0;Não;dicionario
+individuos;C5_D;1;Sim;dicionario
+individuos;C5_D;97;Não sabe;dicionario
+individuos;C5_D;98;Não respondeu;dicionario
+individuos;C5_D;99;Não se aplica;dicionario
+individuos;C5_E;0;Não;dicionario
+individuos;C5_E;1;Sim;dicionario
+individuos;C5_E;97;Não sabe;dicionario
+individuos;C5_E;98;Não respondeu;dicionario
+individuos;C5_E;99;Não se aplica;dicionario
+individuos;C5_F;0;Não;dicionario
+individuos;C5_F;1;Sim;dicionario
+individuos;C5_F;97;Não sabe;dicionario
+individuos;C5_F;98;Não respondeu;dicionario
+individuos;C5_F;99;Não se aplica;dicionario
+individuos;C5_OUTRO;0;Não;dicionario
+individuos;C5_OUTRO;1;Sim;dicionario
+individuos;C5_OUTRO;99;Não se aplica;dicionario
+individuos;C6_A;0;Não;dicionario
+individuos;C6_A;1;Sim;dicionario
+individuos;C6_A;99;Não se aplica;dicionario
+individuos;C6_B;0;Não;dicionario
+individuos;C6_B;1;Sim;dicionario
+individuos;C6_B;99;Não se aplica;dicionario
+individuos;C6_C;0;Não;dicionario
+individuos;C6_C;1;Sim;dicionario
+individuos;C6_C;99;Não se aplica;dicionario
+individuos;C6_D;0;Não;dicionario
+individuos;C6_D;1;Sim;dicionario
+individuos;C6_D;99;Não se aplica;dicionario
+individuos;C6_E;0;Não;dicionario
+individuos;C6_E;1;Sim;dicionario
+individuos;C6_E;99;Não se aplica;dicionario
+individuos;C6_F;0;Não;dicionario
+individuos;C6_F;1;Sim;dicionario
+individuos;C6_F;99;Não se aplica;dicionario
+individuos;C6_G;0;Não;dicionario
+individuos;C6_G;1;Sim;dicionario
+individuos;C6_G;99;Não se aplica;dicionario
+individuos;C6_OUTRO;0;Não;dicionario
+individuos;C6_OUTRO;1;Sim;dicionario
+individuos;C6_OUTRO;99;Não se aplica;dicionario
+individuos;C6A;1;Em casa;dicionario
+individuos;C6A;2;No trabalho;dicionario
+individuos;C6A;3;Na escola ou estabelecimento de ensino;dicionario
+individuos;C6A;4;Na casa de outra pessoa, como por exemplo amigo, vizinho ou familiar;dicionario
+individuos;C6A;5;Centro público de acesso gratuito, como por exemplo telecentro, biblioteca ou entidade comunitária;dicionario
+individuos;C6A;6;Centro público de acesso pago, como por exemplo lanhouse, Cyber Café ou Internet café;dicionario
+individuos;C6A;7;Enquanto se desloca, como por exemplo na rua, no ônibus, no metrô ou no carro;dicionario
+individuos;C6A;8;Outro lugar;dicionario
+individuos;C6A;97;Não sabe;dicionario
+individuos;C6A;98;Não respondeu;dicionario
+individuos;C6A;99;Não se aplica;dicionario
+individuos;C7_A;0;Não;dicionario
+individuos;C7_A;1;Sim;dicionario
+individuos;C7_A;97;Não sabe;dicionario
+individuos;C7_A;98;Não respondeu;dicionario
+individuos;C7_A;99;Não se aplica;dicionario
+individuos;C7_B;0;Não;dicionario
+individuos;C7_B;1;Sim;dicionario
+individuos;C7_B;97;Não sabe;dicionario
+individuos;C7_B;98;Não respondeu;dicionario
+individuos;C7_B;99;Não se aplica;dicionario
+individuos;C7_C;0;Não;dicionario
+individuos;C7_C;1;Sim;dicionario
+individuos;C7_C;97;Não sabe;dicionario
+individuos;C7_C;98;Não respondeu;dicionario
+individuos;C7_C;99;Não se aplica;dicionario
+individuos;C7_D1;0;Não;dicionario
+individuos;C7_D1;1;Sim;dicionario
+individuos;C7_D1;97;Não sabe;dicionario
+individuos;C7_D1;98;Não respondeu;dicionario
+individuos;C7_D1;99;Não se aplica;dicionario
+individuos;C7_E;0;Não;dicionario
+individuos;C7_E;1;Sim;dicionario
+individuos;C7_E;97;Não sabe;dicionario
+individuos;C7_E;98;Não respondeu;dicionario
+individuos;C7_E;99;Não se aplica;dicionario
+individuos;C7_F;0;Não;dicionario
+individuos;C7_F;1;Sim;dicionario
+individuos;C7_F;97;Não sabe;dicionario
+individuos;C7_F;98;Não respondeu;dicionario
+individuos;C7_F;99;Não se aplica;dicionario
+individuos;C8_A;0;Não;dicionario
+individuos;C8_A;1;Sim;dicionario
+individuos;C8_A;97;Não sabe;dicionario
+individuos;C8_A;98;Não respondeu;dicionario
+individuos;C8_A;99;Não se aplica;dicionario
+individuos;C8_B;0;Não;dicionario
+individuos;C8_B;1;Sim;dicionario
+individuos;C8_B;97;Não sabe;dicionario
+individuos;C8_B;98;Não respondeu;dicionario
+individuos;C8_B;99;Não se aplica;dicionario
+individuos;C8_C;0;Não;dicionario
+individuos;C8_C;1;Sim;dicionario
+individuos;C8_C;97;Não sabe;dicionario
+individuos;C8_C;98;Não respondeu;dicionario
+individuos;C8_C;99;Não se aplica;dicionario
+individuos;C8_D;0;Não;dicionario
+individuos;C8_D;1;Sim;dicionario
+individuos;C8_D;97;Não sabe;dicionario
+individuos;C8_D;98;Não respondeu;dicionario
+individuos;C8_D;99;Não se aplica;dicionario
+individuos;C8_E;0;Não;dicionario
+individuos;C8_E;1;Sim;dicionario
+individuos;C8_E;97;Não sabe;dicionario
+individuos;C8_E;98;Não respondeu;dicionario
+individuos;C8_E;99;Não se aplica;dicionario
+individuos;C8_F;0;Não;dicionario
+individuos;C8_F;1;Sim;dicionario
+individuos;C8_F;97;Não sabe;dicionario
+individuos;C8_F;98;Não respondeu;dicionario
+individuos;C8_F;99;Não se aplica;dicionario
+individuos;C8_G;0;Não;dicionario
+individuos;C8_G;1;Sim;dicionario
+individuos;C8_G;97;Não sabe;dicionario
+individuos;C8_G;98;Não respondeu;dicionario
+individuos;C8_G;99;Não se aplica;dicionario
+individuos;C8_H;0;Não;dicionario
+individuos;C8_H;1;Sim;dicionario
+individuos;C8_H;97;Não sabe;dicionario
+individuos;C8_H;98;Não respondeu;dicionario
+individuos;C8_H;99;Não se aplica;dicionario
+individuos;C8_I;0;Não;dicionario
+individuos;C8_I;1;Sim;dicionario
+individuos;C8_I;97;Não sabe;dicionario
+individuos;C8_I;98;Não respondeu;dicionario
+individuos;C8_I;99;Não se aplica;dicionario
+individuos;C9_A;0;Não;dicionario
+individuos;C9_A;1;Sim;dicionario
+individuos;C9_A;97;Não sabe;dicionario
+individuos;C9_A;98;Não respondeu;dicionario
+individuos;C9_A;99;Não se aplica;dicionario
+individuos;C9_B;0;Não;dicionario
+individuos;C9_B;1;Sim;dicionario
+individuos;C9_B;97;Não sabe;dicionario
+individuos;C9_B;98;Não respondeu;dicionario
+individuos;C9_B;99;Não se aplica;dicionario
+individuos;C9_C;0;Não;dicionario
+individuos;C9_C;1;Sim;dicionario
+individuos;C9_C;97;Não sabe;dicionario
+individuos;C9_C;98;Não respondeu;dicionario
+individuos;C9_C;99;Não se aplica;dicionario
+individuos;C9_D;0;Não;dicionario
+individuos;C9_D;1;Sim;dicionario
+individuos;C9_D;97;Não sabe;dicionario
+individuos;C9_D;98;Não respondeu;dicionario
+individuos;C9_D;99;Não se aplica;dicionario
+individuos;C9_F;0;Não;dicionario
+individuos;C9_F;1;Sim;dicionario
+individuos;C9_F;97;Não sabe;dicionario
+individuos;C9_F;98;Não respondeu;dicionario
+individuos;C9_F;99;Não se aplica;dicionario
+individuos;C9_G;0;Não;dicionario
+individuos;C9_G;1;Sim;dicionario
+individuos;C9_G;97;Não sabe;dicionario
+individuos;C9_G;98;Não respondeu;dicionario
+individuos;C9_G;99;Não se aplica;dicionario
+individuos;C9_E;0;Não;dicionario
+individuos;C9_E;1;Sim;dicionario
+individuos;C9_E;97;Não sabe;dicionario
+individuos;C9_E;98;Não respondeu;dicionario
+individuos;C9_E;99;Não se aplica;dicionario
+individuos;C10_A;0;Não;dicionario
+individuos;C10_A;1;Sim;dicionario
+individuos;C10_A;97;Não sabe;dicionario
+individuos;C10_A;98;Não respondeu;dicionario
+individuos;C10_A;99;Não se aplica;dicionario
+individuos;C10_B;0;Não;dicionario
+individuos;C10_B;1;Sim;dicionario
+individuos;C10_B;97;Não sabe;dicionario
+individuos;C10_B;98;Não respondeu;dicionario
+individuos;C10_B;99;Não se aplica;dicionario
+individuos;C10_C;0;Não;dicionario
+individuos;C10_C;1;Sim;dicionario
+individuos;C10_C;97;Não sabe;dicionario
+individuos;C10_C;98;Não respondeu;dicionario
+individuos;C10_C;99;Não se aplica;dicionario
+individuos;C10_D;0;Não;dicionario
+individuos;C10_D;1;Sim;dicionario
+individuos;C10_D;97;Não sabe;dicionario
+individuos;C10_D;98;Não respondeu;dicionario
+individuos;C10_D;99;Não se aplica;dicionario
+individuos;C10_E;0;Não;dicionario
+individuos;C10_E;1;Sim;dicionario
+individuos;C10_E;97;Não sabe;dicionario
+individuos;C10_E;98;Não respondeu;dicionario
+individuos;C10_E;99;Não se aplica;dicionario
+individuos;C10_F;0;Não;dicionario
+individuos;C10_F;1;Sim;dicionario
+individuos;C10_F;97;Não sabe;dicionario
+individuos;C10_F;98;Não respondeu;dicionario
+individuos;C10_F;99;Não se aplica;dicionario
+individuos;C11_A;0;Não;dicionario
+individuos;C11_A;1;Sim;dicionario
+individuos;C11_A;97;Não sabe;dicionario
+individuos;C11_A;98;Não respondeu;dicionario
+individuos;C11_A;99;Não se aplica;dicionario
+individuos;C11_B;0;Não;dicionario
+individuos;C11_B;1;Sim;dicionario
+individuos;C11_B;97;Não sabe;dicionario
+individuos;C11_B;98;Não respondeu;dicionario
+individuos;C11_B;99;Não se aplica;dicionario
+individuos;C11_C;0;Não;dicionario
+individuos;C11_C;1;Sim;dicionario
+individuos;C11_C;97;Não sabe;dicionario
+individuos;C11_C;98;Não respondeu;dicionario
+individuos;C11_C;99;Não se aplica;dicionario
+individuos;C13A;0;Não;dicionario
+individuos;C13A;1;Sim;dicionario
+individuos;C13A;97;Não sabe;dicionario
+individuos;C13A;98;Não respondeu;dicionario
+individuos;C13A;99;Não se aplica;dicionario
+individuos;C13B_A;0;Não;dicionario
+individuos;C13B_A;1;Sim;dicionario
+individuos;C13B_A;97;Não sabe;dicionario
+individuos;C13B_A;98;Não respondeu;dicionario
+individuos;C13B_A;99;Não se aplica;dicionario
+individuos;C13B_B;0;Não;dicionario
+individuos;C13B_B;1;Sim;dicionario
+individuos;C13B_B;97;Não sabe;dicionario
+individuos;C13B_B;98;Não respondeu;dicionario
+individuos;C13B_B;99;Não se aplica;dicionario
+individuos;C13B_C;0;Não;dicionario
+individuos;C13B_C;1;Sim;dicionario
+individuos;C13B_C;97;Não sabe;dicionario
+individuos;C13B_C;98;Não respondeu;dicionario
+individuos;C13B_C;99;Não se aplica;dicionario
+individuos;C13B_OUTRO;0;Não;dicionario
+individuos;C13B_OUTRO;1;Sim;dicionario
+individuos;C13B_OUTRO;97;Não sabe;dicionario
+individuos;C13B_OUTRO;98;Não respondeu;dicionario
+individuos;C13B_OUTRO;99;Não se aplica;dicionario
+individuos;C13C_A;0;Não;dicionario
+individuos;C13C_A;1;Sim;dicionario
+individuos;C13C_A;97;Não sabe;dicionario
+individuos;C13C_A;98;Não respondeu;dicionario
+individuos;C13C_A;99;Não se aplica;dicionario
+individuos;C13C_B;0;Não;dicionario
+individuos;C13C_B;1;Sim;dicionario
+individuos;C13C_B;97;Não sabe;dicionario
+individuos;C13C_B;98;Não respondeu;dicionario
+individuos;C13C_B;99;Não se aplica;dicionario
+individuos;C13C_C;0;Não;dicionario
+individuos;C13C_C;1;Sim;dicionario
+individuos;C13C_C;97;Não sabe;dicionario
+individuos;C13C_C;98;Não respondeu;dicionario
+individuos;C13C_C;99;Não se aplica;dicionario
+individuos;C13C_D;0;Não;dicionario
+individuos;C13C_D;1;Sim;dicionario
+individuos;C13C_D;97;Não sabe;dicionario
+individuos;C13C_D;98;Não respondeu;dicionario
+individuos;C13C_D;99;Não se aplica;dicionario
+individuos;C13C_OUTRO;0;Não;dicionario
+individuos;C13C_OUTRO;1;Sim;dicionario
+individuos;C13C_OUTRO;97;Não sabe;dicionario
+individuos;C13C_OUTRO;98;Não respondeu;dicionario
+individuos;C13C_OUTRO;99;Não se aplica;dicionario
+individuos;C14_A;0;Não;dicionario
+individuos;C14_A;1;Sim;dicionario
+individuos;C14_A;97;Não sabe;dicionario
+individuos;C14_A;98;Não respondeu;dicionario
+individuos;C14_A;99;Não se aplica;dicionario
+individuos;C14_B;0;Não;dicionario
+individuos;C14_B;1;Sim;dicionario
+individuos;C14_B;97;Não sabe;dicionario
+individuos;C14_B;98;Não respondeu;dicionario
+individuos;C14_B;99;Não se aplica;dicionario
+individuos;C14_C;0;Não;dicionario
+individuos;C14_C;1;Sim;dicionario
+individuos;C14_C;97;Não sabe;dicionario
+individuos;C14_C;98;Não respondeu;dicionario
+individuos;C14_C;99;Não se aplica;dicionario
+individuos;C14_D;0;Não;dicionario
+individuos;C14_D;1;Sim;dicionario
+individuos;C14_D;97;Não sabe;dicionario
+individuos;C14_D;98;Não respondeu;dicionario
+individuos;C14_D;99;Não se aplica;dicionario
+individuos;H2;0;Não;dicionario
+individuos;H2;1;Sim;dicionario
+individuos;H2;97;Não sabe;dicionario
+individuos;H2;98;Não respondeu;dicionario
+individuos;H2;99;Não se aplica;dicionario
+individuos;B1;0;Não;dicionario
+individuos;B1;1;Sim;dicionario
+individuos;B1;97;Não sabe;dicionario
+individuos;B1;98;Não respondeu;dicionario
+individuos;B1;99;Não se aplica;dicionario
+individuos;B2;1;Há menos de três meses (usuário);dicionario
+individuos;B2;2;Entre três e doze meses;dicionario
+individuos;B2;3;Mais de doze meses atrás;dicionario
+individuos;B2;99;Não se aplica;dicionario
+individuos;B4_A;0;Não;dicionario
+individuos;B4_A;1;Sim;dicionario
+individuos;B4_A;97;Não sabe;dicionario
+individuos;B4_A;98;Não respondeu;dicionario
+individuos;B4_A;99;Não se aplica;dicionario
+individuos;B4_B1;0;Não;dicionario
+individuos;B4_B1;1;Sim;dicionario
+individuos;B4_B1;97;Não sabe;dicionario
+individuos;B4_B1;98;Não respondeu;dicionario
+individuos;B4_B1;99;Não se aplica;dicionario
+individuos;B4_C;0;Não;dicionario
+individuos;B4_C;1;Sim;dicionario
+individuos;B4_C;97;Não sabe;dicionario
+individuos;B4_C;98;Não respondeu;dicionario
+individuos;B4_C;99;Não se aplica;dicionario
+individuos;B4_D;0;Não;dicionario
+individuos;B4_D;1;Sim;dicionario
+individuos;B4_D;97;Não sabe;dicionario
+individuos;B4_D;98;Não respondeu;dicionario
+individuos;B4_D;99;Não se aplica;dicionario
+individuos;B4_E;0;Não;dicionario
+individuos;B4_E;1;Sim;dicionario
+individuos;B4_E;97;Não sabe;dicionario
+individuos;B4_E;98;Não respondeu;dicionario
+individuos;B4_E;99;Não se aplica;dicionario
+individuos;B4_F;0;Não;dicionario
+individuos;B4_F;1;Sim;dicionario
+individuos;B4_F;97;Não sabe;dicionario
+individuos;B4_F;98;Não respondeu;dicionario
+individuos;B4_F;99;Não se aplica;dicionario
+individuos;B4_G;0;Não;dicionario
+individuos;B4_G;1;Sim;dicionario
+individuos;B4_G;97;Não sabe;dicionario
+individuos;B4_G;98;Não respondeu;dicionario
+individuos;B4_G;99;Não se aplica;dicionario
+individuos;B4_H;0;Não;dicionario
+individuos;B4_H;1;Sim;dicionario
+individuos;B4_H;97;Não sabe;dicionario
+individuos;B4_H;98;Não respondeu;dicionario
+individuos;B4_H;99;Não se aplica;dicionario
+individuos;I1A_A;0;Não;dicionario
+individuos;I1A_A;1;Sim;dicionario
+individuos;I1A_A;97;Não sabe;dicionario
+individuos;I1A_A;98;Não respondeu;dicionario
+individuos;I1A_A;99;Não se aplica;dicionario
+individuos;I1A_B;0;Não;dicionario
+individuos;I1A_B;1;Sim;dicionario
+individuos;I1A_B;97;Não sabe;dicionario
+individuos;I1A_B;98;Não respondeu;dicionario
+individuos;I1A_B;99;Não se aplica;dicionario
+individuos;I1A_C;0;Não;dicionario
+individuos;I1A_C;1;Sim;dicionario
+individuos;I1A_C;97;Não sabe;dicionario
+individuos;I1A_C;98;Não respondeu;dicionario
+individuos;I1A_C;99;Não se aplica;dicionario
+individuos;I1A_D;0;Não;dicionario
+individuos;I1A_D;1;Sim;dicionario
+individuos;I1A_D;97;Não sabe;dicionario
+individuos;I1A_D;98;Não respondeu;dicionario
+individuos;I1A_D;99;Não se aplica;dicionario
+individuos;I1A_E;0;Não;dicionario
+individuos;I1A_E;1;Sim;dicionario
+individuos;I1A_E;97;Não sabe;dicionario
+individuos;I1A_E;98;Não respondeu;dicionario
+individuos;I1A_E;99;Não se aplica;dicionario
+individuos;I1A_F;0;Não;dicionario
+individuos;I1A_F;1;Sim;dicionario
+individuos;I1A_F;97;Não sabe;dicionario
+individuos;I1A_F;98;Não respondeu;dicionario
+individuos;I1A_F;99;Não se aplica;dicionario
+individuos;I1A_G;0;Não;dicionario
+individuos;I1A_G;1;Sim;dicionario
+individuos;I1A_G;97;Não sabe;dicionario
+individuos;I1A_G;98;Não respondeu;dicionario
+individuos;I1A_G;99;Não se aplica;dicionario
+individuos;I1A_H;0;Não;dicionario
+individuos;I1A_H;1;Sim;dicionario
+individuos;I1A_H;97;Não sabe;dicionario
+individuos;I1A_H;98;Não respondeu;dicionario
+individuos;I1A_H;99;Não se aplica;dicionario
+individuos;I1A_I;0;Não;dicionario
+individuos;I1A_I;1;Sim;dicionario
+individuos;I1A_I;97;Não sabe;dicionario
+individuos;I1A_I;98;Não respondeu;dicionario
+individuos;I1A_I;99;Não se aplica;dicionario
+individuos;I1A_J;0;Não;dicionario
+individuos;I1A_J;1;Sim;dicionario
+individuos;I1A_J;97;Não sabe;dicionario
+individuos;I1A_J;98;Não respondeu;dicionario
+individuos;I1A_J;99;Não se aplica;dicionario
+individuos;I1A_K;0;Não;dicionario
+individuos;I1A_K;1;Sim;dicionario
+individuos;I1A_K;97;Não sabe;dicionario
+individuos;I1A_K;98;Não respondeu;dicionario
+individuos;I1A_K;99;Não se aplica;dicionario
+individuos;I1A_L;0;Não;dicionario
+individuos;I1A_L;1;Sim;dicionario
+individuos;I1A_L;97;Não sabe;dicionario
+individuos;I1A_L;98;Não respondeu;dicionario
+individuos;I1A_L;99;Não se aplica;dicionario
+individuos;J1;0;Não;dicionario
+individuos;J1;1;Sim;dicionario
+individuos;J1;97;Não sabe;dicionario
+individuos;J1;98;Não respondeu;dicionario
+individuos;J2_A;0;Não;dicionario
+individuos;J2_A;1;Sim;dicionario
+individuos;J2_A;97;Não sabe;dicionario
+individuos;J2_A;98;Não respondeu;dicionario
+individuos;J2_A;99;Não se aplica;dicionario
+individuos;J2_B;0;Não;dicionario
+individuos;J2_B;1;Sim;dicionario
+individuos;J2_B;97;Não sabe;dicionario
+individuos;J2_B;98;Não respondeu;dicionario
+individuos;J2_B;99;Não se aplica;dicionario
+individuos;J2_C;0;Não;dicionario
+individuos;J2_C;1;Sim;dicionario
+individuos;J2_C;97;Não sabe;dicionario
+individuos;J2_C;98;Não respondeu;dicionario
+individuos;J2_C;99;Não se aplica;dicionario
+individuos;J2_D;0;Não;dicionario
+individuos;J2_D;1;Sim;dicionario
+individuos;J2_D;97;Não sabe;dicionario
+individuos;J2_D;98;Não respondeu;dicionario
+individuos;J2_D;99;Não se aplica;dicionario
+individuos;J2_E;0;Não;dicionario
+individuos;J2_E;1;Sim;dicionario
+individuos;J2_E;97;Não sabe;dicionario
+individuos;J2_E;98;Não respondeu;dicionario
+individuos;J2_E;99;Não se aplica;dicionario
+individuos;J2_F;0;Não;dicionario
+individuos;J2_F;1;Sim;dicionario
+individuos;J2_F;97;Não sabe;dicionario
+individuos;J2_F;98;Não respondeu;dicionario
+individuos;J2_F;99;Não se aplica;dicionario
+individuos;J2_G;0;Não;dicionario
+individuos;J2_G;1;Sim;dicionario
+individuos;J2_G;97;Não sabe;dicionario
+individuos;J2_G;98;Não respondeu;dicionario
+individuos;J2_G;99;Não se aplica;dicionario
+individuos;J2_H1;0;Não;dicionario
+individuos;J2_H1;1;Sim;dicionario
+individuos;J2_H1;97;Não sabe;dicionario
+individuos;J2_H1;98;Não respondeu;dicionario
+individuos;J2_H1;99;Não se aplica;dicionario
+individuos;J2_I1;0;Não;dicionario
+individuos;J2_I1;1;Sim;dicionario
+individuos;J2_I1;97;Não sabe;dicionario
+individuos;J2_I1;98;Não respondeu;dicionario
+individuos;J2_I1;99;Não se aplica;dicionario
+individuos;J2_J;0;Não;dicionario
+individuos;J2_J;1;Sim;dicionario
+individuos;J2_J;97;Não sabe;dicionario
+individuos;J2_J;98;Não respondeu;dicionario
+individuos;J2_J;99;Não se aplica;dicionario
+individuos;J2_K;0;Não;dicionario
+individuos;J2_K;1;Sim;dicionario
+individuos;J2_K;97;Não sabe;dicionario
+individuos;J2_K;98;Não respondeu;dicionario
+individuos;J2_K;99;Não se aplica;dicionario
+individuos;J2_L;0;Não;dicionario
+individuos;J2_L;1;Sim;dicionario
+individuos;J2_L;97;Não sabe;dicionario
+individuos;J2_L;98;Não respondeu;dicionario
+individuos;J2_L;99;Não se aplica;dicionario
+individuos;J2_M;0;Não;dicionario
+individuos;J2_M;1;Sim;dicionario
+individuos;J2_M;97;Não sabe;dicionario
+individuos;J2_M;98;Não respondeu;dicionario
+individuos;J2_M;99;Não se aplica;dicionario
+individuos;J2_N;0;Não;dicionario
+individuos;J2_N;1;Sim;dicionario
+individuos;J2_N;97;Não sabe;dicionario
+individuos;J2_N;98;Não respondeu;dicionario
+individuos;J2_N;99;Não se aplica;dicionario
+individuos;J3;0;Não;dicionario
+individuos;J3;1;Sim;dicionario
+individuos;J3;97;Não sabe;dicionario
+individuos;J3;98;Não respondeu;dicionario
+individuos;J3;99;Não se aplica;dicionario
+individuos;J3A_A;0;Não;dicionario
+individuos;J3A_A;1;Sim;dicionario
+individuos;J3A_A;97;Não sabe;dicionario
+individuos;J3A_A;98;Não respondeu;dicionario
+individuos;J3A_A;99;Não se aplica;dicionario
+individuos;J3A_B;0;Não;dicionario
+individuos;J3A_B;1;Sim;dicionario
+individuos;J3A_B;97;Não sabe;dicionario
+individuos;J3A_B;98;Não respondeu;dicionario
+individuos;J3A_B;99;Não se aplica;dicionario
+individuos;J5;0;Não;dicionario
+individuos;J5;1;Sim;dicionario
+individuos;J5;97;Não sabe;dicionario
+individuos;J5;98;Não respondeu;dicionario
+individuos;J5_QTD_LINHAS;99;Não se aplica;dicionario
+individuos;J6;1;Pré-pago;dicionario
+individuos;J6;2;Pós-pago;dicionario
+individuos;J6;3;Controle;dicionario
+individuos;J6;97;Não sabe;dicionario
+individuos;J6;98;Não respondeu;dicionario
+individuos;J6;99;Não se aplica;dicionario
+individuos;J7;0;Não;dicionario
+individuos;J7;1;Sim;dicionario
+individuos;J7;97;Não sabe;dicionario
+individuos;J7;98;Não respondeu;dicionario
+individuos;J7;99;Não se aplica;dicionario
+individuos;J8A;1;Conseguiu usar todos os aplicativos que costumava usar;dicionario
+individuos;J8A;2;Só conseguiu usar alguns dos aplicativos que costumava usar;dicionario
+individuos;J8A;3;Não conseguiu usar nenhum dos aplicativos que costumava usar;dicionario
+individuos;J8A;99;Não se aplica;dicionario
+individuos;J8B_C;0;Não;dicionario
+individuos;J8B_C;1;Sim;dicionario
+individuos;J8B_C;97;Não sabe;dicionario
+individuos;J8B_C;98;Não respondeu;dicionario
+individuos;J8B_C;99;Não se aplica;dicionario
+individuos;J8B_D;0;Não;dicionario
+individuos;J8B_D;1;Sim;dicionario
+individuos;J8B_D;97;Não sabe;dicionario
+individuos;J8B_D;98;Não respondeu;dicionario
+individuos;J8B_D;99;Não se aplica;dicionario
+individuos;TC2B_A;0;Não;dicionario
+individuos;TC2B_A;1;Sim;dicionario
+individuos;TC2B_A;97;Não sabe;dicionario
+individuos;TC2B_A;98;Não respondeu;dicionario
+individuos;TC2B_A;99;Não se aplica;dicionario
+individuos;TC2B_B;0;Não;dicionario
+individuos;TC2B_B;1;Sim;dicionario
+individuos;TC2B_B;97;Não sabe;dicionario
+individuos;TC2B_B;98;Não respondeu;dicionario
+individuos;TC2B_B;99;Não se aplica;dicionario
+individuos;TC2B_C;0;Não;dicionario
+individuos;TC2B_C;1;Sim;dicionario
+individuos;TC2B_C;97;Não sabe;dicionario
+individuos;TC2B_C;98;Não respondeu;dicionario
+individuos;TC2B_C;99;Não se aplica;dicionario
+individuos;TC2B_D;0;Não;dicionario
+individuos;TC2B_D;1;Sim;dicionario
+individuos;TC2B_D;97;Não sabe;dicionario
+individuos;TC2B_D;98;Não respondeu;dicionario
+individuos;TC2B_D;99;Não se aplica;dicionario
+individuos;TC2B_E;0;Não;dicionario
+individuos;TC2B_E;1;Sim;dicionario
+individuos;TC2B_E;97;Não sabe;dicionario
+individuos;TC2B_E;98;Não respondeu;dicionario
+individuos;TC2B_E;99;Não se aplica;dicionario
+individuos;TC2B_F;0;Não;dicionario
+individuos;TC2B_F;1;Sim;dicionario
+individuos;TC2B_F;97;Não sabe;dicionario
+individuos;TC2B_F;98;Não respondeu;dicionario
+individuos;TC2B_F;99;Não se aplica;dicionario
+individuos;TC2B_G;0;Não;dicionario
+individuos;TC2B_G;1;Sim;dicionario
+individuos;TC2B_G;97;Não sabe;dicionario
+individuos;TC2B_G;98;Não respondeu;dicionario
+individuos;TC2B_G;99;Não se aplica;dicionario
+individuos;TC3_A;0;Não;dicionario
+individuos;TC3_A;1;Sim;dicionario
+individuos;TC3_A;97;Não sabe;dicionario
+individuos;TC3_A;98;Não respondeu;dicionario
+individuos;TC3_A;99;Não se aplica;dicionario
+individuos;TC3_B;0;Não;dicionario
+individuos;TC3_B;1;Sim;dicionario
+individuos;TC3_B;97;Não sabe;dicionario
+individuos;TC3_B;98;Não respondeu;dicionario
+individuos;TC3_B;99;Não se aplica;dicionario
+individuos;TC4_A;0;Não;dicionario
+individuos;TC4_A;1;Sim;dicionario
+individuos;TC4_A;97;Não sabe;dicionario
+individuos;TC4_A;98;Não respondeu;dicionario
+individuos;TC4_A;99;Não se aplica;dicionario
+individuos;TC4_B;0;Não;dicionario
+individuos;TC4_B;1;Sim;dicionario
+individuos;TC4_B;97;Não sabe;dicionario
+individuos;TC4_B;98;Não respondeu;dicionario
+individuos;TC4_B;99;Não se aplica;dicionario
+individuos;TC4_C;0;Não;dicionario
+individuos;TC4_C;1;Sim;dicionario
+individuos;TC4_C;97;Não sabe;dicionario
+individuos;TC4_C;98;Não respondeu;dicionario
+individuos;TC4_C;99;Não se aplica;dicionario
+individuos;TC4_D;0;Não;dicionario
+individuos;TC4_D;1;Sim;dicionario
+individuos;TC4_D;97;Não sabe;dicionario
+individuos;TC4_D;98;Não respondeu;dicionario
+individuos;TC4_D;99;Não se aplica;dicionario
+individuos;TC4B_A;0;Não;dicionario
+individuos;TC4B_A;1;Sim;dicionario
+individuos;TC4B_A;97;Não sabe;dicionario
+individuos;TC4B_A;98;Não respondeu;dicionario
+individuos;TC4B_A;99;Não se aplica;dicionario
+individuos;TC4B_B;0;Não;dicionario
+individuos;TC4B_B;1;Sim;dicionario
+individuos;TC4B_B;97;Não sabe;dicionario
+individuos;TC4B_B;98;Não respondeu;dicionario
+individuos;TC4B_B;99;Não se aplica;dicionario
+individuos;TC4B_C;0;Não;dicionario
+individuos;TC4B_C;1;Sim;dicionario
+individuos;TC4B_C;97;Não sabe;dicionario
+individuos;TC4B_C;98;Não respondeu;dicionario
+individuos;TC4B_C;99;Não se aplica;dicionario
+individuos;TC4B_D;0;Não;dicionario
+individuos;TC4B_D;1;Sim;dicionario
+individuos;TC4B_D;97;Não sabe;dicionario
+individuos;TC4B_D;98;Não respondeu;dicionario
+individuos;TC4B_D;99;Não se aplica;dicionario
+individuos;TC4B_E;0;Não;dicionario
+individuos;TC4B_E;1;Sim;dicionario
+individuos;TC4B_E;97;Não sabe;dicionario
+individuos;TC4B_E;98;Não respondeu;dicionario
+individuos;TC4B_E;99;Não se aplica;dicionario
+individuos;TC4B_K;0;Não;dicionario
+individuos;TC4B_K;1;Sim;dicionario
+individuos;TC4B_K;97;Não sabe;dicionario
+individuos;TC4B_K;98;Não respondeu;dicionario
+individuos;TC4B_K;99;Não se aplica;dicionario
+individuos;TC4B_L;0;Não;dicionario
+individuos;TC4B_L;1;Sim;dicionario
+individuos;TC4B_L;97;Não sabe;dicionario
+individuos;TC4B_L;98;Não respondeu;dicionario
+individuos;TC4B_L;99;Não se aplica;dicionario
+individuos;TC4B_F;0;Não;dicionario
+individuos;TC4B_F;1;Sim;dicionario
+individuos;TC4B_F;97;Não sabe;dicionario
+individuos;TC4B_F;98;Não respondeu;dicionario
+individuos;TC4B_F;99;Não se aplica;dicionario
+individuos;TC4B_G;0;Não;dicionario
+individuos;TC4B_G;1;Sim;dicionario
+individuos;TC4B_G;97;Não sabe;dicionario
+individuos;TC4B_G;98;Não respondeu;dicionario
+individuos;TC4B_G;99;Não se aplica;dicionario
+individuos;TC4B_H;0;Não;dicionario
+individuos;TC4B_H;1;Sim;dicionario
+individuos;TC4B_H;97;Não sabe;dicionario
+individuos;TC4B_H;98;Não respondeu;dicionario
+individuos;TC4B_H;99;Não se aplica;dicionario
+individuos;TC4B_I;0;Não;dicionario
+individuos;TC4B_I;1;Sim;dicionario
+individuos;TC4B_I;97;Não sabe;dicionario
+individuos;TC4B_I;98;Não respondeu;dicionario
+individuos;TC4B_I;99;Não se aplica;dicionario
+individuos;TC4C_A;0;Não;dicionario
+individuos;TC4C_A;1;Sim;dicionario
+individuos;TC4C_A;97;Não sabe;dicionario
+individuos;TC4C_A;98;Não respondeu;dicionario
+individuos;TC4C_A;99;Não se aplica;dicionario
+individuos;TC4C_B1;0;Não;dicionario
+individuos;TC4C_B1;1;Sim;dicionario
+individuos;TC4C_B1;97;Não sabe;dicionario
+individuos;TC4C_B1;98;Não respondeu;dicionario
+individuos;TC4C_B1;99;Não se aplica;dicionario
+individuos;TC4C_C;0;Não;dicionario
+individuos;TC4C_C;1;Sim;dicionario
+individuos;TC4C_C;97;Não sabe;dicionario
+individuos;TC4C_C;98;Não respondeu;dicionario
+individuos;TC4C_C;99;Não se aplica;dicionario
+individuos;TC4C_D1;0;Não;dicionario
+individuos;TC4C_D1;1;Sim;dicionario
+individuos;TC4C_D1;97;Não sabe;dicionario
+individuos;TC4C_D1;98;Não respondeu;dicionario
+individuos;TC4C_D1;99;Não se aplica;dicionario
+individuos;TC4C_E;0;Não;dicionario
+individuos;TC4C_E;1;Sim;dicionario
+individuos;TC4C_E;97;Não sabe;dicionario
+individuos;TC4C_E;98;Não respondeu;dicionario
+individuos;TC4C_E;99;Não se aplica;dicionario
+individuos;TC4C_F;0;Não;dicionario
+individuos;TC4C_F;1;Sim;dicionario
+individuos;TC4C_F;97;Não sabe;dicionario
+individuos;TC4C_F;98;Não respondeu;dicionario
+individuos;TC4C_F;99;Não se aplica;dicionario
+individuos;TC7_A;0;Não;dicionario
+individuos;TC7_A;1;Sim;dicionario
+individuos;TC7_A;97;Não sabe;dicionario
+individuos;TC7_A;98;Não respondeu;dicionario
+individuos;TC7_A;99;Não se aplica;dicionario
+individuos;TC7_B;0;Não;dicionario
+individuos;TC7_B;1;Sim;dicionario
+individuos;TC7_B;97;Não sabe;dicionario
+individuos;TC7_B;98;Não respondeu;dicionario
+individuos;TC7_B;99;Não se aplica;dicionario
+individuos;TC8_A;0;Não;dicionario
+individuos;TC8_A;1;Sim;dicionario
+individuos;TC8_A;97;Não sabe;dicionario
+individuos;TC8_A;98;Não respondeu;dicionario
+individuos;TC8_A;99;Não se aplica;dicionario
+individuos;TC8_B;0;Não;dicionario
+individuos;TC8_B;1;Sim;dicionario
+individuos;TC8_B;97;Não sabe;dicionario
+individuos;TC8_B;98;Não respondeu;dicionario
+individuos;TC8_B;99;Não se aplica;dicionario
+individuos;TC10_A;0;Não;dicionario
+individuos;TC10_A;1;Sim;dicionario
+individuos;TC10_A;97;Não sabe;dicionario
+individuos;TC10_A;98;Não respondeu;dicionario
+individuos;TC10_A;99;Não se aplica;dicionario
+individuos;TC10_B;0;Não;dicionario
+individuos;TC10_B;1;Sim;dicionario
+individuos;TC10_B;97;Não sabe;dicionario
+individuos;TC10_B;98;Não respondeu;dicionario
+individuos;TC10_B;99;Não se aplica;dicionario
+individuos;TC10_C;0;Não;dicionario
+individuos;TC10_C;1;Sim;dicionario
+individuos;TC10_C;97;Não sabe;dicionario
+individuos;TC10_C;98;Não respondeu;dicionario
+individuos;TC10_C;99;Não se aplica;dicionario
+individuos;TC10_D;0;Não;dicionario
+individuos;TC10_D;1;Sim;dicionario
+individuos;TC10_D;97;Não sabe;dicionario
+individuos;TC10_D;98;Não respondeu;dicionario
+individuos;TC10_D;99;Não se aplica;dicionario
+individuos;TC11_A;0;Não;dicionario
+individuos;TC11_A;1;Sim;dicionario
+individuos;TC11_A;97;Não sabe;dicionario
+individuos;TC11_A;98;Não respondeu;dicionario
+individuos;TC11_A;99;Não se aplica;dicionario
+individuos;TC11_B;0;Não;dicionario
+individuos;TC11_B;1;Sim;dicionario
+individuos;TC11_B;97;Não sabe;dicionario
+individuos;TC11_B;98;Não respondeu;dicionario
+individuos;TC11_B;99;Não se aplica;dicionario
+individuos;TC11_C;0;Não;dicionario
+individuos;TC11_C;1;Sim;dicionario
+individuos;TC11_C;97;Não sabe;dicionario
+individuos;TC11_C;98;Não respondeu;dicionario
+individuos;TC11_C;99;Não se aplica;dicionario
+individuos;TC11_D;0;Não;dicionario
+individuos;TC11_D;1;Sim;dicionario
+individuos;TC11_D;97;Não sabe;dicionario
+individuos;TC11_D;98;Não respondeu;dicionario
+individuos;TC11_D;99;Não se aplica;dicionario
+individuos;TC11_E;0;Não;dicionario
+individuos;TC11_E;1;Sim;dicionario
+individuos;TC11_E;97;Não sabe;dicionario
+individuos;TC11_E;98;Não respondeu;dicionario
+individuos;TC11_E;99;Não se aplica;dicionario
+individuos;TC11_F;0;Não;dicionario
+individuos;TC11_F;1;Sim;dicionario
+individuos;TC11_F;97;Não sabe;dicionario
+individuos;TC11_F;98;Não respondeu;dicionario
+individuos;TC11_F;99;Não se aplica;dicionario
+individuos;TC11_G;0;Não;dicionario
+individuos;TC11_G;1;Sim;dicionario
+individuos;TC11_G;97;Não sabe;dicionario
+individuos;TC11_G;98;Não respondeu;dicionario
+individuos;TC11_G;99;Não se aplica;dicionario
+individuos;TC11_H;0;Não;dicionario
+individuos;TC11_H;1;Sim;dicionario
+individuos;TC11_H;97;Não sabe;dicionario
+individuos;TC11_H;98;Não respondeu;dicionario
+individuos;TC11_H;99;Não se aplica;dicionario
+individuos;TC12;0;Não;dicionario
+individuos;TC12;1;Sim;dicionario
+individuos;TC12;97;Não sabe;dicionario
+individuos;TC12;98;Não respondeu;dicionario
+individuos;TC12;99;Não se aplica;dicionario
+individuos;TC13_A;0;Não;dicionario
+individuos;TC13_A;1;Sim;dicionario
+individuos;TC13_A;97;Não sabe;dicionario
+individuos;TC13_A;98;Não respondeu;dicionario
+individuos;TC13_A;99;Não se aplica;dicionario
+individuos;TC13_B;0;Não;dicionario
+individuos;TC13_B;1;Sim;dicionario
+individuos;TC13_B;97;Não sabe;dicionario
+individuos;TC13_B;98;Não respondeu;dicionario
+individuos;TC13_B;99;Não se aplica;dicionario
+individuos;TC13_C;0;Não;dicionario
+individuos;TC13_C;1;Sim;dicionario
+individuos;TC13_C;97;Não sabe;dicionario
+individuos;TC13_C;98;Não respondeu;dicionario
+individuos;TC13_C;99;Não se aplica;dicionario
+individuos;TC13_D;0;Não;dicionario
+individuos;TC13_D;1;Sim;dicionario
+individuos;TC13_D;97;Não sabe;dicionario
+individuos;TC13_D;98;Não respondeu;dicionario
+individuos;TC13_D;99;Não se aplica;dicionario
+individuos;TC13_E;0;Não;dicionario
+individuos;TC13_E;1;Sim;dicionario
+individuos;TC13_E;97;Não sabe;dicionario
+individuos;TC13_E;98;Não respondeu;dicionario
+individuos;TC13_E;99;Não se aplica;dicionario
+individuos;TC13_F;0;Não;dicionario
+individuos;TC13_F;1;Sim;dicionario
+individuos;TC13_F;97;Não sabe;dicionario
+individuos;TC13_F;98;Não respondeu;dicionario
+individuos;TC13_F;99;Não se aplica;dicionario
+individuos;TC13_G;0;Não;dicionario
+individuos;TC13_G;1;Sim;dicionario
+individuos;TC13_G;97;Não sabe;dicionario
+individuos;TC13_G;98;Não respondeu;dicionario
+individuos;TC13_G;99;Não se aplica;dicionario
+individuos;TC13_H;0;Não;dicionario
+individuos;TC13_H;1;Sim;dicionario
+individuos;TC13_H;97;Não sabe;dicionario
+individuos;TC13_H;98;Não respondeu;dicionario
+individuos;TC13_H;99;Não se aplica;dicionario
+individuos;G1_A;0;Não;dicionario
+individuos;G1_A;1;Sim;dicionario
+individuos;G1_A;97;Não sabe;dicionario
+individuos;G1_A;98;Não respondeu;dicionario
+individuos;G1_A;99;Não se aplica;dicionario
+individuos;G1_B;0;Não;dicionario
+individuos;G1_B;1;Sim;dicionario
+individuos;G1_B;97;Não sabe;dicionario
+individuos;G1_B;98;Não respondeu;dicionario
+individuos;G1_B;99;Não se aplica;dicionario
+individuos;G1_C;0;Não;dicionario
+individuos;G1_C;1;Sim;dicionario
+individuos;G1_C;97;Não sabe;dicionario
+individuos;G1_C;98;Não respondeu;dicionario
+individuos;G1_C;99;Não se aplica;dicionario
+individuos;G1_D;0;Não;dicionario
+individuos;G1_D;1;Sim;dicionario
+individuos;G1_D;97;Não sabe;dicionario
+individuos;G1_D;98;Não respondeu;dicionario
+individuos;G1_D;99;Não se aplica;dicionario
+individuos;G1_E;0;Não;dicionario
+individuos;G1_E;1;Sim;dicionario
+individuos;G1_E;97;Não sabe;dicionario
+individuos;G1_E;98;Não respondeu;dicionario
+individuos;G1_E;99;Não se aplica;dicionario
+individuos;G1_F;0;Não;dicionario
+individuos;G1_F;1;Sim;dicionario
+individuos;G1_F;97;Não sabe;dicionario
+individuos;G1_F;98;Não respondeu;dicionario
+individuos;G1_F;99;Não se aplica;dicionario
+individuos;G1_G;0;Não;dicionario
+individuos;G1_G;1;Sim;dicionario
+individuos;G1_G;97;Não sabe;dicionario
+individuos;G1_G;98;Não respondeu;dicionario
+individuos;G1_G;99;Não se aplica;dicionario
+individuos;G1_H;0;Não;dicionario
+individuos;G1_H;1;Sim;dicionario
+individuos;G1_H;97;Não sabe;dicionario
+individuos;G1_H;98;Não respondeu;dicionario
+individuos;G1_H;99;Não se aplica;dicionario
+individuos;G2_A;1;Realizou serviço na Internet sem precisar ir até um posto;dicionario
+individuos;G2_A;2;Realizou parte do serviço na Internet, mas precisou ir a um posto para finalizar;dicionario
+individuos;G2_A;3;Apenas procurou informações na Internet;dicionario
+individuos;G2_A;97;Não sabe;dicionario
+individuos;G2_A;98;Não respondeu;dicionario
+individuos;G2_A;99;Não se aplica;dicionario
+individuos;G2_B;1;Realizou serviço na Internet sem precisar ir até um posto;dicionario
+individuos;G2_B;2;Realizou parte do serviço na Internet, mas precisou ir a um posto para finalizar;dicionario
+individuos;G2_B;3;Apenas procurou informações na Internet;dicionario
+individuos;G2_B;97;Não sabe;dicionario
+individuos;G2_B;98;Não respondeu;dicionario
+individuos;G2_B;99;Não se aplica;dicionario
+individuos;G2_C;1;Realizou serviço na Internet sem precisar ir até um posto;dicionario
+individuos;G2_C;2;Realizou parte do serviço na Internet, mas precisou ir a um posto para finalizar;dicionario
+individuos;G2_C;3;Apenas procurou informações na Internet;dicionario
+individuos;G2_C;97;Não sabe;dicionario
+individuos;G2_C;98;Não respondeu;dicionario
+individuos;G2_C;99;Não se aplica;dicionario
+individuos;G2_D;1;Realizou serviço na Internet sem precisar ir até um posto;dicionario
+individuos;G2_D;2;Realizou parte do serviço na Internet, mas precisou ir a um posto para finalizar;dicionario
+individuos;G2_D;3;Apenas procurou informações na Internet;dicionario
+individuos;G2_D;97;Não sabe;dicionario
+individuos;G2_D;98;Não respondeu;dicionario
+individuos;G2_D;99;Não se aplica;dicionario
+individuos;G2_E;1;Realizou serviço na Internet sem precisar ir até um posto;dicionario
+individuos;G2_E;2;Realizou parte do serviço na Internet, mas precisou ir a um posto para finalizar;dicionario
+individuos;G2_E;3;Apenas procurou informações na Internet;dicionario
+individuos;G2_E;97;Não sabe;dicionario
+individuos;G2_E;98;Não respondeu;dicionario
+individuos;G2_E;99;Não se aplica;dicionario
+individuos;G2_F;1;Realizou serviço na Internet sem precisar ir até um posto;dicionario
+individuos;G2_F;2;Realizou parte do serviço na Internet, mas precisou ir a um posto para finalizar;dicionario
+individuos;G2_F;3;Apenas procurou informações na Internet;dicionario
+individuos;G2_F;97;Não sabe;dicionario
+individuos;G2_F;98;Não respondeu;dicionario
+individuos;G2_F;99;Não se aplica;dicionario
+individuos;G2_G;1;Realizou serviço na Internet sem precisar ir até um posto;dicionario
+individuos;G2_G;2;Realizou parte do serviço na Internet, mas precisou ir a um posto para finalizar;dicionario
+individuos;G2_G;3;Apenas procurou informações na Internet;dicionario
+individuos;G2_G;97;Não sabe;dicionario
+individuos;G2_G;98;Não respondeu;dicionario
+individuos;G2_G;99;Não se aplica;dicionario
+individuos;G2_H;1;Realizou serviço na Internet sem precisar ir até um posto;dicionario
+individuos;G2_H;2;Realizou parte do serviço na Internet, mas precisou ir a um posto para finalizar;dicionario
+individuos;G2_H;3;Apenas procurou informações na Internet;dicionario
+individuos;G2_H;97;Não sabe;dicionario
+individuos;G2_H;98;Não respondeu;dicionario
+individuos;G2_H;99;Não se aplica;dicionario
+individuos;G5_A;0;Não;dicionario
+individuos;G5_A;1;Sim;dicionario
+individuos;G5_A;97;Não sabe;dicionario
+individuos;G5_A;98;Não respondeu;dicionario
+individuos;G5_A;99;Não se aplica;dicionario
+individuos;G5_B;0;Não;dicionario
+individuos;G5_B;1;Sim;dicionario
+individuos;G5_B;97;Não sabe;dicionario
+individuos;G5_B;98;Não respondeu;dicionario
+individuos;G5_B;99;Não se aplica;dicionario
+individuos;G5_C;0;Não;dicionario
+individuos;G5_C;1;Sim;dicionario
+individuos;G5_C;97;Não sabe;dicionario
+individuos;G5_C;98;Não respondeu;dicionario
+individuos;G5_C;99;Não se aplica;dicionario
+individuos;G3A_A;0;Não;dicionario
+individuos;G3A_A;1;Sim;dicionario
+individuos;G3A_A;97;Não sabe;dicionario
+individuos;G3A_A;98;Não respondeu;dicionario
+individuos;G3A_A;99;Não se aplica;dicionario
+individuos;G3A_C;0;Não;dicionario
+individuos;G3A_C;1;Sim;dicionario
+individuos;G3A_C;97;Não sabe;dicionario
+individuos;G3A_C;98;Não respondeu;dicionario
+individuos;G3A_C;99;Não se aplica;dicionario
+individuos;G3A_E;0;Não;dicionario
+individuos;G3A_E;1;Sim;dicionario
+individuos;G3A_E;97;Não sabe;dicionario
+individuos;G3A_E;98;Não respondeu;dicionario
+individuos;G3A_E;99;Não se aplica;dicionario
+individuos;G3A_F;0;Não;dicionario
+individuos;G3A_F;1;Sim;dicionario
+individuos;G3A_F;97;Não sabe;dicionario
+individuos;G3A_F;98;Não respondeu;dicionario
+individuos;G3A_F;99;Não se aplica;dicionario
+individuos;G3A_G;0;Não;dicionario
+individuos;G3A_G;1;Sim;dicionario
+individuos;G3A_G;97;Não sabe;dicionario
+individuos;G3A_G;98;Não respondeu;dicionario
+individuos;G3A_G;99;Não se aplica;dicionario
+individuos;G3A_H;0;Não;dicionario
+individuos;G3A_H;1;Sim;dicionario
+individuos;G3A_H;97;Não sabe;dicionario
+individuos;G3A_H;98;Não respondeu;dicionario
+individuos;G3A_H;99;Não se aplica;dicionario
+individuos;G3A_I;0;Não;dicionario
+individuos;G3A_I;1;Sim;dicionario
+individuos;G3A_I;97;Não sabe;inferido
+individuos;G3A_I;98;Não respondeu;inferido
+individuos;G3A_I;99;Não se aplica;dicionario
+individuos;G4A_G;0;Não;dicionario
+individuos;G4A_G;1;Sim;dicionario
+individuos;G4A_G;97;Não sabe;dicionario
+individuos;G4A_G;98;Não respondeu;dicionario
+individuos;G4A_G;99;Não se aplica;dicionario
+individuos;G4A_A;0;Não;dicionario
+individuos;G4A_A;1;Sim;dicionario
+individuos;G4A_A;97;Não sabe;dicionario
+individuos;G4A_A;98;Não respondeu;dicionario
+individuos;G4A_A;99;Não se aplica;dicionario
+individuos;G4A_B;0;Não;dicionario
+individuos;G4A_B;1;Sim;dicionario
+individuos;G4A_B;97;Não sabe;dicionario
+individuos;G4A_B;98;Não respondeu;dicionario
+individuos;G4A_B;99;Não se aplica;dicionario
+individuos;G4A_C;0;Não;dicionario
+individuos;G4A_C;1;Sim;dicionario
+individuos;G4A_C;97;Não sabe;dicionario
+individuos;G4A_C;98;Não respondeu;dicionario
+individuos;G4A_C;99;Não se aplica;dicionario
+individuos;G4A_F;0;Não;dicionario
+individuos;G4A_F;1;Sim;dicionario
+individuos;G4A_F;97;Não sabe;dicionario
+individuos;G4A_F;98;Não respondeu;dicionario
+individuos;G4A_F;99;Não se aplica;dicionario
+individuos;C1_COB_A;0;Não;dicionario
+individuos;C1_COB_A;1;Sim;dicionario
+individuos;C1_COB_A;97;Não sabe;dicionario
+individuos;C1_COB_A;98;Não respondeu;dicionario
+individuos;C1_COB_A;99;Não se aplica;inferido
+individuos;C1_COB_B;0;Não;dicionario
+individuos;C1_COB_B;1;Sim;dicionario
+individuos;C1_COB_B;97;Não sabe;dicionario
+individuos;C1_COB_B;98;Não respondeu;dicionario
+individuos;C1_COB_B;99;Não se aplica;inferido
+individuos;C1_COB_C1;0;Não;dicionario
+individuos;C1_COB_C1;1;Sim;dicionario
+individuos;C1_COB_C1;97;Não sabe;dicionario
+individuos;C1_COB_C1;98;Não respondeu;dicionario
+individuos;C1_COB_C1;99;Não se aplica;inferido
+individuos;C1_COB_D;0;Não;dicionario
+individuos;C1_COB_D;1;Sim;dicionario
+individuos;C1_COB_D;97;Não sabe;dicionario
+individuos;C1_COB_D;98;Não respondeu;dicionario
+individuos;C1_COB_D;99;Não se aplica;inferido
+individuos;C3_COB;1;Há menos de três meses;dicionario
+individuos;C3_COB;2;Entre três e doze meses;dicionario
+individuos;C3_COB;3;Mais de doze meses atrás;dicionario
+individuos;C3_COB;97;Não sabe;dicionario
+individuos;C3_COB;98;Não respondeu;dicionario
+individuos;C3_COB;99;Não se aplica;dicionario
+individuos;C4_COB;1;Todos os dias ou quase todos os dias;dicionario
+individuos;C4_COB;2;Pelo menos uma vez por semana;dicionario
+individuos;C4_COB;3;Pelo menos uma vez por mês;dicionario
+individuos;C4_COB;4;Menos de uma vez por mês;dicionario
+individuos;C4_COB;97;Não sabe;dicionario
+individuos;C4_COB;98;Não respondeu;dicionario
+individuos;C4_COB;99;Não se aplica;inferido
+individuos;C5_COB_A;0;Não;dicionario
+individuos;C5_COB_A;1;Sim;dicionario
+individuos;C5_COB_A;97;Não sabe;dicionario
+individuos;C5_COB_A;98;Não respondeu;dicionario
+individuos;C5_COB_A;99;Não se aplica;dicionario
+individuos;C5_COB_B;0;Não;dicionario
+individuos;C5_COB_B;1;Sim;dicionario
+individuos;C5_COB_B;97;Não sabe;dicionario
+individuos;C5_COB_B;98;Não respondeu;dicionario
+individuos;C5_COB_B;99;Não se aplica;dicionario
+individuos;C5_COB_C;0;Não;dicionario
+individuos;C5_COB_C;1;Sim;dicionario
+individuos;C5_COB_C;97;Não sabe;dicionario
+individuos;C5_COB_C;98;Não respondeu;dicionario
+individuos;C5_COB_C;99;Não se aplica;dicionario
+individuos;C5_COB_D;0;Não;dicionario
+individuos;C5_COB_D;1;Sim;dicionario
+individuos;C5_COB_D;97;Não sabe;dicionario
+individuos;C5_COB_D;98;Não respondeu;dicionario
+individuos;C5_COB_D;99;Não se aplica;dicionario
+individuos;C5_COB_E;0;Não;dicionario
+individuos;C5_COB_E;1;Sim;dicionario
+individuos;C5_COB_E;97;Não sabe;dicionario
+individuos;C5_COB_E;98;Não respondeu;dicionario
+individuos;C5_COB_E;99;Não se aplica;dicionario
+individuos;C5_COB_F;0;Não;dicionario
+individuos;C5_COB_F;1;Sim;dicionario
+individuos;C5_COB_F;97;Não sabe;dicionario
+individuos;C5_COB_F;98;Não respondeu;dicionario
+individuos;C5_COB_F;99;Não se aplica;dicionario
+individuos;C5_COB_G;0;Não;dicionario
+individuos;C5_COB_G;1;Sim;dicionario
+individuos;C5_COB_G;99;Não se aplica;dicionario
+individuos;C6_COB_A;0;Não;dicionario
+individuos;C6_COB_A;1;Sim;dicionario
+individuos;C6_COB_A;99;Não se aplica;dicionario
+individuos;C6_COB_B1;0;Não;dicionario
+individuos;C6_COB_B1;1;Sim;dicionario
+individuos;C6_COB_B1;99;Não se aplica;dicionario
+individuos;C6_COB_C;0;Não;dicionario
+individuos;C6_COB_C;1;Sim;dicionario
+individuos;C6_COB_C;99;Não se aplica;dicionario
+individuos;C6_COB_D;0;Não;dicionario
+individuos;C6_COB_D;1;Sim;dicionario
+individuos;C6_COB_D;99;Não se aplica;dicionario
+individuos;C6_COB_E;0;Não;dicionario
+individuos;C6_COB_E;1;Sim;dicionario
+individuos;C6_COB_E;99;Não se aplica;dicionario
+individuos;C6_COB_F;0;Não;dicionario
+individuos;C6_COB_F;1;Sim;dicionario
+individuos;C6_COB_F;99;Não se aplica;dicionario
+individuos;C6_COB_G;0;Não;dicionario
+individuos;C6_COB_G;1;Sim;dicionario
+individuos;C6_COB_G;99;Não se aplica;dicionario
+individuos;C6_COB_OUTRO;0;Não;dicionario
+individuos;C6_COB_OUTRO;1;Sim;dicionario
+individuos;C6_COB_OUTRO;99;Não se aplica;dicionario
+individuos;C5_AGREG;0;Não;dicionario
+individuos;C5_AGREG;1;Total - Computador;dicionario
+individuos;C5_DISPOSITIVOS;1;Apenas computador;dicionario
+individuos;C5_DISPOSITIVOS;2;Apenas telefone celular;dicionario
+individuos;C5_DISPOSITIVOS;3;Ambos;dicionario
+individuos;C5_DISPOSITIVOS;4;Nenhum desses dispositivos;dicionario
+individuos;C5_DISPOSITIVOS;99;Não se aplica;dicionario
+individuos;G1_AGREG;0;Não;dicionario
+individuos;G1_AGREG;1;Sim;dicionario
+individuos;C8_NAO;1;Não utilizou a Internet para realizar atividades de interação com autoridades públicas;dicionario
+individuos;C8_NAO;99;Não se aplica;dicionario
+individuos;I1A_NENHUM;1;Nenhuma dessas atividades;dicionario
+individuos;I1A_NENHUM;99;Não se aplica;dicionario
+individuos;J5_FAIXAS;0;Nenhuma;dicionario
+individuos;J5_FAIXAS;1;Uma;dicionario
+individuos;J5_FAIXAS;2;Duas;dicionario
+individuos;J5_FAIXAS;3;Três ou mais;dicionario
+individuos;J5_FAIXAS;97;Não sabe;dicionario
+individuos;J5_FAIXAS;98;Não respondeu;dicionario
+individuos;J5_FAIXAS;99;Não se aplica;dicionario
+individuos;J2_NENHUM;1;Nenhuma dessas atividades;dicionario
+individuos;J2_NENHUM;99;Não se aplica;dicionario
+individuos;C1_COB_AGREG;0;Não;dicionario
+individuos;C1_COB_AGREG;1;Sim;dicionario
+individuos;C1_COB_AGREG;99;Não se aplica;dicionario
+individuos;C5_COB_AGREG;0;Não;dicionario
+individuos;C5_COB_AGREG;1;Total - Computador;dicionario
+individuos;C5_COB_NENHUM;0;Não;dicionario
+individuos;C5_COB_NENHUM;1;Nenhum desses dispositivos;dicionario
+individuos;C3J3;0;Não;dicionario
+individuos;C3J3;1;Sim;dicionario
+individuos;C3J3;97;Não sabe;dicionario
+individuos;C3J3;98;Não respondeu;dicionario
+individuos;C3J3;99;Não se aplica;dicionario
+individuos;J3_AGREG;0;Não;dicionario
+individuos;J3_AGREG;1;Sim;dicionario
+individuos;J3_AGREG;97;Não sabe;dicionario
+individuos;J3_AGREG;98;Não respondeu;dicionario
+individuos;J3AB;1;Apenas 3G ou 4G;dicionario
+individuos;J3AB;2;Apenas Wi-Fi;dicionario
+individuos;J3AB;3;Ambos;dicionario
+individuos;J3AB;4;Indeterminado;dicionario
+individuos;C6_COB_NENHUM;1;Em nenhum desses lugares;dicionario
+individuos;C6_COB_NENHUM;99;Não se aplica;dicionario
+individuos;C5_DISPOSITIVOS_B;1;Apenas telefone celular;dicionario
+individuos;C5_DISPOSITIVOS_B;2;Telefone celular e televisão;dicionario
+individuos;C5_DISPOSITIVOS_B;3;Telefone celular, televisão e computador;dicionario
+individuos;C5_DISPOSITIVOS_B;4;Telefone celular e computador;dicionario
+individuos;C5_DISPOSITIVOS_B;8;Outras combinações;inferido
+individuos;C5_DISPOSITIVOS_B;9;Outras combinações;dicionario
+individuos;C14_AGREG;0;Não;inferido
+individuos;C14_AGREG;1;Fez algum tipo de aposta;dicionario
+individuos;G5_AGREG;0;Não;inferido
+individuos;G5_AGREG;1;Acessou o Gov.br ou pediu a outra pessoa para acessar o Gov.br para realizar algum serviço público (total);dicionario
+individuos;F_C3_IDADE;0;Não;inferido
+individuos;F_C3_IDADE;1;Usuários de Internet com 16 anos ou mais;dicionario
+individuos;F_C3_G1_AGREG;0;Não;inferido
+individuos;F_C3_G1_AGREG;1;Usuários de Internet com 16 anos ou mais que não usaram serviços de governo eletrônico nos últimos doze meses;dicionario
+individuos;F_J5;0;Não;inferido
+individuos;F_J5;1;Pessoas que possuem telefone celular;dicionario
+individuos;RENDA_FAMILIAR_2;1;Até 1 SM;dicionario
+individuos;RENDA_FAMILIAR_2;2;Mais de 1 SM até 2 SM;dicionario
+individuos;RENDA_FAMILIAR_2;3;Mais de 2 SM até 3 SM;dicionario
+individuos;RENDA_FAMILIAR_2;4;Mais de 3 SM até 5 SM;dicionario
+individuos;RENDA_FAMILIAR_2;5;Mais de 5 SM até 10 SM;dicionario
+individuos;RENDA_FAMILIAR_2;6;Mais de 10 SM;dicionario
+individuos;RENDA_FAMILIAR_2;7;Não tem renda;dicionario
+individuos;RENDA_FAMILIAR_2;97;Não sabe;dicionario
+individuos;RENDA_FAMILIAR_2;98;Não respondeu;dicionario
+individuos;GRAU_INST_1;1;Analfabeto/Educação Infantil;dicionario
+individuos;GRAU_INST_1;2;Fundamental;dicionario
+individuos;GRAU_INST_1;3;Médio;dicionario
+individuos;GRAU_INST_1;4;Superior;dicionario
+individuos;PEA_2;1;Na força de trabalho;dicionario
+individuos;PEA_2;2;Fora da força de trabalho;dicionario
+individuos;TIPO_OCUP;1;Formal;dicionario
+individuos;TIPO_OCUP;2;Informal;dicionario
+individuos;TIPO_OCUP;4;Não se aplica;dicionario
+individuos;TIPO_OCUP;99;Não se aplica;inferido
+individuos;TIPO_RM_NUM;1;RM de Belém (PA);dicionario
+individuos;TIPO_RM_NUM;2;RM de Belo Horizonte (MG);dicionario
+individuos;TIPO_RM_NUM;3;RM de Curitiba (PR);dicionario
+individuos;TIPO_RM_NUM;4;RM de Fortaleza (CE);dicionario
+individuos;TIPO_RM_NUM;5;RM de Porto Alegre (RS);dicionario
+individuos;TIPO_RM_NUM;6;RM de Recife (PE);dicionario
+individuos;TIPO_RM_NUM;7;RM de Salvador (BA);dicionario
+individuos;TIPO_RM_NUM;8;RM de São Paulo (SP);dicionario
+individuos;TIPO_RM_NUM;9;RM do Rio de Janeiro (RJ);dicionario
+individuos;TIPO_RM_NUM;10;RM de Manaus (AM);dicionario
+individuos;TIPO_RM_NUM;11;RIDE do Distrito Federal e Entorno;dicionario
+individuos;TIPO_RM_NUM;12;Outras áreas;dicionario
+domicilios;CLASSE_2015;1;A;dicionario
+domicilios;CLASSE_2015;2;B;dicionario
+domicilios;CLASSE_2015;3;C;dicionario
+domicilios;CLASSE_2015;4;DE;dicionario
+domicilios;AREA;1;Urbana;dicionario
+domicilios;AREA;2;Rural;dicionario
+domicilios;RENDA_FAMILIAR;1;Até R$ 1.518,00;dicionario
+domicilios;RENDA_FAMILIAR;2;De R$ 1.518,01 até R$ 3.036,00;dicionario
+domicilios;RENDA_FAMILIAR;3;De R$ 3.036,01 até R$ 4.554,00;dicionario
+domicilios;RENDA_FAMILIAR;4;De R$ 4.554,01 até R$ 7.590,00;dicionario
+domicilios;RENDA_FAMILIAR;5;De R$ 7.590,01 até R$ 15.180,00;dicionario
+domicilios;RENDA_FAMILIAR;6;De R$ 15.180,01 até R$ 30.360,00;dicionario
+domicilios;RENDA_FAMILIAR;7;De R$ 30.360,01 até R$ 45.540,00;dicionario
+domicilios;RENDA_FAMILIAR;8;Mais de R$ 45.540,00;dicionario
+domicilios;RENDA_FAMILIAR;9;Não tem renda;dicionario
+domicilios;RENDA_FAMILIAR;97;Não sabe;dicionario
+domicilios;RENDA_FAMILIAR;98;Não respondeu;dicionario
+domicilios;COD_REGIAO_2;1;Sudeste;dicionario
+domicilios;COD_REGIAO_2;2;Nordeste;dicionario
+domicilios;COD_REGIAO_2;3;Sul;dicionario
+domicilios;COD_REGIAO_2;4;Norte;dicionario
+domicilios;COD_REGIAO_2;5;Centro-Oeste;dicionario
+domicilios;COD_UF;11;RO;dicionario
+domicilios;COD_UF;12;AC;dicionario
+domicilios;COD_UF;13;AM;dicionario
+domicilios;COD_UF;14;RR;dicionario
+domicilios;COD_UF;15;PA;dicionario
+domicilios;COD_UF;16;AP;dicionario
+domicilios;COD_UF;17;TO;dicionario
+domicilios;COD_UF;21;MA;dicionario
+domicilios;COD_UF;22;PI;dicionario
+domicilios;COD_UF;23;CE;dicionario
+domicilios;COD_UF;24;RN;dicionario
+domicilios;COD_UF;25;PB;dicionario
+domicilios;COD_UF;26;PE;dicionario
+domicilios;COD_UF;27;AL;dicionario
+domicilios;COD_UF;28;SE;dicionario
+domicilios;COD_UF;29;BA;dicionario
+domicilios;COD_UF;31;MG;dicionario
+domicilios;COD_UF;32;ES;dicionario
+domicilios;COD_UF;33;RJ;dicionario
+domicilios;COD_UF;35;SP;dicionario
+domicilios;COD_UF;41;PR;dicionario
+domicilios;COD_UF;42;SC;dicionario
+domicilios;COD_UF;43;RS;dicionario
+domicilios;COD_UF;50;MS;dicionario
+domicilios;COD_UF;51;MT;dicionario
+domicilios;COD_UF;52;GO;dicionario
+domicilios;COD_UF;53;DF;dicionario
+domicilios;TV;0;Não tem;dicionario
+domicilios;TV;1;1;dicionario
+domicilios;TV;2;2;dicionario
+domicilios;TV;3;3;dicionario
+domicilios;TV;4;4 ou mais;dicionario
+domicilios;RADIO;0;Não tem;dicionario
+domicilios;RADIO;1;1;dicionario
+domicilios;RADIO;2;2;dicionario
+domicilios;RADIO;3;3;dicionario
+domicilios;RADIO;4;4 ou mais;dicionario
+domicilios;BANHEIRO;0;Não tem;dicionario
+domicilios;BANHEIRO;1;1;dicionario
+domicilios;BANHEIRO;2;2;dicionario
+domicilios;BANHEIRO;3;3;dicionario
+domicilios;BANHEIRO;4;4 ou mais;dicionario
+domicilios;AUTOMOVEL;0;Não tem;dicionario
+domicilios;AUTOMOVEL;1;1;dicionario
+domicilios;AUTOMOVEL;2;2;dicionario
+domicilios;AUTOMOVEL;3;3;dicionario
+domicilios;AUTOMOVEL;4;4 ou mais;dicionario
+domicilios;EMPREGADA;0;Não tem;dicionario
+domicilios;EMPREGADA;1;1;dicionario
+domicilios;EMPREGADA;2;2;dicionario
+domicilios;EMPREGADA;3;3;dicionario
+domicilios;EMPREGADA;4;4 ou mais;dicionario
+domicilios;LAVA_ROUPA;0;Não tem;dicionario
+domicilios;LAVA_ROUPA;1;1;dicionario
+domicilios;LAVA_ROUPA;2;2;dicionario
+domicilios;LAVA_ROUPA;3;3;dicionario
+domicilios;LAVA_ROUPA;4;4 ou mais;dicionario
+domicilios;GELADEIRA;0;Não tem;dicionario
+domicilios;GELADEIRA;1;1;dicionario
+domicilios;GELADEIRA;2;2;dicionario
+domicilios;GELADEIRA;3;3;dicionario
+domicilios;GELADEIRA;4;4 ou mais;dicionario
+domicilios;FREEZER;0;Não tem;dicionario
+domicilios;FREEZER;1;1;dicionario
+domicilios;FREEZER;2;2;dicionario
+domicilios;FREEZER;3;3;dicionario
+domicilios;FREEZER;4;4 ou mais;dicionario
+domicilios;LAVA_LOUCA;0;Não tem;dicionario
+domicilios;LAVA_LOUCA;1;1;dicionario
+domicilios;LAVA_LOUCA;2;2;dicionario
+domicilios;LAVA_LOUCA;3;3;dicionario
+domicilios;LAVA_LOUCA;4;4 ou mais;dicionario
+domicilios;DVD;0;Não tem;dicionario
+domicilios;DVD;1;1;dicionario
+domicilios;DVD;2;2;dicionario
+domicilios;DVD;3;3;dicionario
+domicilios;DVD;4;4 ou mais;dicionario
+domicilios;MICRO_ONDAS;0;Não tem;dicionario
+domicilios;MICRO_ONDAS;1;1;dicionario
+domicilios;MICRO_ONDAS;2;2;dicionario
+domicilios;MICRO_ONDAS;3;3;dicionario
+domicilios;MICRO_ONDAS;4;4 ou mais;dicionario
+domicilios;MOTOCICLETA;0;Não tem;dicionario
+domicilios;MOTOCICLETA;1;1;dicionario
+domicilios;MOTOCICLETA;2;2;dicionario
+domicilios;MOTOCICLETA;3;3;dicionario
+domicilios;MOTOCICLETA;4;4 ou mais;dicionario
+domicilios;SECADORA;0;Não tem;dicionario
+domicilios;SECADORA;1;1;dicionario
+domicilios;SECADORA;2;2;dicionario
+domicilios;SECADORA;3;3;dicionario
+domicilios;SECADORA;4;4 ou mais;dicionario
+domicilios;TELEFONE_FIXO;0;Não tem;dicionario
+domicilios;TELEFONE_FIXO;1;Tem;dicionario
+domicilios;VIDEOGAME;0;Não tem;dicionario
+domicilios;VIDEOGAME;1;Tem;dicionario
+domicilios;TV_ASSINATURA;0;Não tem;dicionario
+domicilios;TV_ASSINATURA;1;Tem;dicionario
+domicilios;ANTENA_PARABOLICA;0;Não tem;dicionario
+domicilios;ANTENA_PARABOLICA;1;Tem;dicionario
+domicilios;AGUA;1;Rede geral de distribuição;dicionario
+domicilios;AGUA;2;Poço ou nascente;dicionario
+domicilios;AGUA;3;Outro meio;dicionario
+domicilios;RUA;1;Asfaltada/pavimentada;dicionario
+domicilios;RUA;2;Terra/cascalho;dicionario
+domicilios;GRAU_INSTRUCAO;1;Analfabeto/até 3ª Série Fundamental;dicionario
+domicilios;GRAU_INSTRUCAO;2;4ª a 7ª Série Fundamental;dicionario
+domicilios;GRAU_INSTRUCAO;3;Fundamental completo/Médio incompleto;dicionario
+domicilios;GRAU_INSTRUCAO;4;Médio completo/Superior incompleto;dicionario
+domicilios;GRAU_INSTRUCAO;5;Superior completo;dicionario
+domicilios;PNADC_RD_A;0;Não;dicionario
+domicilios;PNADC_RD_A;1;Sim;dicionario
+domicilios;PNADC_RD_A;97;Não sabe;dicionario
+domicilios;PNADC_RD_A;98;Não respondeu;dicionario
+domicilios;PNADC_RD_B;0;Não;dicionario
+domicilios;PNADC_RD_B;1;Sim;dicionario
+domicilios;PNADC_RD_B;97;Não sabe;dicionario
+domicilios;PNADC_RD_B;98;Não respondeu;dicionario
+domicilios;A1_A;0;Não;dicionario
+domicilios;A1_A;1;Sim;dicionario
+domicilios;A1_A;97;Não sabe;dicionario
+domicilios;A1_A;98;Não respondeu;dicionario
+domicilios;A1_B;0;Não;dicionario
+domicilios;A1_B;1;Sim;dicionario
+domicilios;A1_B;97;Não sabe;dicionario
+domicilios;A1_B;98;Não respondeu;dicionario
+domicilios;A1_C;0;Não;dicionario
+domicilios;A1_C;1;Sim;dicionario
+domicilios;A1_C;97;Não sabe;dicionario
+domicilios;A1_C;98;Não respondeu;dicionario
+domicilios;A2_QTD_DESK;999999999;Não se aplica;dicionario
+domicilios;A2_QTD_NOTE;999999999;Não se aplica;dicionario
+domicilios;A2_QTD_TAB;999999999;Não se aplica;dicionario
+domicilios;A4;0;Não;dicionario
+domicilios;A4;1;Sim;dicionario
+domicilios;A4;97;Não sabe;dicionario
+domicilios;A4;98;Não respondeu;dicionario
+domicilios;A5_A;0;Não;dicionario
+domicilios;A5_A;1;Sim;dicionario
+domicilios;A5_A;97;Não sabe;dicionario
+domicilios;A5_A;98;Não respondeu;dicionario
+domicilios;A5_A;99;Não se aplica;dicionario
+domicilios;A5_B;0;Não;dicionario
+domicilios;A5_B;1;Sim;dicionario
+domicilios;A5_B;97;Não sabe;dicionario
+domicilios;A5_B;98;Não respondeu;dicionario
+domicilios;A5_B;99;Não se aplica;dicionario
+domicilios;A5_C;0;Não;dicionario
+domicilios;A5_C;1;Sim;dicionario
+domicilios;A5_C;97;Não sabe;dicionario
+domicilios;A5_C;98;Não respondeu;dicionario
+domicilios;A5_C;99;Não se aplica;dicionario
+domicilios;A5_D;0;Não;dicionario
+domicilios;A5_D;1;Sim;dicionario
+domicilios;A5_D;97;Não sabe;dicionario
+domicilios;A5_D;98;Não respondeu;dicionario
+domicilios;A5_D;99;Não se aplica;dicionario
+domicilios;A5_E;0;Não;dicionario
+domicilios;A5_E;1;Sim;dicionario
+domicilios;A5_E;97;Não sabe;dicionario
+domicilios;A5_E;98;Não respondeu;dicionario
+domicilios;A5_E;99;Não se aplica;dicionario
+domicilios;A5_F;0;Não;dicionario
+domicilios;A5_F;1;Sim;dicionario
+domicilios;A5_F;97;Não sabe;dicionario
+domicilios;A5_F;98;Não respondeu;dicionario
+domicilios;A5_F;99;Não se aplica;dicionario
+domicilios;A5_G;0;Não;dicionario
+domicilios;A5_G;1;Sim;dicionario
+domicilios;A5_G;97;Não sabe;dicionario
+domicilios;A5_G;98;Não respondeu;dicionario
+domicilios;A5_G;99;Não se aplica;dicionario
+domicilios;A5_H;0;Não;dicionario
+domicilios;A5_H;1;Sim;dicionario
+domicilios;A5_H;97;Não sabe;dicionario
+domicilios;A5_H;98;Não respondeu;dicionario
+domicilios;A5_H;99;Não se aplica;dicionario
+domicilios;A5_I;0;Não;dicionario
+domicilios;A5_I;1;Sim;dicionario
+domicilios;A5_I;97;Não sabe;dicionario
+domicilios;A5_I;98;Não respondeu;dicionario
+domicilios;A5_I;99;Não se aplica;dicionario
+domicilios;A5_OUTRO;0;Não;dicionario
+domicilios;A5_OUTRO;1;Sim;dicionario
+domicilios;A5_OUTRO;99;Não se aplica;dicionario
+domicilios;A5A;1;Por falta de computador no domicílio;dicionario
+domicilios;A5A;2;Por falta de necessidade dos moradores;dicionario
+domicilios;A5A;3;Por falta de interesse dos moradores;dicionario
+domicilios;A5A;4;Porque os moradores têm acesso à Internet em outro lugar;dicionario
+domicilios;A5A;5;Porque os moradores acham muito caro;dicionario
+domicilios;A5A;6;Porque os moradores não sabem usar Internet;dicionario
+domicilios;A5A;7;Por falta de disponibilidade de Internet na região do domicílio;dicionario
+domicilios;A5A;8;Porque os moradores têm preocupações com segurança ou privacidade;dicionario
+domicilios;A5A;9;Porque os moradores evitam o contato com conteúdo perigoso;dicionario
+domicilios;A5A;10;Outro motivo;dicionario
+domicilios;A5A;97;Não sabe;dicionario
+domicilios;A5A;98;Não respondeu;dicionario
+domicilios;A5A;99;Não se aplica;dicionario
+domicilios;A7A;0;Não;dicionario
+domicilios;A7A;1;Sim;dicionario
+domicilios;A7A;97;Não sabe;dicionario
+domicilios;A7A;98;Não respondeu;dicionario
+domicilios;A7D;0;Não;dicionario
+domicilios;A7D;1;Sim;dicionario
+domicilios;A7D;97;Não sabe;dicionario
+domicilios;A7D;98;Não respondeu;dicionario
+domicilios;A7D;99;Não se aplica;dicionario
+domicilios;A7;1;Conexão discada, que deixa a linha de telefone ocupada durante o uso;dicionario
+domicilios;A7;2;Conexão DSL, via linha telefônica, que não deixa a linha ocupada durante o uso;dicionario
+domicilios;A7;3;Conexão via cabo de TV ou fibra ótica;dicionario
+domicilios;A7;4;Conexão via sinal de rádio;dicionario
+domicilios;A7;5;Conexão via sinal de satélite;dicionario
+domicilios;A7;6;Conexão móvel via modem ou chip 3G ou 4G;dicionario
+domicilios;A7;97;Não sabe;dicionario
+domicilios;A7;98;Não respondeu;dicionario
+domicilios;A7;99;Não se aplica;dicionario
+domicilios;A7C;1;Um telefone celular;dicionario
+domicilios;A7C;2;Um modem USB conectado diretamente no computador ou um aparelho modem ligado na tomada;dicionario
+domicilios;A7C;3;Outro equipamento;dicionario
+domicilios;A7C;97;Não sabe;dicionario
+domicilios;A7C;98;Não respondeu;dicionario
+domicilios;A7C;99;Não se aplica;dicionario
+domicilios;A7B;0;Não;dicionario
+domicilios;A7B;1;Sim;dicionario
+domicilios;A7B;97;Não sabe;dicionario
+domicilios;A7B;98;Não respondeu;dicionario
+domicilios;A7B;99;Não se aplica;dicionario
+domicilios;A8A;1;Até 4 megas por segundo;dicionario
+domicilios;A8A;2;De 5 a 10 megas por segundo;dicionario
+domicilios;A8A;3;De 11 a 50 megas por segundo;dicionario
+domicilios;A8A;4;De 51 a 100 megas por segundo;dicionario
+domicilios;A8A;5;De 101 a 300 megas por segundo;dicionario
+domicilios;A8A;6;De 301 a 500 megas por segundo;dicionario
+domicilios;A8A;7;501 megas por segundo ou mais;dicionario
+domicilios;A8A;97;Não sabe;dicionario
+domicilios;A8A;98;Não respondeu;dicionario
+domicilios;A8A;99;Não se aplica;dicionario
+domicilios;A9A;0;Não paga nada;dicionario
+domicilios;A9A;1;Até R$ 10;dicionario
+domicilios;A9A;2;De R$ 11 a R$ 20;dicionario
+domicilios;A9A;3;De R$ 21 a R$ 30;dicionario
+domicilios;A9A;4;De R$ 31 a R$ 40;dicionario
+domicilios;A9A;5;De R$ 41 a R$ 50;dicionario
+domicilios;A9A;6;De R$ 51 a R$ 60;dicionario
+domicilios;A9A;7;De R$ 61 a R$ 70;dicionario
+domicilios;A9A;8;De R$ 71 a R$ 80;dicionario
+domicilios;A9A;9;De R$ 81 a R$ 90;dicionario
+domicilios;A9A;10;De R$ 91 a R$ 100;dicionario
+domicilios;A9A;11;De R$ 101 a R$ 110;dicionario
+domicilios;A9A;12;De R$ 111 a R$ 120;dicionario
+domicilios;A9A;13;De R$ 121 a R$ 130;dicionario
+domicilios;A9A;14;De R$ 131 a R$ 140;dicionario
+domicilios;A9A;15;De R$ 141 a R$ 150;dicionario
+domicilios;A9A;16;Acima de R$ 150;dicionario
+domicilios;A9A;97;Não sabe;dicionario
+domicilios;A9A;98;Não respondeu;dicionario
+domicilios;A9A;99;Não se aplica;dicionario
+domicilios;A9B;0;Não;dicionario
+domicilios;A9B;1;Sim;dicionario
+domicilios;A9B;97;Não sabe;dicionario
+domicilios;A9B;99;Não se aplica;dicionario
+domicilios;A9C;0;Não;dicionario
+domicilios;A9C;1;Sim;dicionario
+domicilios;A9C;99;Não se aplica;dicionario
+domicilios;A9D;0;Não paga nada;dicionario
+domicilios;A9D;1;Até R$ 10;dicionario
+domicilios;A9D;2;De R$ 11 a R$ 20;dicionario
+domicilios;A9D;3;De R$ 21 a R$ 30;dicionario
+domicilios;A9D;4;De R$ 31 a R$ 40;dicionario
+domicilios;A9D;5;De R$ 41 a R$ 50;dicionario
+domicilios;A9D;6;De R$ 51 a R$ 60;dicionario
+domicilios;A9D;7;De R$ 61 a R$ 70;dicionario
+domicilios;A9D;8;De R$ 71 a R$ 80;dicionario
+domicilios;A9D;9;De R$ 81 a R$ 90;dicionario
+domicilios;A9D;10;De R$ 91 a R$ 100;dicionario
+domicilios;A9D;11;De R$ 101 a R$ 110;dicionario
+domicilios;A9D;12;De R$ 111 a R$ 120;dicionario
+domicilios;A9D;13;De R$ 121 a R$ 130;dicionario
+domicilios;A9D;14;De R$ 131 a R$ 140;dicionario
+domicilios;A9D;15;De R$ 141 a R$ 150;dicionario
+domicilios;A9D;16;Acima de R$ 150;dicionario
+domicilios;A9D;97;Não sabe;dicionario
+domicilios;A9D;98;Não respondeu;dicionario
+domicilios;A9D;99;Não se aplica;dicionario
+domicilios;RENDA_FAMILIAR_2;1;Até 1 SM;dicionario
+domicilios;RENDA_FAMILIAR_2;2;Mais de 1 SM até 2 SM;dicionario
+domicilios;RENDA_FAMILIAR_2;3;Mais de 2 SM até 3 SM;dicionario
+domicilios;RENDA_FAMILIAR_2;4;Mais de 3 SM até 5 SM;dicionario
+domicilios;RENDA_FAMILIAR_2;5;Mais de 5 SM até 10 SM;dicionario
+domicilios;RENDA_FAMILIAR_2;6;Mais de 10 SM;dicionario
+domicilios;RENDA_FAMILIAR_2;7;Não tem renda;dicionario
+domicilios;RENDA_FAMILIAR_2;97;Não sabe;dicionario
+domicilios;RENDA_FAMILIAR_2;98;Não respondeu;dicionario
+domicilios;DIC_CEL;0;Não possui;inferido
+domicilios;DIC_CEL;1;Telefone celular;dicionario
+domicilios;A1_AGREG;0;Não;dicionario
+domicilios;A1_AGREG;1;Sim;dicionario
+domicilios;A1_EXCLUSIVOS;1;Apenas computador de mesa;dicionario
+domicilios;A1_EXCLUSIVOS;2;Apenas notebook;dicionario
+domicilios;A1_EXCLUSIVOS;3;Apenas tablet;dicionario
+domicilios;A1_EXCLUSIVOS;99;Mais de um tipo de computador;dicionario
+domicilios;A2_A_FAIXA;0;Nenhum;dicionario
+domicilios;A2_A_FAIXA;1;Um;dicionario
+domicilios;A2_A_FAIXA;2;Dois ou mais;dicionario
+domicilios;A2_B_FAIXA;0;Nenhum;dicionario
+domicilios;A2_B_FAIXA;1;Um;dicionario
+domicilios;A2_B_FAIXA;2;Dois ou mais;dicionario
+domicilios;A2_C_FAIXA;0;Nenhum;dicionario
+domicilios;A2_C_FAIXA;1;Um;dicionario
+domicilios;A2_C_FAIXA;2;Dois ou mais;dicionario
+domicilios;A7_AGREG;1;Total - Banda larga fixa;dicionario
+domicilios;A7_AGREG;99;Não se aplica;dicionario
+domicilios;A9_FAIXA;0;Não paga nada;inferido
+domicilios;A9_FAIXA;1;Até R$ 30;dicionario
+domicilios;A9_FAIXA;2;R$ 31 a R$ 40;dicionario
+domicilios;A9_FAIXA;3;R$ 41 a R$ 50;dicionario
+domicilios;A9_FAIXA;4;R$ 51 a R$ 60;dicionario
+domicilios;A9_FAIXA;5;R$ 61 a R$ 70;dicionario
+domicilios;A9_FAIXA;6;R$ 71 a R$ 80;dicionario
+domicilios;A9_FAIXA;7;R$ 81 a R$ 90;dicionario
+domicilios;A9_FAIXA;8;R$ 91 a R$ 100;dicionario
+domicilios;A9_FAIXA;9;R$ 101 a R$ 150;dicionario
+domicilios;A9_FAIXA;10;Mais de R$ 150;dicionario
+domicilios;A9_FAIXA;97;Não sabe;dicionario
+domicilios;A9_FAIXA;98;Não respondeu;dicionario
+domicilios;A9_FAIXA;99;Não se aplica;dicionario
+domicilios;A5_NENHUM;1;Nenhum desses motivos;dicionario
+domicilios;A5_NENHUM;99;Não se aplica;dicionario
+domicilios;A1A4;1;Ambos;dicionario
+domicilios;A1A4;2;Apenas computador;dicionario
+domicilios;A1A4;3;Apenas Internet;dicionario
+domicilios;A1A4;4;Nem computador nem Internet;dicionario
+domicilios;A4_COB;0;Não;dicionario
+domicilios;A4_COB;1;Sim;dicionario
+domicilios;TIPO_RM_NUM;1;RM de Belém (PA);dicionario
+domicilios;TIPO_RM_NUM;2;RM de Belo Horizonte (MG);dicionario
+domicilios;TIPO_RM_NUM;3;RM de Curitiba (PR);dicionario
+domicilios;TIPO_RM_NUM;4;RM de Fortaleza (CE);dicionario
+domicilios;TIPO_RM_NUM;5;RM de Porto Alegre (RS);dicionario
+domicilios;TIPO_RM_NUM;6;RM de Recife (PE);dicionario
+domicilios;TIPO_RM_NUM;7;RM de Salvador (BA);dicionario
+domicilios;TIPO_RM_NUM;8;RM de São Paulo (SP);dicionario
+domicilios;TIPO_RM_NUM;9;RM do Rio de Janeiro (RJ);dicionario
+domicilios;TIPO_RM_NUM;10;RM de Manaus (AM);dicionario
+domicilios;TIPO_RM_NUM;11;RIDE do Distrito Federal e Entorno;dicionario
+domicilios;TIPO_RM_NUM;12;Outras áreas;dicionario

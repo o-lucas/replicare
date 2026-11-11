@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Replicare: teste sua oferta antes de gastar com anúncio.">
+  <title>Replicare — ensaio de mercado para pequenos negócios</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Replicare, início">
+      <span class="brand-mark" aria-hidden="true">R</span>
+      <span class="brand-rest">eplicare</span>
+    </a>
+    <span class="tag">MVP · diagnóstico de arte</span>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <p class="kicker">Ensaio de mercado</p>
+      <h1>Teste sua oferta antes de gastar com anúncio.</h1>
+      <p class="lede">
+        Envie a arte, escolha o público e veja o que pode travar a decisão de compra.
+        O resultado combina dados oficiais do IBGE/TIC com leitura por barreiras de compra.
+      </p>
+    </section>
+
+    <div id="demo-banner" class="notice demo hidden" role="status">
+      <strong>Modo demonstração.</strong>
+      O servidor está usando o provedor <code>fake</code>. As notas e objeções são sintéticas e não avaliam a imagem.
+    </div>
+
+    <div class="layout">
+      <section class="card form-card" aria-label="Formulário de simulação">
+        <form id="form" novalidate>
+          <label class="drop" id="drop" for="imagem">
+            <input id="imagem" name="imagem" type="file" accept="image/jpeg,image/png,image/webp,image/gif" autocomplete="off" required>
+            <span class="drop-art" aria-hidden="true">
+              <svg class="drop-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="12" y="14" width="36" height="44" rx="5" transform="rotate(-6 30 36)" fill="#e7e3d6" stroke="#c8c2b2" stroke-width="2"/>
+                <rect x="22" y="10" width="36" height="44" rx="5" fill="#f5f2e8" stroke="#c8c2b2" stroke-width="2"/>
+                <path d="M34 32h12M40 26v12" stroke="#9aa39b" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="drop-copy">
+              <span class="drop-title">Arraste ou clique para enviar a arte</span>
+              <span class="drop-help">Recebe JPEG, PNG, WebP ou GIF · até 10 MiB</span>
+            </span>
+            <img id="preview" class="preview hidden" alt="Prévia da arte selecionada">
+          </label>
+          <p id="file-name" class="file-name" aria-live="polite"></p>
+
+          <label class="field">
+            <span>Texto do post</span>
+            <textarea id="legenda" name="legenda" rows="5" maxlength="2000" placeholder="Escreva a legenda que acompanha a arte…"></textarea>
+            <span class="hint">Opcional · entra como contexto para a leitura, que foca na imagem.</span>
+          </label>
+
+          <label class="field">
+            <span>Contexto da oferta</span>
+            <textarea id="contexto_oferta" name="contexto_oferta" rows="3" maxlength="500" placeholder="Ex.: venda de ingressos para show; evento gratuito; lançamento de produto…"></textarea>
+            <span class="hint">Opcional · ajuda a interpretar o tipo de oferta e evita suposições sobre preço, ingresso ou frete.</span>
+          </label>
+
+          <div class="filters">
+            <div class="filter-grid" aria-label="Filtros de público">
+              <div class="slider-field" data-filter="idade"></div>
+              <div class="slider-field" data-filter="renda_sm"></div>
+              <div class="slider-field" data-filter="escolaridade"></div>
+              <div class="slider-field" data-filter="sexo"></div>
+            </div>
+          </div>
+
+          <div class="uf-selector" id="uf-selector" aria-label="Seleção de UF"></div>
+
+          <div class="form-actions">
+            <button id="submit" class="primary" type="submit">Analisar arte</button>
+            <p class="fineprint">
+              O resultado é um diagnóstico da arte estática. Legenda, destino, comentários e prova social
+              fora da imagem não entram nesta versão.
+            </p>
+            <p id="form-error" class="error hidden" role="alert"></p>
+          </div>
+        </form>
+      </section>
+
+      <aside class="card summary-card" aria-labelledby="summary-title">
+        <h3 id="summary-title">Resumo</h3>
+        <ul class="summary-list">
+          <li><span class="summary-label">Arte</span><span id="sum-arte" class="summary-value muted">✗ Nenhuma</span></li>
+          <li><span class="summary-label">Texto do post</span><span id="sum-texto" class="summary-value">—</span></li>
+          <li><span class="summary-label">Contexto da oferta</span><span id="sum-contexto" class="summary-value">—</span></li>
+          <li><span class="summary-label">Idade</span><span id="sum-idade" class="summary-value">Todas</span></li>
+          <li><span class="summary-label">Renda</span><span id="sum-renda" class="summary-value">Todas</span></li>
+          <li><span class="summary-label">Escolaridade</span><span id="sum-escolaridade" class="summary-value">Todas</span></li>
+          <li><span class="summary-label">Sexo</span><span id="sum-sexo" class="summary-value">Todos</span></li>
+          <li><span class="summary-label">Regiões</span><span id="sum-regioes" class="summary-value summary-regions">Nenhuma região</span></li>
+        </ul>
+      </aside>
+    </div>
+
+  </main>
+
+  <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+    <div class="overlay-panel" tabindex="-1">
+      <div id="overlay-loading" class="overlay-view">
+        <div class="spinner" aria-hidden="true"></div>
+        <p class="kicker">Passo 2</p>
+        <h2 id="overlay-title">Analisando a arte</h2>
+        <p id="overlay-phase" class="overlay-phase" aria-live="polite">Segmentando o público…</p>
+        <p class="overlay-note muted">Não feche esta aba. Isso costuma levar alguns segundos.</p>
+      </div>
+      <div id="overlay-error" class="overlay-view hidden" role="alert">
+        <p class="kicker">Não foi possível concluir</p>
+        <h2>Algo saiu do previsto</h2>
+        <p id="overlay-error-text" class="muted"></p>
+        <button id="overlay-back" class="secondary" type="button">Voltar ao formulário</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>Replicare · ensaio de mercado para micro, pequenos negócios e empreendedores.</span>
+    <span>Diagnóstico, não previsão de conversão.</span>
+  </footer>
+
+  <script src="/br-states.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

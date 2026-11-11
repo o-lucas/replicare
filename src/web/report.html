@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Replicare: leitura da arte enviada.">
+  <title>Replicare — leitura da arte</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="report-page">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Replicare, início">
+      <span class="brand-mark" aria-hidden="true">R</span>
+      <span class="brand-rest">eplicare</span>
+    </a>
+    <a class="tag" href="/">← Nova análise</a>
+  </header>
+
+  <main class="page">
+    <div id="demo-banner" class="notice demo hidden" role="status">
+      <strong>Modo demonstração.</strong>
+      O servidor está usando o provedor <code>fake</code>. As notas e objeções são sintéticas e não avaliam a imagem.
+    </div>
+
+    <section id="report-loading" class="card report-loading" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <div>
+        <p class="kicker">Passo 3</p>
+        <h2>Carregando a leitura</h2>
+        <p id="report-loading-detail" class="muted">Buscando o resultado da simulação…</p>
+      </div>
+    </section>
+
+    <section id="report-error" class="card report-error hidden" role="alert">
+      <p class="kicker">Não foi possível abrir o relatório</p>
+      <h2>Algo saiu do previsto</h2>
+      <p id="report-error-detail" class="muted"></p>
+      <p><a class="secondary" href="/">Voltar ao formulário</a></p>
+    </section>
+
+    <section id="report" class="report hidden" aria-labelledby="report-title">
+      <div class="report-head">
+        <div>
+          <p class="kicker">Resultado</p>
+          <div class="report-title-row">
+            <h2 id="report-title">Leitura da arte</h2>
+            <div class="confidence-wrap">
+              <button id="confidence" class="badge" type="button" aria-describedby="confidence-help" aria-expanded="false">—</button>
+              <div id="confidence-help" class="confidence-help hidden" role="tooltip"></div>
+            </div>
+          </div>
+          <p id="report-sub" class="muted"></p>
+        </div>
+      </div>
+
+      <div id="gate-note" class="notice warning hidden" role="status"></div>
+
+      <section class="report-context">
+        <div class="report-context-main">
+          <section class="card report-context-card">
+            <figure id="report-art-card" class="report-art">
+              <img id="report-image" alt="Arte analisada">
+            </figure>
+            <div class="report-inputs">
+              <div id="input-list" class="input-list"></div>
+            </div>
+          </section>
+        </div>
+        <aside id="voice-card" class="card report-voices" aria-label="Voz das personas">
+          <div id="destaques" class="voices"></div>
+        </aside>
+      </section>
+
+      <div class="score-grid">
+        <div class="score-card">
+          <span id="score-label" class="mini-label">Avaliação final</span>
+          <strong id="score">—</strong>
+        </div>
+        <div class="score-card">
+          <span class="mini-label">Personas simuladas</span>
+          <strong id="readers">—</strong>
+          <span class="muted">a partir do Censo + TIC</span>
+        </div>
+      </div>
+
+      <section class="card considered-card">
+        <p class="kicker">Além dos filtros</p>
+        <h3>Raio-X do cliente</h3>
+        <div id="digital-attributes" class="attribute-grid"></div>
+        <div id="demographic-attributes" class="demographic-list"></div>
+      </section>
+
+      <section class="card priorities-card">
+        <p class="kicker">Plano prático</p>
+        <h3>Passo a passo: 3 ajustes rápidos para fazer na arte agora</h3>
+        <div id="top3" class="objections"></div>
+      </section>
+
+      <section id="ready-copy" class="card ready-copy hidden" aria-labelledby="ready-copy-title">
+        <p class="kicker">Pronto para usar</p>
+        <h3 id="ready-copy-title">Pronto para copiar e usar</h3>
+        <div id="ready-copy-body" class="ready-copy-grid"></div>
+      </section>
+
+      <section class="card criterios-section">
+        <p class="kicker">Diagnóstico por pilar</p>
+        <h3>O que trava vs. O que funciona na decisão do cliente</h3>
+        <div class="criterios-table-wrap">
+          <table class="criterios-table">
+            <thead>
+              <tr>
+                <th class="col-criterio">Critério</th>
+                <th class="col-nota">Nota</th>
+                <th class="col-trava">Por que o cliente desistiria <span>(O que trava)</span></th>
+                <th class="col-forte">O que já chamou atenção <span>(Ponto forte)</span></th>
+              </tr>
+            </thead>
+            <tbody id="criterios-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card sample-card">
+        <p class="kicker">Base da análise</p>
+        <h3>Quem entrou na leitura</h3>
+        <div id="sample" class="sample-grid"></div>
+      </section>
+
+      <details class="json-box">
+        <summary>
+          <span>Ver dados técnicos da simulação</span>
+          <button id="copy-json" class="copy-btn" type="button">Copiar JSON</button>
+        </summary>
+        <div id="technical-summary" class="technical-summary"></div>
+        <pre id="json"></pre>
+      </details>
+
+      <p class="report-actions"><a class="secondary" href="/">Fazer nova análise</a></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Replicare · ensaio de mercado para micro, pequenos negócios e empreendedores.</span>
+    <span>Diagnóstico, não previsão de conversão.</span>
+  </footer>
+
+  <script src="/report.js"></script>
+</body>
+</html>

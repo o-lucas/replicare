@@ -1,0 +1,71 @@
+# Aplicação — Replicare
+
+Aplicação FastAPI, com módulos **flat** na raiz de `src/api/`:
+
+```text
+src/api/
+  main.py       # FastAPI app + lifespan
+  config.py     # configuração por env var
+  routes.py     # endpoints em português
+  schemas.py    # modelos Pydantic de resposta
+  model.py      # pools, fallback, posteriores, metadata, estimate e doadores
+  artifacts.py  # fachada de compatibilidade para o modelo runtime
+  stats.py      # Beta incompleta, quantis e intervalos
+  llm.py        # interface VisionProvider + adaptador DeepSeek
+  taxonomy.py   # 16 objection_id canônicos
+  prompts.py    # prompts das 3 barreiras de compra (arquétipos internos) + schema no prompt
+  orchestrator.py # 6 chamadas, retry, agregação, estabilidade e 5b
+  medoids.py    # PAM exato ponderado e seleção de medoides
+  uploads.py    # validação MIME/extensão/tamanho e imagem original
+  storage.py    # SQLite WAL: simulações e chamadas LLM
+  service.py    # job em background: rodar e persistir a simulação
+  __init__.py   # CLI de metadata/estimate/donors
+  __main__.py
+```
+
+## Escopo atual
+
+- `GET /` — UI estática em `src/web/` (fora do pacote Python).
+- `GET /relatorio/{id}` — página de relatório (`report.html`); o ID é usado por `report.js` para buscar `GET /api/v1/simulacoes/{id}`.
+- `GET /health`
+- `GET /api/v1/segmentos/previa`
+  - query params: `uf`, `idade`, `renda_sm`, `escolaridade`, `sexo`
+  - devolve `amostra_metadata` + `perfil` descritivo com IC.
+- `POST /api/v1/simulacoes` (multipart, imagem + filtros + legenda/contexto opcionais).
+  - `uf`: sigla (`PE`), lista separada por vírgula (`PE,SP`) ou vazio (Brasil).
+  - `legenda`: texto do post, opcional, até 2.000 caracteres; é persistido e
+    enviado ao LLM como contexto (não substitui a leitura visual da arte).
+  - `contexto_oferta`: contexto da oferta, opcional, até 500 caracteres; é
+    persistido e enviado ao LLM para distinguir, por exemplo, evento gratuito,
+    venda de ingresso, produto ou serviço.
+- `GET /api/v1/simulacoes/{id}` (polling; devolve `legenda`, `contexto_oferta`, `imagem.url`, `expansao` descritiva e o resultado).
+  - `expansao.digital_cards` traz um card por indicador (`comprou_online`, `usou_pix`, `exclusivo_celular`) com `value` e `action_tip` determinístico; `expansao.digital_tips` mantém o mapa simples para compatibilidade.
+  - `resultado.agregacao.top3_geral[*]` traz `titulo` em linguagem ME/MEI, `visual_problem`, `canva_instruction` e `suggested_art_text` quando houver ajuste correspondente.
+  - `resultado.agregacao.ready_to_use_copy` traz `art_badge_text` (Top-1) e `post_caption` (legenda da chamada `Espontaneo` R1).
+  - Citações de personas carregam `assinatura` no formato `Sexo, idade anos · Renda faixa · UF/região`.
+- `GET /api/v1/simulacoes/{id}/imagem` — serve a arte original enviada; usado pelo relatório.
+- Upload original com SHA-256; SQLite WAL com `simulacoes` e `chamadas_llm`.
+- UI em `src/web/`: formulário + tapume de progresso + página de relatório; sem build.
+- Provedor `fake` determinístico para demo/UI sem chave (`LLM_PROVIDER=fake`).
+- CLI de `metadata`, `estimate` e `donors`.
+- Base do cliente LLM: `VisionProvider` + `DeepSeekVisionProvider`
+  (`deepseek-flash`, Chat Completions OpenAI-compatible, imagem base64).
+
+## O que ainda não está aqui
+
+- execução real do provedor (adiada; testes/UI usam fake);
+- validação final da UI com o provedor real;
+- SSE (hoje o polling é por `GET /simulacoes/{id}`);
+- deploy.
+
+**Fora do MVP:** autenticação. A API não deve ser exposta publicamente nesta fase.
+
+A transformação Censo/TIC e a geração de `censo_cells`/`tic_cells` ficam em `src/pipeline`. Pools, fallback, posteriores e metadata são calculados em runtime por `model.py`.
+
+## Rodar a API
+
+`uvicorn` ainda não foi adicionado por decisão de escopo. Quando for aprovado:
+
+```bash
+PYTHONPATH=src uvicorn api.main:app --workers 1
+```

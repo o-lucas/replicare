@@ -1,0 +1,313 @@
+"""Prompt templates for the three Eisenberg archetypes."""
+from __future__ import annotations
+
+import copy
+import json
+from typing import Any
+
+from .schemas import Archetype, LoteLLM, PersonaResult
+from .taxonomy import (
+    ARCHETYPE_OBJECTIONS,
+    OBJECTION_DESCRIPTIONS,
+    OBJECTION_MEI_TITLES,
+)
+
+
+ARCHETYPE_INSTRUCTIONS: dict[Archetype, str] = {
+    Archetype.METODICO: (
+        "Você é o Auditor de Segurança e Garantia. Priorize risco, idoneidade, "
+        "CNPJ, sinais de loja real, garantia, atendimento e prova social. "
+        "Desconfie de promessas sem comprovação."
+    ),
+    Archetype.COMPETITIVO: (
+        "Você é o Caçador de Custo-Benefício. Avalie preço total, frete, "
+        "prazo, parcelamento, Pix e comparação de valor somente quando esses "
+        "elementos aparecem na arte ou no contexto da oferta. Não presuma "
+        "preço alto nem ausência de vantagem por falta de informação visível."
+    ),
+    Archetype.ESPONTANEO: (
+        "Você é o Juiz de Atenção Visual. Priorize os primeiros 3 segundos "
+        "no celular: clareza da oferta, CTA, hierarquia, contraste e "
+        "legibilidade. Se não entendeu rápido, objeção."
+    ),
+}
+
+
+RENDA_FAIXAS = {
+    "ate_1": "Até 1 salário mínimo",
+    "1_3": ">1–3 salários mínimos (faixa intermediária)",
+    "mais_3": ">3 salários mínimos",
+}
+
+
+def _schema_for_archetype(model, archetype: Archetype) -> dict[str, Any]:
+    """Restringe o enum de objection_id ao conjunto do arquétipo."""
+    schema = copy.deepcopy(model.model_json_schema())
+    allowed = [item.value for item in ARCHETYPE_OBJECTIONS[archetype.value]]
+    definitions = schema.get("$defs", {})
+    if "ObjectionId" in definitions:
+        definitions["ObjectionId"]["enum"] = allowed
+    return schema
+
+
+def _anti_jargon_rule() -> str:
+    return (
+        "- PROIBIDO usar os termos CTA, CRO, conversão, retenção de scroll, "
+        "hierarquia tipográfica, assets e fricção em `evidence`, "
+        "`ponto_positivo` (praise), `ponto_negativo`, `visual_problem`, "
+        "`canva_instruction`, `suggested_art_text` e `draft_caption`. "
+        "Escreva como dono de loja falando no balcão: diga o que está errado "
+        "e o que fazer, sem nome técnico de agência."
+    )
+
+
+def _visual_fix_rule() -> str:
+    return (
+        "- `visual_problem` deve apontar um elemento visível e real da peça "
+        "(cor, contraste, posição no topo/rodapé, tamanho do texto ou palavra "
+        "lida na arte), respeitando o CONTEXTO DA OFERTA. Não escreva uma "
+        "recomendação genérica nesse campo.\n"
+        "- `canva_instruction` deve ser uma ação prática de edição no Canva que "
+        "caiba em até 2 minutos, sem siglas, e não pode repetir o texto de "
+        "`visual_problem`.\n"
+        "- `suggested_art_text` deve ser uma frase curta, de no máximo 7 palavras, "
+        "pronta para colar como selo ou botão na imagem. Não invente preço, data, "
+        "endereço ou link que não estejam na arte ou no contexto."
+    )
+
+
+def _praise_rule(archetype: Archetype) -> str:
+    if archetype != Archetype.COMPETITIVO:
+        return ""
+    return (
+        "- No Competitivo, se a imagem não apresentar nenhum atrativo comercial "
+        "(preço, desconto, gratuidade, lote ou condição de pagamento), retorne "
+        "`ponto_positivo`: null. Não elogie estética, energia da foto ou beleza "
+        "da arte neste campo."
+    )
+
+
+def _caption_rule(archetype: Archetype, round_number: int) -> str:
+    if archetype == Archetype.ESPONTANEO and round_number == 1:
+        return (
+            "- Preencha `draft_caption` com uma legenda de 2 a 4 linhas, pronta "
+            "para Instagram/WhatsApp. Use o Texto do post (LEGENDA DO POST) como "
+            "base e mantenha link, data, local ou nome do evento quando existirem. "
+            "Para dados essenciais ausentes na arte, use colchetes editáveis, como "
+            "`R$ [valor]`, `[data/horário]`, `[local]` ou `[link]`. Não invente "
+            "dados; deixe o colchete para o lojista completar."
+        )
+    return "- `draft_caption` deve ser null nesta chamada."
+
+
+def _fix_list_rule() -> str:
+    return (
+        "- Preencha `top_fixes` com no máximo 4 itens, um para cada "
+        "`objection_id` prioritário observado nas personas. Não repita o mesmo "
+        "`objection_id` em dois itens. Cada item deve ter exatamente os campos "
+        "`objection_id`, `visual_problem`, `canva_instruction` e "
+        "`suggested_art_text`."
+    )
+
+
+def _price_absence_rule(archetype: Archetype) -> str:
+    if archetype != Archetype.COMPETITIVO:
+        return ""
+    return (
+        "- Não transforme ausência de preço em `preco_percebido`; "
+        "não transforme ausência de Pix em `pix_desconto`. "
+        "Se a ausência de preço, lote ou condição de ingresso for relevante, "
+        "use `preco_ausente`. Só use `preco_percebido`/`pix_desconto` quando "
+        "preço/Pix aparecerem na arte ou no contexto."
+    )
+
+
+def _contexto_oferta_block(contexto_oferta: str | None) -> str:
+    text = (contexto_oferta or "").strip()
+    if not text:
+        return (
+            "CONTEXTO DA OFERTA: não informado.\n"
+            "Não presuma que é evento pago, venda de ingresso ou produto físico. "
+            "Se a arte não mostrar preço, ingresso, frete ou Pix, não invente esses dados."
+        )
+    return (
+        "CONTEXTO DA OFERTA (informado pelo usuário; use para interpretar a oferta):\n"
+        f"\"\"\"\n{text}\n\"\"\"\n"
+        "Use este contexto para saber se há venda de ingresso, evento gratuito, produto, "
+        "serviço etc. Não presuma informações que não estejam na arte ou neste contexto."
+    )
+
+
+def _legenda_block(legenda: str | None) -> str:
+    text = (legenda or "").strip()
+    if not text:
+        return (
+            "LEGENDA DO POST: não enviada.\n"
+            "Avalie apenas a arte; não presuma texto que não aparece na imagem."
+        )
+    return (
+        "LEGENDA DO POST (contexto opcional escrito pelo anunciante):\n"
+        f"\"\"\"\n{text}\n\"\"\"\n"
+        "Use a legenda apenas como contexto da oferta e do tom. Ela não substitui a arte: "
+        "não presuma elementos visuais que só existem no texto e não invente dados."
+    )
+
+
+def _donor_block(donor: dict[str, Any]) -> str:
+    fields = (
+        "persona_id", "sexo", "idade", "renda_sm", "escolaridade",
+        "regiao_tic", "f1", "f2", "f3", "f4", "f5", "f6",
+    )
+    payload = {k: donor.get(k) for k in fields if k in donor}
+    faixa = RENDA_FAIXAS.get(str(donor.get("renda_sm", "")))
+    if faixa:
+        payload["renda_faixa"] = faixa
+    return json.dumps(payload, ensure_ascii=False, sort_keys=True)
+
+
+def build_prompt(
+    archetype: Archetype | str,
+    donors: list[dict[str, Any]],
+    context: dict[str, Any] | None = None,
+    round_number: int = 1,
+    legenda: str | None = None,
+    contexto_oferta: str | None = None,
+) -> str:
+    archetype = Archetype(archetype)
+    if len(donors) != 12:
+        raise ValueError("O prompt de lote exige exatamente 12 doadores.")
+    allowed_items = ARCHETYPE_OBJECTIONS[archetype.value]
+    taxonomy = "\n".join(
+        f"- {item.value}: {OBJECTION_DESCRIPTIONS[item]} "
+        f"(no relatório: {OBJECTION_MEI_TITLES[item]})"
+        for item in allowed_items
+    )
+    allowed = ", ".join(item.value for item in allowed_items)
+    schema = json.dumps(_schema_for_archetype(LoteLLM, archetype), ensure_ascii=False)
+    context_text = json.dumps(context or {}, ensure_ascii=False, sort_keys=True)
+    donor_text = "\n".join(_donor_block(d) for d in donors)
+    price_rule = _price_absence_rule(archetype)
+    anti_jargon = _anti_jargon_rule()
+    visual_fix = _visual_fix_rule()
+    fix_list = _fix_list_rule()
+    praise_rule = _praise_rule(archetype)
+    caption_rule = _caption_rule(archetype, round_number)
+    return f"""{ARCHETYPE_INSTRUCTIONS[archetype]}
+
+Você avalia uma arte publicitária estática para um pequeno negócio brasileiro.
+A imagem será enviada junto com este prompt. Não invente dados que não estão na imagem.
+
+{_legenda_block(legenda)}
+
+{_contexto_oferta_block(contexto_oferta)}
+
+ARQUÉTIPO: {archetype.value}
+RODADA: {round_number}
+OBJEÇÕES PRIORITÁRIAS DESTE ARQUÉTIPO: {allowed}
+
+TAXONOMIA OBRIGATÓRIA (use somente estes objection_id):
+{taxonomy}
+
+CONTEXTO AGREGADO DO PÚBLICO:
+{context_text}
+
+DOADORES (12 personas; responda exatamente uma vez para cada):
+{donor_text}
+
+REGRAS:
+- Retorne somente JSON válido, sem markdown.
+- `personas` deve ter exatamente 12 itens.
+- Use os `persona_id` P01 a P12 exatamente como fornecidos.
+- `score` vai de 0 a 10; maior = melhor.
+- `severity` vai de 1 a 3.
+- Cada `objection_id` deve vir da taxonomia DESTE arquétipo; não use IDs de outro arquétipo.
+- `evidence` deve citar o que na arte justifica a objeção.
+- Preencha `ponto_positivo` e `ponto_negativo` quando houver um ponto legítimo: frases curtas em primeira pessoa, em português, com no máximo 240 caracteres cada. Se não houver, retorne `null`.
+- `ponto_positivo` deve ser específico ao domínio do arquétipo: no Competitivo, só elogie preço, promoção, pagamento ou condição comercial; não elogie estética ou legibilidade. No Metódico, foque em confiança, garantia e atendimento; no Espontâneo, em clareza e atenção.
+{praise_rule}
+- `ponto_negativo` deve citar o que trava a decisão dentro do domínio do arquétipo. Não repita literalmente o `summary`.
+- Adapte identidade legal, garantia e atendimento ao contexto da oferta. Para evento/show, cobre produtora, casa de shows ou tiqueteira oficial; não exija CNPJ nem política de troca de produto.
+{price_rule}
+{anti_jargon}
+{visual_fix}
+{fix_list}
+{caption_rule}
+- Use a faixa de renda exatamente como informada. `1_3` é a faixa intermediária; só use "baixa renda" para `ate_1`.
+- A legenda, quando existir, é contexto: não a trate como parte visível da arte.
+- O contexto da oferta, quando existir, informa o tipo de oferta; não o trate como elemento visível da arte.
+- Não repita `objection_id` na mesma persona.
+- Se não houver objeção legítima do seu arquétipo, devolva `objections` vazio; não importe objeção de outro arquétipo.
+- Se a arte estiver boa, `objections` pode ser vazio.
+
+SCHEMA JSON:
+{schema}
+"""
+
+
+def build_single_prompt(
+    archetype: Archetype | str,
+    donor: dict[str, Any],
+    context: dict[str, Any] | None = None,
+    legenda: str | None = None,
+    contexto_oferta: str | None = None,
+) -> str:
+    """Prompt for a 1:1 medoid audit call."""
+    archetype = Archetype(archetype)
+    allowed_items = ARCHETYPE_OBJECTIONS[archetype.value]
+    taxonomy = "\n".join(
+        f"- {item.value}: {OBJECTION_DESCRIPTIONS[item]}"
+        for item in allowed_items
+    )
+    allowed = ", ".join(item.value for item in allowed_items)
+    schema = json.dumps(_schema_for_archetype(PersonaResult, archetype), ensure_ascii=False)
+    context_text = json.dumps(context or {}, ensure_ascii=False, sort_keys=True)
+    price_rule = _price_absence_rule(archetype)
+    anti_jargon = _anti_jargon_rule()
+    praise_rule = _praise_rule(archetype)
+    return f"""MODO: MEDOIDE 1:1
+{ARCHETYPE_INSTRUCTIONS[archetype]}
+
+Você avalia uma arte publicitária estática para um pequeno negócio brasileiro.
+A imagem será enviada junto com este prompt. Não invente dados que não estão na imagem.
+
+{_legenda_block(legenda)}
+
+{_contexto_oferta_block(contexto_oferta)}
+
+ARQUÉTIPO: {archetype.value}
+PERSONA_ID: P01
+OBJEÇÕES PERMITIDAS: {allowed}
+
+TAXONOMIA OBRIGATÓRIA (use somente estes objection_id):
+{taxonomy}
+
+CONTEXTO AGREGADO:
+{context_text}
+
+DOADOR:
+{_donor_block({**donor, "persona_id": "P01"})}
+
+REGRAS:
+- Retorne somente JSON válido, sem markdown.
+- Retorne um único objeto de persona.
+- Use `persona_id = "P01"`.
+- `score` vai de 0 a 10; maior = melhor.
+- `severity` vai de 1 a 3.
+- Cada `objection_id` deve vir da taxonomia DESTE arquétipo; não use IDs de outro arquétipo.
+- `evidence` deve citar o que na arte justifica a objeção.
+- Preencha `ponto_positivo` e `ponto_negativo` quando houver um ponto legítimo: frases curtas em primeira pessoa, em português, com no máximo 240 caracteres cada. Se não houver, retorne `null`.
+- `ponto_positivo` deve ser específico ao domínio do arquétipo: no Competitivo, só elogie preço, promoção, pagamento ou condição comercial; não elogie estética ou legibilidade. No Metódico, foque em confiança, garantia e atendimento; no Espontâneo, em clareza e atenção.
+{praise_rule}
+- `ponto_negativo` deve citar o que trava a decisão dentro do domínio do arquétipo. Não repita literalmente o `summary`.
+- Adapte identidade legal, garantia e atendimento ao contexto da oferta. Para evento/show, cobre produtora, casa de shows ou tiqueteira oficial; não exija CNPJ nem política de troca de produto.
+{price_rule}
+{anti_jargon}
+- Use a faixa de renda exatamente como informada. `1_3` é a faixa intermediária; só use "baixa renda" para `ate_1`.
+- A legenda, quando existir, é contexto: não a trate como parte visível da arte.
+- O contexto da oferta, quando existir, informa o tipo de oferta; não o trate como elemento visível da arte.
+- Não repita `objection_id`.
+- Se não houver objeção legítima do seu arquétipo, devolva `objections` vazio; não importe objeção de outro arquétipo.
+
+SCHEMA JSON:
+{schema}
+"""

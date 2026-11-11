@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Replicare">
+  <defs>
+    <linearGradient id="mirror" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d6b6b"/>
+      <stop offset="0.489" stop-color="#0d6b6b"/>
+      <stop offset="0.5" stop-color="#052020" stop-opacity="0.55"/>
+      <stop offset="0.511" stop-color="#2b8c86"/>
+      <stop offset="1" stop-color="#2b8c86"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="6.4" fill="url(#mirror)"/>
+  <text x="16" y="16" text-anchor="middle" dominant-baseline="central"
+        font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif"
+        font-weight="800" font-size="21.33" fill="#fff">R</text>
+</svg>

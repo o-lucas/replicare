@@ -1,0 +1,1172 @@
+﻿registro;var_original;codigo;rotulo;origem
+domicilios;D0010;1;Região Norte (uf=11 a 17);layout
+domicilios;D0010;2;Região Nordeste (uf=21 a 29);layout
+domicilios;D0010;3;Região Sudeste (uf=31 a 33 e 35);layout
+domicilios;D0010;4;Região Sul (uf=41 a 43);layout
+domicilios;D0010;5;Região Centro-oeste (uf=50 a 53);layout
+domicilios;D0020;11;Rondônia;layout
+domicilios;D0020;12;Acre;layout
+domicilios;D0020;13;Amazonas;layout
+domicilios;D0020;14;Roraima;layout
+domicilios;D0020;15;Pará;layout
+domicilios;D0020;16;Amapá;layout
+domicilios;D0020;17;Tocantins;layout
+domicilios;D0020;21;Maranhão;layout
+domicilios;D0020;22;Piauí;layout
+domicilios;D0020;23;Ceará;layout
+domicilios;D0020;24;Rio Grande do Norte;layout
+domicilios;D0020;25;Paraíba;layout
+domicilios;D0020;26;Pernambuco;layout
+domicilios;D0020;27;Alagoas;layout
+domicilios;D0020;28;Sergipe;layout
+domicilios;D0020;29;Bahia;layout
+domicilios;D0020;31;Minas Gerais;layout
+domicilios;D0020;32;Espírito Santo;layout
+domicilios;D0020;33;Rio de Janeiro;layout
+domicilios;D0020;35;São Paulo;layout
+domicilios;D0020;41;Paraná;layout
+domicilios;D0020;42;Santa Catarina;layout
+domicilios;D0020;43;Rio Grande do Sul;layout
+domicilios;D0020;50;Mato Grosso do Sul;layout
+domicilios;D0020;51;Mato Grosso;layout
+domicilios;D0020;52;Goiás;layout
+domicilios;D0020;53;Distrito Federal;layout
+domicilios;D0120;01;Área urbana de alta densidade de edificações;layout
+domicilios;D0120;02;Área urbana de baixa densidade de edificações;layout
+domicilios;D0120;03;Núcleo urbano;layout
+domicilios;D0120;05;Povoado;layout
+domicilios;D0120;06;Núcleo rural;layout
+domicilios;D0120;07;Lugarejo;layout
+domicilios;D0120;08;Área rural (exclusive aglomerados);layout
+domicilios;D0130;01;Domicílio particular permanente ocupado;layout
+domicilios;D0130;05;Domicílio particular improvisado ocupado;layout
+domicilios;D0130;06;Domicílio coletivo com morador;layout
+domicilios;D0140;1;Urbana;layout
+domicilios;D0140;2;Rural;layout
+domicilios;D0170;1;Masculino;layout
+domicilios;D0170;2;Feminino;layout
+domicilios;D0170;9;Ignorado;layout
+domicilios;D0180;01;0 a 4 anos;layout
+domicilios;D0180;02;5 a 9 anos;layout
+domicilios;D0180;03;10 a 14 anos;layout
+domicilios;D0180;04;15 a 19 anos;layout
+domicilios;D0180;05;20 a 24 anos;layout
+domicilios;D0180;06;25 a 29 anos;layout
+domicilios;D0180;07;30 a 34 anos;layout
+domicilios;D0180;08;35 a 39 anos;layout
+domicilios;D0180;09;40 a 44 anos;layout
+domicilios;D0180;10;45 a 49 anos;layout
+domicilios;D0180;11;50 a 54 anos;layout
+domicilios;D0180;12;55 a 59 anos;layout
+domicilios;D0180;13;60 a 64 anos;layout
+domicilios;D0180;14;65 a 69 anos;layout
+domicilios;D0180;15;70 a 74 anos;layout
+domicilios;D0180;16;75 a 79 anos;layout
+domicilios;D0180;17;80 anos ou mais;layout
+domicilios;D0180;99;Ignorado;layout
+domicilios;D0190;1;Próprio de algum morador Já pago, herdado ou ganho;layout
+domicilios;D0190;2;Próprio de algum morador Ainda pagando;layout
+domicilios;D0190;3;Alugado;layout
+domicilios;D0190;4;Cedido ou emprestado Por empregador;layout
+domicilios;D0190;5;Cedido ou emprestado Por familiar;layout
+domicilios;D0190;6;Cedido ou emprestado Outra forma;layout
+domicilios;D0190;7;Outra condição;layout
+domicilios;D0200;11;(Permanente ocupada) Casa;layout
+domicilios;D0200;12;(Permanente ocupada) Casa de vila ou em condomínio;layout
+domicilios;D0200;13;(Permanente ocupada) Apartamento;layout
+domicilios;D0200;14;(Permanente ocupada) Habitação em casa de cômodos ou cortiço;layout
+domicilios;D0200;15;(Permanente ocupada) Habitação indígena sem paredes ou maloca;layout
+domicilios;D0200;16;(Permanente ocupada) Estrutura residencial permanente degradada ou inacabada;layout
+domicilios;D0200;51;(Improvisado ocupada) Tenda ou barraca de lona, plástico ou Tecido ou estrutura improvisada em logradouro público;layout
+domicilios;D0200;52;(Improvisado ocupada) Dentro de estabelecimento em Funcionamento;layout
+domicilios;D0200;53;(Improvisado ocupada) Estrutura não residencial permanente degradada ou inacabada;layout
+domicilios;D0200;54;(Improvisado ocupada) Outros (veículos, abrigos naturais e outras estruturas improvisadas);layout
+domicilios;D0200;61;(Coletivo com morador) Asilo ou outra instituição de longa permanência para idosos;layout
+domicilios;D0200;62;(Coletivo com morador) Hotel ou pensão;layout
+domicilios;D0200;63;(Coletivo com morador) Alojamento;layout
+domicilios;D0200;64;(Coletivo com morador) Penitenciária, Centro de Detenção e similar;layout
+domicilios;D0200;65;(Coletivo com morador) Abrigo, albergue, casa de passagem, Clínica psiquiátrica, comunidade terapêutica, orfanato e similares;layout
+domicilios;D0200;66;(Coletivo com morador) Outro;layout
+domicilios;D0210;1;Alvenaria ou taipa COM revestimento;layout
+domicilios;D0210;2;Alvenaria SEM revestimento;layout
+domicilios;D0210;3;Taipa sem revestimento;layout
+domicilios;D0210;4;Madeira para construção;layout
+domicilios;D0210;5;Madeira aproveitada de tapume, embalagens, andaimes;layout
+domicilios;D0210;6;Outro material;layout
+domicilios;D0210;7;Sem parede;layout
+domicilios;D0250;1;Rede geral ou pluvial;layout
+domicilios;D0250;2;Fossa séptica ou fossa filtro Ligada à rede;layout
+domicilios;D0250;3;Fossa séptica ou fossa filtro Não ligada à rede;layout
+domicilios;D0250;4;Fossa rudimentar ou buraco;layout
+domicilios;D0250;5;Vala;layout
+domicilios;D0250;6;Rio, lago, córrego ou mar;layout
+domicilios;D0250;7;Outra forma;layout
+domicilios;D0250;9;Não tem banheiro nem sanitário;layout
+domicilios;D0260;1;Rede geral de distribuição;layout
+domicilios;D0260;2;Poço Profundo ou artesiano;layout
+domicilios;D0260;3;Poço Raso, freático ou cacimba;layout
+domicilios;D0260;4;Fonte, nascente ou mina;layout
+domicilios;D0260;5;Carro-pipa;layout
+domicilios;D0260;6;Água da chuva armazenada;layout
+domicilios;D0260;7;Rios, açudes, córregos, lagos e igarapés;layout
+domicilios;D0260;8;Outra;layout
+domicilios;D0270;1;Tem banheiro de uso exclusivo do domicílio - 1 banheiro;layout
+domicilios;D0270;2;Tem banheiro de uso exclusivo do domicílio - 2 banheiros;layout
+domicilios;D0270;3;Tem banheiro de uso exclusivo do domicílio - 3 banheiros;layout
+domicilios;D0270;4;Tem banheiro de uso exclusivo do domicílio - 4 banheiros ou mais;layout
+domicilios;D0270;5;Apenas banheiro de uso comum a mais de um domicílio;layout
+domicilios;D0270;6;Apenas sanitário ou buraco para dejeções, inclusive os localizados no terreno;layout
+domicilios;D0270;7;Não tem banheiro nem sanitário;layout
+domicilios;D0290;1;Sim;layout
+domicilios;D0290;2;Não;layout
+domicilios;D0300;1;Encanada até dentro da casa, apartamento ou habitação;layout
+domicilios;D0300;2;Encanada, mas apenas no terreno;layout
+domicilios;D0300;3;Não chega encanada;layout
+domicilios;D0310;1;Coletado no domicílio por serviço de limpeza;layout
+domicilios;D0310;2;Depositado em caçamba de serviço de limpeza;layout
+domicilios;D0310;3;Queimado na propriedade;layout
+domicilios;D0310;4;Enterrado na propriedade;layout
+domicilios;D0310;5;Jogado em terreno baldio, encosta ou área pública;layout
+domicilios;D0310;6;Outro destino;layout
+domicilios;D0320;1;Sim;layout
+domicilios;D0320;2;Não;layout
+domicilios;D0330;1;Sim;layout
+domicilios;D0330;2;Não;layout
+domicilios;D0340;1;Sim;layout
+domicilios;D0340;2;Não;layout
+domicilios;D0340;9;Ignorado;layout
+domicilios;MD0130;0;Não Imputado;layout
+domicilios;MD0130;1;Imputado;layout
+domicilios;MD0130;9;Não aplicável;inferido
+domicilios;MD0150;0;Não Imputado;layout
+domicilios;MD0150;1;Imputado;layout
+domicilios;MD0150;9;Não aplicável;inferido
+domicilios;MD0160;0;Não Imputado;layout
+domicilios;MD0160;1;Imputado;layout
+domicilios;MD0160;9;Não aplicável;inferido
+domicilios;MD0170;0;Não Imputado;layout
+domicilios;MD0170;1;Imputado;layout
+domicilios;MD0170;9;Não aplicável;inferido
+domicilios;MD0180;0;Não Imputado;layout
+domicilios;MD0180;1;Imputado;layout
+domicilios;MD0180;9;Não aplicável;inferido
+domicilios;MD0190;0;Não Imputado;layout
+domicilios;MD0190;1;Imputado;layout
+domicilios;MD0190;9;Não aplicável;layout
+domicilios;MD0200;0;Não Imputado;layout
+domicilios;MD0200;1;Imputado;layout
+domicilios;MD0200;9;Não aplicável;inferido
+domicilios;MD0210;0;Não Imputado;layout
+domicilios;MD0210;1;Imputado;layout
+domicilios;MD0210;9;Não aplicável;layout
+domicilios;MD0220;0;Não Imputado;layout
+domicilios;MD0220;1;Imputado;layout
+domicilios;MD0220;9;Não aplicável;layout
+domicilios;MD0230;0;Não Imputado;layout
+domicilios;MD0230;1;Imputado;layout
+domicilios;MD0230;9;Não aplicável;layout
+domicilios;MD0240;0;Não Imputado;layout
+domicilios;MD0240;1;Imputado;layout
+domicilios;MD0240;9;Não aplicável;layout
+domicilios;MD0250;0;Não Imputado;layout
+domicilios;MD0250;1;Imputado;layout
+domicilios;MD0250;9;Não aplicável;layout
+domicilios;MD0260;0;Não Imputado;layout
+domicilios;MD0260;1;Imputado;layout
+domicilios;MD0260;9;Não aplicável;layout
+domicilios;MD0270;0;Não Imputado;layout
+domicilios;MD0270;1;Imputado;layout
+domicilios;MD0270;9;Não aplicável;layout
+domicilios;MD0280;0;Não Imputado;layout
+domicilios;MD0280;1;Imputado;layout
+domicilios;MD0280;9;Não aplicável;layout
+domicilios;MD0290;0;Não Imputado;layout
+domicilios;MD0290;1;Imputado;layout
+domicilios;MD0290;9;Não aplicável;layout
+domicilios;MD0300;0;Não Imputado;layout
+domicilios;MD0300;1;Imputado;layout
+domicilios;MD0300;9;Não aplicável;layout
+domicilios;MD0310;0;Não Imputado;layout
+domicilios;MD0310;1;Imputado;layout
+domicilios;MD0310;9;Não aplicável;layout
+domicilios;MD0320;0;Não Imputado;layout
+domicilios;MD0320;1;Imputado;layout
+domicilios;MD0320;9;Não aplicável;layout
+domicilios;MD0330;0;Não Imputado;layout
+domicilios;MD0330;1;Imputado;layout
+domicilios;MD0330;9;Não aplicável;layout
+domicilios;MD0340;0;Não Imputado;layout
+domicilios;MD0340;1;Imputado;layout
+domicilios;MD0340;9;Não aplicável;layout
+pessoas;P0010;1;Região Norte (uf=11 a 17);layout
+pessoas;P0010;2;Região Nordeste (uf=21 a 29);layout
+pessoas;P0010;3;Região Sudeste (uf=31 a 33 e 35);layout
+pessoas;P0010;4;Região Sul (uf=41 a 43);layout
+pessoas;P0010;5;Região Centro-oeste (uf=50 a 53);layout
+pessoas;P0020;11;Rondônia;layout
+pessoas;P0020;12;Acre;layout
+pessoas;P0020;13;Amazonas;layout
+pessoas;P0020;14;Roraima;layout
+pessoas;P0020;15;Pará;layout
+pessoas;P0020;16;Amapá;layout
+pessoas;P0020;17;Tocantins;layout
+pessoas;P0020;21;Maranhão;layout
+pessoas;P0020;22;Piauí;layout
+pessoas;P0020;23;Ceará;layout
+pessoas;P0020;24;Rio Grande do Norte;layout
+pessoas;P0020;25;Paraíba;layout
+pessoas;P0020;26;Pernambuco;layout
+pessoas;P0020;27;Alagoas;layout
+pessoas;P0020;28;Sergipe;layout
+pessoas;P0020;29;Bahia;layout
+pessoas;P0020;31;Minas Gerais;layout
+pessoas;P0020;32;Espírito Santo;layout
+pessoas;P0020;33;Rio de Janeiro;layout
+pessoas;P0020;35;São Paulo;layout
+pessoas;P0020;41;Paraná;layout
+pessoas;P0020;42;Santa Catarina;layout
+pessoas;P0020;43;Rio Grande do Sul;layout
+pessoas;P0020;50;Mato Grosso do Sul;layout
+pessoas;P0020;51;Mato Grosso;layout
+pessoas;P0020;52;Goiás;layout
+pessoas;P0020;53;Distrito Federal;layout
+pessoas;P0120;01;Área urbana de alta densidade de edificações;layout
+pessoas;P0120;02;Área urbana de baixa densidade de edificações;layout
+pessoas;P0120;03;Núcleo urbano;layout
+pessoas;P0120;05;Povoado;layout
+pessoas;P0120;06;Núcleo rural;layout
+pessoas;P0120;07;Lugarejo;layout
+pessoas;P0120;08;Área rural (exclusive aglomerados);layout
+pessoas;P0130;01;Domicílio particular permanente ocupado;layout
+pessoas;P0130;05;Domicílio particular improvisado ocupado;layout
+pessoas;P0130;06;Domicílio coletivo com morador;layout
+pessoas;P0140;1;Urbana;layout
+pessoas;P0140;2;Rural;layout
+pessoas;P0150;1;Masculino;layout
+pessoas;P0150;2;Feminino;layout
+pessoas;P0150;9;Ignorado;layout
+pessoas;P0170;01;Pessoa responsável pelo domicílio;layout
+pessoas;P0170;02;Cônjuge ou companheiro(a) de sexo diferente;layout
+pessoas;P0170;03;Cônjuge ou companheiro(a) do mesmo sexo;layout
+pessoas;P0170;04;Filho(a) do responsável e do cônjuge;layout
+pessoas;P0170;05;Filho(a) somente do responsável;layout
+pessoas;P0170;06;Enteado(a);layout
+pessoas;P0170;07;Genro ou nora;layout
+pessoas;P0170;08;Pai, mãe, padrasto ou madrasta;layout
+pessoas;P0170;09;Sogro(a);layout
+pessoas;P0170;10;Neto(a);layout
+pessoas;P0170;11;Bisneto(a);layout
+pessoas;P0170;12;Irmão ou irmã;layout
+pessoas;P0170;13;Avô ou avó;layout
+pessoas;P0170;14;Outro parente;layout
+pessoas;P0170;15;Agregado(a);layout
+pessoas;P0170;16;Convivente;layout
+pessoas;P0170;17;Pensionista;layout
+pessoas;P0170;18;Empregado(a) doméstico(a);layout
+pessoas;P0170;19;Parente do(a) empregado(a) doméstico(a);layout
+pessoas;P0170;20;Individual em domicílio coletivo;layout
+pessoas;P0180;01;0 a 4 anos;layout
+pessoas;P0180;02;5 a 9 anos;layout
+pessoas;P0180;03;10 a 14 anos;layout
+pessoas;P0180;04;15 a 19 anos;layout
+pessoas;P0180;05;20 a 24 anos;layout
+pessoas;P0180;06;25 a 29 anos;layout
+pessoas;P0180;07;30 a 34 anos;layout
+pessoas;P0180;08;35 a 39 anos;layout
+pessoas;P0180;09;40 a 44 anos;layout
+pessoas;P0180;10;45 a 49 anos;layout
+pessoas;P0180;11;50 a 54 anos;layout
+pessoas;P0180;12;55 a 59 anos;layout
+pessoas;P0180;13;60 a 64 anos;layout
+pessoas;P0180;14;65 a 69 anos;layout
+pessoas;P0180;15;70 a 74 anos;layout
+pessoas;P0180;16;75 a 79 anos;layout
+pessoas;P0180;17;80 anos ou mais;layout
+pessoas;P0180;99;Ignorado;layout
+pessoas;P0200;1;Data de nascimento;layout
+pessoas;P0200;2;Idade declarada;layout
+pessoas;P0210;1;Branca;layout
+pessoas;P0210;2;Preta;layout
+pessoas;P0210;3;Amarela;layout
+pessoas;P0210;4;Parda;layout
+pessoas;P0210;5;Indígena;layout
+pessoas;P0210;9;Ignorado;layout
+pessoas;P0220;0;Não;layout
+pessoas;P0220;1;Sim;layout
+pessoas;P0220;9;Ignorado;layout
+pessoas;P0230;1;Sim;layout
+pessoas;P0230;2;Não;layout
+pessoas;P0230;9;Ignorado;layout
+pessoas;P0240;1;Declarou uma etnia;layout
+pessoas;P0240;2;Declarou duas etnias;layout
+pessoas;P0240;3;Declaração não-determinada;layout
+pessoas;P0240;4;Declaração mal definida;layout
+pessoas;P0240;5;Não sabe;layout
+pessoas;P0240;6;Não declarou;layout
+pessoas;P0250;1;Declarou uma língua indígena;layout
+pessoas;P0250;2;Declarou duas línguas indígenas;layout
+pessoas;P0250;3;Declarou três línguas indígenas;layout
+pessoas;P0250;4;Declaração não-determinada;layout
+pessoas;P0250;5;Declaração mal definida;layout
+pessoas;P0250;6;Não sabe;layout
+pessoas;P0250;7;Não fala língua indígena no domicílio;layout
+pessoas;P0260;1;Sim;layout
+pessoas;P0260;2;Não;layout
+pessoas;P0270;1;Do cartório;layout
+pessoas;P0270;2;Registro Administrativo de Nascimento Indígena (RANI);layout
+pessoas;P0270;3;Não tem;layout
+pessoas;P0270;4;Não sabe;layout
+pessoas;P0270;9;Ignorado;layout
+pessoas;P0280;1;Sim;layout
+pessoas;P0280;2;Não Já viveu antes;layout
+pessoas;P0280;3;Não Nunca viveu;layout
+pessoas;P0290;1;Casamento civil e religioso;layout
+pessoas;P0290;2;Só casamento civil;layout
+pessoas;P0290;3;Só casamento religioso;layout
+pessoas;P0290;4;União consensual;layout
+pessoas;P0300;1;Sim;layout
+pessoas;P0300;2;Não;layout
+pessoas;P0310;1;Sim;layout
+pessoas;P0310;2;Não;layout
+pessoas;P0380;01;0 a 4 anos;layout
+pessoas;P0380;02;5 a 9 anos;layout
+pessoas;P0380;03;10 a 14 anos;layout
+pessoas;P0380;04;15 a 19 anos;layout
+pessoas;P0380;05;20 a 24 anos;layout
+pessoas;P0380;06;25 a 29 anos;layout
+pessoas;P0380;07;30 a 34 anos;layout
+pessoas;P0380;08;35 a 39 anos;layout
+pessoas;P0380;09;40 a 44 anos;layout
+pessoas;P0380;10;45 a 49 anos;layout
+pessoas;P0380;11;50 a 54 anos;layout
+pessoas;P0380;12;55 a 59 anos;layout
+pessoas;P0380;13;60 a 64 anos;layout
+pessoas;P0380;14;65 a 69 anos;layout
+pessoas;P0380;15;70 a 74 anos;layout
+pessoas;P0380;16;75 a 79 anos;layout
+pessoas;P0380;17;80 anos ou mais;layout
+pessoas;P0380;99;Ignorado;layout
+pessoas;P0390;1;Data de nascimento;layout
+pessoas;P0390;2;Idade declarada;layout
+pessoas;P0400;1;Sim;layout
+pessoas;P0400;2;Não;layout
+pessoas;P0410;1;Católica Apostólica Romana;layout
+pessoas;P0410;2;Evangélicas;layout
+pessoas;P0410;3;Espírita;layout
+pessoas;P0410;4;Umbanda e Candomblé;layout
+pessoas;P0410;5;Tradições indígenas;layout
+pessoas;P0410;6;Outras religiosidades;layout
+pessoas;P0410;7;Sem religião;layout
+pessoas;P0410;8;Não sabe;layout
+pessoas;P0410;9;Sem declaração;layout
+pessoas;P0420;1;Tem, não consegue de modo algum;layout
+pessoas;P0420;2;Tem muita dificuldade;layout
+pessoas;P0420;3;Tem alguma dificuldade;layout
+pessoas;P0420;4;Não tem dificuldade;layout
+pessoas;P0420;9;Ignorado;layout
+pessoas;P0430;1;Tem, não consegue de modo algum;layout
+pessoas;P0430;2;Tem muita dificuldade;layout
+pessoas;P0430;3;Tem alguma dificuldade;layout
+pessoas;P0430;4;Não tem dificuldade;layout
+pessoas;P0430;9;Ignorado;layout
+pessoas;P0440;1;Tem, não consegue de modo algum;layout
+pessoas;P0440;2;Tem muita dificuldade;layout
+pessoas;P0440;3;Tem alguma dificuldade;layout
+pessoas;P0440;4;Não tem dificuldade;layout
+pessoas;P0440;9;Ignorado;layout
+pessoas;P0450;1;Tem, não consegue de modo algum;layout
+pessoas;P0450;2;Tem muita dificuldade;layout
+pessoas;P0450;3;Tem alguma dificuldade;layout
+pessoas;P0450;4;Não tem dificuldade;layout
+pessoas;P0450;9;Ignorado;layout
+pessoas;P0460;1;Tem, não consegue de modo algum;layout
+pessoas;P0460;2;Tem muita dificuldade;layout
+pessoas;P0460;3;Tem alguma dificuldade;layout
+pessoas;P0460;4;Não tem dificuldade;layout
+pessoas;P0460;9;Ignorado;layout
+pessoas;P0470;1;Pessoa COM Deficiência;layout
+pessoas;P0470;2;Pessoa SEM Deficiência;layout
+pessoas;P0470;9;Não aplicável - Pessoa com menos de 2 anos de idade;layout
+pessoas;P0480;1;Neste município;layout
+pessoas;P0480;2;Em outro município do Brasil;layout
+pessoas;P0480;3;Em outro país;layout
+pessoas;P0480;9;Ignorado;layout
+pessoas;P0490;11;Rondônia;dicionario
+pessoas;P0490;12;Acre;dicionario
+pessoas;P0490;13;Amazonas;dicionario
+pessoas;P0490;14;Roraima;dicionario
+pessoas;P0490;15;Pará;dicionario
+pessoas;P0490;16;Amapá;dicionario
+pessoas;P0490;17;Tocantins;dicionario
+pessoas;P0490;21;Maranhão;dicionario
+pessoas;P0490;22;Piauí;dicionario
+pessoas;P0490;23;Ceará;dicionario
+pessoas;P0490;24;Rio Grande do Norte;dicionario
+pessoas;P0490;25;Paraíba;dicionario
+pessoas;P0490;26;Pernambuco;dicionario
+pessoas;P0490;27;Alagoas;dicionario
+pessoas;P0490;28;Sergipe;dicionario
+pessoas;P0490;29;Bahia;dicionario
+pessoas;P0490;31;Minas Gerais;dicionario
+pessoas;P0490;32;Espírito Santo;dicionario
+pessoas;P0490;33;Rio de Janeiro;dicionario
+pessoas;P0490;35;São Paulo;dicionario
+pessoas;P0490;41;Paraná;dicionario
+pessoas;P0490;42;Santa Catarina;dicionario
+pessoas;P0490;43;Rio Grande do Sul;dicionario
+pessoas;P0490;50;Mato Grosso do Sul;dicionario
+pessoas;P0490;51;Mato Grosso;dicionario
+pessoas;P0490;52;Goiás;dicionario
+pessoas;P0490;53;Distrito Federal;dicionario
+pessoas;P0490;88;Não sabe UF;dicionario
+pessoas;P0490;99;Ignorado;dicionario
+pessoas;P0520;1;Brasileiro nato;layout
+pessoas;P0520;2;Naturalizado brasileiro;layout
+pessoas;P0520;3;Estrangeiro;layout
+pessoas;P0530;1;Sim;layout
+pessoas;P0530;2;Não;layout
+pessoas;P0530;9;Ignorado;layout
+pessoas;P0560;1;Estado/Município;layout
+pessoas;P0560;2;País estrangeiro;layout
+pessoas;P0560;9;Ignorado;layout
+pessoas;P0570;11;Rondônia;dicionario
+pessoas;P0570;12;Acre;dicionario
+pessoas;P0570;13;Amazonas;dicionario
+pessoas;P0570;14;Roraima;dicionario
+pessoas;P0570;15;Pará;dicionario
+pessoas;P0570;16;Amapá;dicionario
+pessoas;P0570;17;Tocantins;dicionario
+pessoas;P0570;21;Maranhão;dicionario
+pessoas;P0570;22;Piauí;dicionario
+pessoas;P0570;23;Ceará;dicionario
+pessoas;P0570;24;Rio Grande do Norte;dicionario
+pessoas;P0570;25;Paraíba;dicionario
+pessoas;P0570;26;Pernambuco;dicionario
+pessoas;P0570;27;Alagoas;dicionario
+pessoas;P0570;28;Sergipe;dicionario
+pessoas;P0570;29;Bahia;dicionario
+pessoas;P0570;31;Minas Gerais;dicionario
+pessoas;P0570;32;Espírito Santo;dicionario
+pessoas;P0570;33;Rio de Janeiro;dicionario
+pessoas;P0570;35;São Paulo;dicionario
+pessoas;P0570;41;Paraná;dicionario
+pessoas;P0570;42;Santa Catarina;dicionario
+pessoas;P0570;43;Rio Grande do Sul;dicionario
+pessoas;P0570;50;Mato Grosso do Sul;dicionario
+pessoas;P0570;51;Mato Grosso;dicionario
+pessoas;P0570;52;Goiás;dicionario
+pessoas;P0570;53;Distrito Federal;dicionario
+pessoas;P0570;88;Não sabe UF;dicionario
+pessoas;P0570;99;Ignorado;dicionario
+pessoas;P0600;1;Neste município;layout
+pessoas;P0600;2;Outro município do Brasil;layout
+pessoas;P0600;3;Outro país;layout
+pessoas;P0600;9;Ignorado;layout
+pessoas;P0610;11;Rondônia;dicionario
+pessoas;P0610;12;Acre;dicionario
+pessoas;P0610;13;Amazonas;dicionario
+pessoas;P0610;14;Roraima;dicionario
+pessoas;P0610;15;Pará;dicionario
+pessoas;P0610;16;Amapá;dicionario
+pessoas;P0610;17;Tocantins;dicionario
+pessoas;P0610;21;Maranhão;dicionario
+pessoas;P0610;22;Piauí;dicionario
+pessoas;P0610;23;Ceará;dicionario
+pessoas;P0610;24;Rio Grande do Norte;dicionario
+pessoas;P0610;25;Paraíba;dicionario
+pessoas;P0610;26;Pernambuco;dicionario
+pessoas;P0610;27;Alagoas;dicionario
+pessoas;P0610;28;Sergipe;dicionario
+pessoas;P0610;29;Bahia;dicionario
+pessoas;P0610;31;Minas Gerais;dicionario
+pessoas;P0610;32;Espírito Santo;dicionario
+pessoas;P0610;33;Rio de Janeiro;dicionario
+pessoas;P0610;35;São Paulo;dicionario
+pessoas;P0610;41;Paraná;dicionario
+pessoas;P0610;42;Santa Catarina;dicionario
+pessoas;P0610;43;Rio Grande do Sul;dicionario
+pessoas;P0610;50;Mato Grosso do Sul;dicionario
+pessoas;P0610;51;Mato Grosso;dicionario
+pessoas;P0610;52;Goiás;dicionario
+pessoas;P0610;53;Distrito Federal;dicionario
+pessoas;P0610;88;Não sabe UF;dicionario
+pessoas;P0610;99;Ignorado;dicionario
+pessoas;P0640;1;Sim;layout
+pessoas;P0640;2;Não;layout
+pessoas;P0650;1;Sim;layout
+pessoas;P0650;2;Não Mas já frequentou;layout
+pessoas;P0650;3;Não Nunca frequentou;layout
+pessoas;P0660;01;Creche;layout
+pessoas;P0660;02;Pré escola;layout
+pessoas;P0660;03;Alfabetização de jovens e adultos;layout
+pessoas;P0660;04;Regular do ensino fundamental;layout
+pessoas;P0660;05;Educação de jovens e adultos (EJA) do ensino fundamental;layout
+pessoas;P0660;06;Regular do ensino médio;layout
+pessoas;P0660;07;Educação de jovens e adultos (EJA) do ensino médio;layout
+pessoas;P0660;08;Superior de graduação;layout
+pessoas;P0660;09;Especialização de nível superior (duração mínima de 360 horas);layout
+pessoas;P0660;10;Mestrado;layout
+pessoas;P0660;11;Doutorado;layout
+pessoas;P0660;99;Ignorado;layout
+pessoas;P0670;01;Primeiro;layout
+pessoas;P0670;02;Segundo;layout
+pessoas;P0670;03;Terceiro;layout
+pessoas;P0670;04;Quarto;layout
+pessoas;P0670;05;Quinto;layout
+pessoas;P0670;06;Sexto;layout
+pessoas;P0670;07;Sétimo;layout
+pessoas;P0670;08;Oitavo;layout
+pessoas;P0670;09;Nono;layout
+pessoas;P0670;10;Curso não classificado em anos;layout
+pessoas;P0670;99;Ignorado;layout
+pessoas;P0680;01;Primeira;layout
+pessoas;P0680;02;Segunda;layout
+pessoas;P0680;03;Terceira;layout
+pessoas;P0680;04;Quarta;layout
+pessoas;P0680;05;Quinta;layout
+pessoas;P0680;06;Sexta;layout
+pessoas;P0680;07;Sétima;layout
+pessoas;P0680;08;Oitava;layout
+pessoas;P0680;09;Nona;layout
+pessoas;P0680;10;Curso não classificado em séries;layout
+pessoas;P0680;99;Ignorado;layout
+pessoas;P0690;1;Sim;layout
+pessoas;P0690;2;Não;layout
+pessoas;P0690;9;Ignorado;layout
+pessoas;P0700;01;Creche;layout
+pessoas;P0700;02;Pré escola;layout
+pessoas;P0700;03;Classe de alfabetização;layout
+pessoas;P0700;04;Alfabetização de jovens e adultos;layout
+pessoas;P0700;05;Antigo primário (elementar);layout
+pessoas;P0700;06;Antigo ginasial (médio 1º ciclo);layout
+pessoas;P0700;07;Regular do ensino fundamental ou do 1º grau;layout
+pessoas;P0700;08;Educação de jovens e adultos (EJA) do ensino fundamental ou supletivo do 1º grau;layout
+pessoas;P0700;09;Antigo científico, clássico, etc. (médio 2º ciclo);layout
+pessoas;P0700;10;Regular do ensino médio ou do 2º grau;layout
+pessoas;P0700;11;Educação de jovens e adultos (EJA) do ensino médio ou supletivo do 2º grau;layout
+pessoas;P0700;12;Superior de graduação;layout
+pessoas;P0700;13;Especialização de nível superior (duração mínima de 360 horas);layout
+pessoas;P0700;14;Mestrado;layout
+pessoas;P0700;15;Doutorado;layout
+pessoas;P0700;99;Ignorado;layout
+pessoas;P0710;1;8 séries;layout
+pessoas;P0710;2;9 anos;layout
+pessoas;P0710;9;Ignorado;layout
+pessoas;P0720;01;Nenhum;layout
+pessoas;P0720;02;Primeiro;layout
+pessoas;P0720;03;Segundo;layout
+pessoas;P0720;04;Terceiro;layout
+pessoas;P0720;05;Quarto;layout
+pessoas;P0720;06;Quinto;layout
+pessoas;P0720;07;Sexto;layout
+pessoas;P0720;08;Sétimo;layout
+pessoas;P0720;09;Oitavo;layout
+pessoas;P0720;10;Nono;layout
+pessoas;P0720;11;Curso não era classificado em anos;layout
+pessoas;P0720;99;Ignorado;layout
+pessoas;P0730;01;Nenhuma;layout
+pessoas;P0730;02;Primeira;layout
+pessoas;P0730;03;Segunda;layout
+pessoas;P0730;04;Terceira;layout
+pessoas;P0730;05;Quarta;layout
+pessoas;P0730;06;Quinta;layout
+pessoas;P0730;07;Sexta;layout
+pessoas;P0730;08;Sétima;layout
+pessoas;P0730;09;Oitava;layout
+pessoas;P0730;10;Nona;layout
+pessoas;P0730;11;Curso não classificado em séries;layout
+pessoas;P0730;99;Ignorado;layout
+pessoas;P0740;1;Sim;layout
+pessoas;P0740;2;Não;layout
+pessoas;P0740;9;Ignorado;layout
+pessoas;P0760;1;Sem instrução e menos de 1 ano;layout
+pessoas;P0760;2;Ensino fundamental incompleto ou equivalente;layout
+pessoas;P0760;3;Ensino fundamental completo ou equivalente;layout
+pessoas;P0760;4;Ensino médio incompleto ou equivalente;layout
+pessoas;P0760;5;Ensino médio completo ou equivalente;layout
+pessoas;P0760;6;Superior incompleto ou equivalente;layout
+pessoas;P0760;7;Superior completo;layout
+pessoas;P0760;8;Não determinado;layout
+pessoas;P0760;9;"Ignorado ""se frequenta curso""";layout
+pessoas;P0760;901;"Ignorado ""curso que frequenta""";layout
+pessoas;P0760;902;"Ignorado ""ano/serie que frequenta";layout
+pessoas;P0760;903;"Ignorado ""se concluiu outro curso de graduação""";layout
+pessoas;P0760;911;"Ignorado ""curso que frequentou""";layout
+pessoas;P0760;912;"Ignorado ""se concluiu o curso que frequentou""";layout
+pessoas;P0760;913;"Ignorado ""ano/série que frequentou""";layout
+pessoas;P0760;914;"Ignorado ""duração do curso regular de Ensino Fundamental""";layout
+pessoas;P0770;1;Sem instrução e fundamental incompleto;layout
+pessoas;P0770;2;Fundamental completo e médio incompleto;layout
+pessoas;P0770;3;Médio completo e superior incompleto;layout
+pessoas;P0770;4;Superior completo;layout
+pessoas;P0770;5;Não determinado;layout
+pessoas;P0780;1;Adequado;layout
+pessoas;P0780;2;Não adequado;layout
+pessoas;P0780;9;Não aplicável - Pessoa com menos de 6 anos ou maior que 24 anos de idade;layout
+pessoas;P0800;1;Neste município;layout
+pessoas;P0800;2;Em outro município do Brasil;layout
+pessoas;P0800;3;Em outro país;layout
+pessoas;P0800;9;Ignorado;layout
+pessoas;P0810;11;Rondônia;dicionario
+pessoas;P0810;12;Acre;dicionario
+pessoas;P0810;13;Amazonas;dicionario
+pessoas;P0810;14;Roraima;dicionario
+pessoas;P0810;15;Pará;dicionario
+pessoas;P0810;16;Amapá;dicionario
+pessoas;P0810;17;Tocantins;dicionario
+pessoas;P0810;21;Maranhão;dicionario
+pessoas;P0810;22;Piauí;dicionario
+pessoas;P0810;23;Ceará;dicionario
+pessoas;P0810;24;Rio Grande do Norte;dicionario
+pessoas;P0810;25;Paraíba;dicionario
+pessoas;P0810;26;Pernambuco;dicionario
+pessoas;P0810;27;Alagoas;dicionario
+pessoas;P0810;28;Sergipe;dicionario
+pessoas;P0810;29;Bahia;dicionario
+pessoas;P0810;31;Minas Gerais;dicionario
+pessoas;P0810;32;Espírito Santo;dicionario
+pessoas;P0810;33;Rio de Janeiro;dicionario
+pessoas;P0810;35;São Paulo;dicionario
+pessoas;P0810;41;Paraná;dicionario
+pessoas;P0810;42;Santa Catarina;dicionario
+pessoas;P0810;43;Rio Grande do Sul;dicionario
+pessoas;P0810;50;Mato Grosso do Sul;dicionario
+pessoas;P0810;51;Mato Grosso;dicionario
+pessoas;P0810;52;Goiás;dicionario
+pessoas;P0810;53;Distrito Federal;dicionario
+pessoas;P0810;88;Não sabe UF;dicionario
+pessoas;P0810;99;Ignorado;dicionario
+pessoas;P0840;1;Sim;layout
+pessoas;P0840;2;Não;layout
+pessoas;P0840;9;Ignorado;layout
+pessoas;P0850;1;Sim;layout
+pessoas;P0850;2;Não;layout
+pessoas;P0850;9;Ignorado;layout
+pessoas;P0860;1;Sim;layout
+pessoas;P0860;2;Não;layout
+pessoas;P0860;9;Ignorado;layout
+pessoas;P0870;1;Sim;layout
+pessoas;P0870;2;Não;layout
+pessoas;P0870;9;Ignorado;layout
+pessoas;P0880;1;Sim;layout
+pessoas;P0880;2;Não;layout
+pessoas;P0880;9;Ignorado;layout
+pessoas;P0890;1;Sim;layout
+pessoas;P0890;2;Não;layout
+pessoas;P0890;9;Ignorado;layout
+pessoas;P0900;1;Um;layout
+pessoas;P0900;2;Dois;layout
+pessoas;P0900;3;Três ou mais;layout
+pessoas;P0900;9;Ignorado;layout
+pessoas;P0910;0;Pessoa de menos de 10 anos de idade;layout
+pessoas;P0910;1;Pessoa de 10 anos ou mais de idade;layout
+pessoas;P0920;0;Pessoa de menos de 14 anos de idade;layout
+pessoas;P0920;1;Pessoa de 14 anos ou mais de idade;layout
+pessoas;P0930;0;Pessoa de 14 anos ou mais de idade FORA da força de trabalho;layout
+pessoas;P0930;1;Pessoa de 14 anos ou mais de idade na força de trabalho;layout
+pessoas;P0940;0;Pessoa de 14 anos ou mais de idade ocupada NÃO contribuinte de instituto de previdência no trabalho principal;layout
+pessoas;P0940;1;Pessoa de 14 anos ou mais de idade ocupada contribuinte de instituto de previdência no trabalho principal;layout
+pessoas;P0950;0;Desocupada;layout
+pessoas;P0950;1;Ocupada;layout
+pessoas;P0960;0;Não ocupada;layout
+pessoas;P0960;1;Ocupada;layout
+pessoas;P0990;01;Trabalhador doméstico (inclusive diarista);layout
+pessoas;P0990;02;Militar do exército, da marinha, da aeronáutica, da polícia militar ou do corpo de bombeiros militar;layout
+pessoas;P0990;03;Empregado do setor privado;layout
+pessoas;P0990;04;Empregado do setor público _ funcionário estatutário;layout
+pessoas;P0990;05;Empregado do setor público _ empregado não estatutário;layout
+pessoas;P0990;06;Empregado de empresas estatais;layout
+pessoas;P0990;07;Empregador (com pelo menos um empregado);layout
+pessoas;P0990;08;Conta própria (sem empregados);layout
+pessoas;P0990;09;Trabalhador não remunerado em ajuda a morador do domicílio ou parente;layout
+pessoas;P0990;99;Ignorado;layout
+pessoas;P1000;1;Sim;layout
+pessoas;P1000;2;Não;layout
+pessoas;P1000;9;Ignorado;layout
+pessoas;P1010;1;Sim;layout
+pessoas;P1010;2;Não;layout
+pessoas;P1020;01;Empregado no setor privado COM carteira de trabalho assinada;layout
+pessoas;P1020;02;Empregado no setor privado SEM carteira de trabalho assinada;layout
+pessoas;P1020;03;Trabalhador doméstico COM carteira de trabalho assinada;layout
+pessoas;P1020;04;Trabalhador doméstico SEM carteira de trabalho assinada;layout
+pessoas;P1020;05;Empregado no setor público COM carteira de trabalho assinada;layout
+pessoas;P1020;06;Empregado no setor público SEM carteira de trabalho assinada;layout
+pessoas;P1020;07;Militar e servidor estatutário;layout
+pessoas;P1020;08;Empregador;layout
+pessoas;P1020;09;Conta própria;layout
+pessoas;P1020;10;Trabalhador familiar auxiliar;layout
+pessoas;P1050;1;Sim;layout
+pessoas;P1050;2;Não;layout
+pessoas;P1050;9;Ignorado;layout
+pessoas;P1060;1;Sim;layout
+pessoas;P1060;2;Não;layout
+pessoas;P1060;9;Ignorado;layout
+pessoas;P1070;1;Valor em dinheiro, produtos ou mercadorias;layout
+pessoas;P1070;2;Outra forma (Moradia, Alimentação, Treinamento, etc.);layout
+pessoas;P1090;1;Sim;layout
+pessoas;P1090;2;Não;layout
+pessoas;P1090;9;Ignorado;layout
+pessoas;P1120;1;Em casa ou na propriedade;layout
+pessoas;P1120;2;Fora de casa e da propriedade;layout
+pessoas;P1120;3;Em outro município do Brasil;layout
+pessoas;P1120;4;Em outro país;layout
+pessoas;P1120;5;Em mais de um município ou país;layout
+pessoas;P1120;9;Ignorado;layout
+pessoas;P1130;11;Rondônia;dicionario
+pessoas;P1130;12;Acre;dicionario
+pessoas;P1130;13;Amazonas;dicionario
+pessoas;P1130;14;Roraima;dicionario
+pessoas;P1130;15;Pará;dicionario
+pessoas;P1130;16;Amapá;dicionario
+pessoas;P1130;17;Tocantins;dicionario
+pessoas;P1130;21;Maranhão;dicionario
+pessoas;P1130;22;Piauí;dicionario
+pessoas;P1130;23;Ceará;dicionario
+pessoas;P1130;24;Rio Grande do Norte;dicionario
+pessoas;P1130;25;Paraíba;dicionario
+pessoas;P1130;26;Pernambuco;dicionario
+pessoas;P1130;27;Alagoas;dicionario
+pessoas;P1130;28;Sergipe;dicionario
+pessoas;P1130;29;Bahia;dicionario
+pessoas;P1130;31;Minas Gerais;dicionario
+pessoas;P1130;32;Espírito Santo;dicionario
+pessoas;P1130;33;Rio de Janeiro;dicionario
+pessoas;P1130;35;São Paulo;dicionario
+pessoas;P1130;41;Paraná;dicionario
+pessoas;P1130;42;Santa Catarina;dicionario
+pessoas;P1130;43;Rio Grande do Sul;dicionario
+pessoas;P1130;50;Mato Grosso do Sul;dicionario
+pessoas;P1130;51;Mato Grosso;dicionario
+pessoas;P1130;52;Goiás;dicionario
+pessoas;P1130;53;Distrito Federal;dicionario
+pessoas;P1130;88;Não sabe UF;dicionario
+pessoas;P1130;99;Ignorado;dicionario
+pessoas;P1160;1;Sim;layout
+pessoas;P1160;2;Não;layout
+pessoas;P1160;9;Ignorado;layout
+pessoas;P1170;01;A pé;layout
+pessoas;P1170;02;Bicicleta;layout
+pessoas;P1170;03;Motocicleta;layout
+pessoas;P1170;04;Mototáxi;layout
+pessoas;P1170;05;Automóvel;layout
+pessoas;P1170;06;Táxi ou assemelhados;layout
+pessoas;P1170;07;Van, perua ou assemelhados;layout
+pessoas;P1170;08;Ônibus;layout
+pessoas;P1170;09;BRT ou ônibus de trânsito rápido;layout
+pessoas;P1170;10;Trem ou metrô;layout
+pessoas;P1170;11;Caminhonete ou caminhão adaptado (pau de arara);layout
+pessoas;P1170;12;Embarcação de médio e grande porte (acima de 20 pessoas);layout
+pessoas;P1170;13;Embarcação de pequeno porte (até 20 pessoas);layout
+pessoas;P1170;14;Outros;layout
+pessoas;P1170;99;Ignorado;layout
+pessoas;P1180;0;Não se desloca para local de trabalho;layout
+pessoas;P1180;1;Até cinco minutos;layout
+pessoas;P1180;2;De seis minutos até quinze minutos;layout
+pessoas;P1180;3;Mais de quinze minutos até meia hora;layout
+pessoas;P1180;4;Mais de meia hora até uma hora;layout
+pessoas;P1180;5;Mais de uma hora até duas horas;layout
+pessoas;P1180;6;Mais de duas horas até quatro horas;layout
+pessoas;P1180;7;Mais de quatro horas;layout
+pessoas;P1180;9;Tempo não informado (ignorado);layout
+pessoas;P1200;1;Sim;layout
+pessoas;P1200;2;Não;layout
+pessoas;P1210;1;A própria pessoa;layout
+pessoas;P1210;2;Outro morador;layout
+pessoas;P1210;3;Não morador;layout
+pessoas;P1210;9;Ignorado;layout
+pessoas;MP0150;0;Não Imputado;layout
+pessoas;MP0150;1;Imputado;layout
+pessoas;MP0150;9;Não aplicável;inferido
+pessoas;MP0170;0;Não Imputado;layout
+pessoas;MP0170;1;Imputado;layout
+pessoas;MP0170;9;Não aplicável;inferido
+pessoas;MP0180;0;Não Imputado;layout
+pessoas;MP0180;1;Imputado;layout
+pessoas;MP0180;9;Não aplicável;inferido
+pessoas;MP0210;0;Não Imputado;layout
+pessoas;MP0210;1;Imputado;layout
+pessoas;MP0210;9;Não aplicável;inferido
+pessoas;MP0230;0;Não Imputado;layout
+pessoas;MP0230;1;Imputado;layout
+pessoas;MP0230;9;Não aplicável;layout
+pessoas;MP0260;0;Não Imputado;layout
+pessoas;MP0260;1;Imputado;layout
+pessoas;MP0260;9;Não aplicável;layout
+pessoas;MP0270;0;Não Imputado;layout
+pessoas;MP0270;1;Imputado;layout
+pessoas;MP0270;9;Não aplicável;layout
+pessoas;MP0280;0;Não Imputado;layout
+pessoas;MP0280;1;Imputado;layout
+pessoas;MP0280;9;Não aplicável;layout
+pessoas;MP0290;0;Não Imputado;layout
+pessoas;MP0290;1;Imputado;layout
+pessoas;MP0290;9;Não aplicável;layout
+pessoas;MP0300;0;Não Imputado;layout
+pessoas;MP0300;1;Imputado;layout
+pessoas;MP0300;9;Não aplicável;inferido
+pessoas;MP0310;0;Não Imputado;layout
+pessoas;MP0310;1;Imputado;layout
+pessoas;MP0310;9;Não aplicável;inferido
+pessoas;MP0320;0;Não Imputado;layout
+pessoas;MP0320;1;Imputado;layout
+pessoas;MP0320;9;Não aplicável;layout
+pessoas;MP0330;0;Não Imputado;layout
+pessoas;MP0330;1;Imputado;layout
+pessoas;MP0330;9;Não aplicável;layout
+pessoas;MP0350;0;Não Imputado;layout
+pessoas;MP0350;1;Imputado;layout
+pessoas;MP0350;9;Não aplicável;layout
+pessoas;MP0360;0;Não Imputado;layout
+pessoas;MP0360;1;Imputado;layout
+pessoas;MP0360;9;Não aplicável;layout
+pessoas;MP0410;0;Não Imputado;layout
+pessoas;MP0410;1;Imputado;layout
+pessoas;MP0410;9;Não aplicável;layout
+pessoas;MP0411;0;Não Imputado;layout
+pessoas;MP0411;1;Imputado;layout
+pessoas;MP0411;9;Não aplicável;layout
+pessoas;MP0420;0;Não Imputado;layout
+pessoas;MP0420;1;Imputado;layout
+pessoas;MP0420;9;Não aplicável;layout
+pessoas;MP0430;0;Não Imputado;layout
+pessoas;MP0430;1;Imputado;layout
+pessoas;MP0430;9;Não aplicável;layout
+pessoas;MP0440;0;Não Imputado;layout
+pessoas;MP0440;1;Imputado;layout
+pessoas;MP0440;9;Não aplicável;layout
+pessoas;MP0450;0;Não Imputado;layout
+pessoas;MP0450;1;Imputado;layout
+pessoas;MP0450;9;Não aplicável;layout
+pessoas;MP0460;0;Não Imputado;layout
+pessoas;MP0460;1;Imputado;layout
+pessoas;MP0460;9;Não aplicável;layout
+pessoas;MP0480;0;Não Imputado;layout
+pessoas;MP0480;1;Imputado;layout
+pessoas;MP0480;9;Não aplicável;inferido
+pessoas;MP0490;0;Não Imputado;layout
+pessoas;MP0490;1;Imputado;layout
+pessoas;MP0490;9;Não aplicável;layout
+pessoas;MP0520;0;Não Imputado;layout
+pessoas;MP0520;1;Imputado;layout
+pessoas;MP0520;9;Não aplicável;layout
+pessoas;MP0530;0;Não Imputado;layout
+pessoas;MP0530;1;Imputado;layout
+pessoas;MP0530;9;Não aplicável;layout
+pessoas;MP0540;0;Não Imputado;layout
+pessoas;MP0540;1;Imputado;layout
+pessoas;MP0540;9;Não aplicável;layout
+pessoas;MP0550;0;Não Imputado;layout
+pessoas;MP0550;1;Imputado;layout
+pessoas;MP0550;9;Não aplicável;layout
+pessoas;MP0560;0;Não Imputado;layout
+pessoas;MP0560;1;Imputado;layout
+pessoas;MP0560;9;Não aplicável;layout
+pessoas;MP0570;0;Não Imputado;layout
+pessoas;MP0570;1;Imputado;layout
+pessoas;MP0570;9;Não aplicável;layout
+pessoas;MP0600;0;Não Imputado;layout
+pessoas;MP0600;1;Imputado;layout
+pessoas;MP0600;9;Não aplicável;layout
+pessoas;MP0610;0;Não Imputado;layout
+pessoas;MP0610;1;Imputado;layout
+pessoas;MP0610;9;Não aplicável;layout
+pessoas;MP0640;0;Não Imputado;layout
+pessoas;MP0640;1;Imputado;layout
+pessoas;MP0640;9;Não aplicável;layout
+pessoas;MP0650;0;Não Imputado;layout
+pessoas;MP0650;1;Imputado;layout
+pessoas;MP0650;9;Não aplicável;inferido
+pessoas;MP0660;0;Não Imputado;layout
+pessoas;MP0660;1;Imputado;layout
+pessoas;MP0660;9;Não aplicável;layout
+pessoas;MP0670;0;Não Imputado;layout
+pessoas;MP0670;1;Imputado;layout
+pessoas;MP0670;9;Não aplicável;layout
+pessoas;MP0680;0;Não Imputado;layout
+pessoas;MP0680;1;Imputado;layout
+pessoas;MP0680;9;Não aplicável;layout
+pessoas;MP0690;0;Não Imputado;layout
+pessoas;MP0690;1;Imputado;layout
+pessoas;MP0690;9;Não aplicável;layout
+pessoas;MP0700;0;Não Imputado;layout
+pessoas;MP0700;1;Imputado;layout
+pessoas;MP0700;9;Não aplicável;layout
+pessoas;MP0710;0;Não Imputado;layout
+pessoas;MP0710;1;Imputado;layout
+pessoas;MP0710;9;Não aplicável;layout
+pessoas;MP0720;0;Não Imputado;layout
+pessoas;MP0720;1;Imputado;layout
+pessoas;MP0720;9;Não aplicável;layout
+pessoas;MP0730;0;Não Imputado;layout
+pessoas;MP0730;1;Imputado;layout
+pessoas;MP0730;9;Não aplicável;layout
+pessoas;MP0740;0;Não Imputado;layout
+pessoas;MP0740;1;Imputado;layout
+pessoas;MP0740;9;Não aplicável;layout
+pessoas;MP0800;0;Não Imputado;layout
+pessoas;MP0800;1;Imputado;layout
+pessoas;MP0800;9;Não aplicável;layout
+pessoas;MP0810;0;Não Imputado;layout
+pessoas;MP0810;1;Imputado;layout
+pessoas;MP0810;9;Não aplicável;layout
+pessoas;MP0840;0;Não Imputado;layout
+pessoas;MP0840;1;Imputado;layout
+pessoas;MP0840;9;Não aplicável;layout
+pessoas;MP0850;0;Não Imputado;layout
+pessoas;MP0850;1;Imputado;layout
+pessoas;MP0850;9;Não aplicável;layout
+pessoas;MP0860;0;Não Imputado;layout
+pessoas;MP0860;1;Imputado;layout
+pessoas;MP0860;9;Não aplicável;layout
+pessoas;MP0870;0;Não Imputado;layout
+pessoas;MP0870;1;Imputado;layout
+pessoas;MP0870;9;Não aplicável;layout
+pessoas;MP0880;0;Não Imputado;layout
+pessoas;MP0880;1;Imputado;layout
+pessoas;MP0880;9;Não aplicável;layout
+pessoas;MP0890;0;Não Imputado;layout
+pessoas;MP0890;1;Imputado;layout
+pessoas;MP0890;9;Não aplicável;layout
+pessoas;MP0900;0;Não Imputado;layout
+pessoas;MP0900;1;Imputado;layout
+pessoas;MP0900;9;Não aplicável;layout
+pessoas;MP0990;0;Não Imputado;layout
+pessoas;MP0990;1;Imputado;layout
+pessoas;MP0990;9;Não aplicável;layout
+pessoas;MP1000;0;Não Imputado;layout
+pessoas;MP1000;1;Imputado;layout
+pessoas;MP1000;9;Não aplicável;layout
+pessoas;MP1010;0;Não Imputado;layout
+pessoas;MP1010;1;Imputado;layout
+pessoas;MP1010;9;Não aplicável;inferido
+pessoas;MP1050;0;Não Imputado;layout
+pessoas;MP1050;1;Imputado;layout
+pessoas;MP1050;9;Não aplicável;layout
+pessoas;MP1060;0;Não Imputado;layout
+pessoas;MP1060;1;Imputado;layout
+pessoas;MP1060;9;Não aplicável;layout
+pessoas;MP1070;0;Não Imputado;layout
+pessoas;MP1070;1;Imputado;layout
+pessoas;MP1070;9;Não aplicável;layout
+pessoas;MP1080;0;Não Imputado;layout
+pessoas;MP1080;1;Imputado;layout
+pessoas;MP1080;9;Não aplicável;layout
+pessoas;MP1090;0;Não Imputado;layout
+pessoas;MP1090;1;Imputado;layout
+pessoas;MP1090;9;Não aplicável;layout
+pessoas;MP1100;0;Não Imputado;layout
+pessoas;MP1100;1;Imputado;layout
+pessoas;MP1100;9;Não aplicável;layout
+pessoas;MP1120;0;Não Imputado;layout
+pessoas;MP1120;1;Imputado;layout
+pessoas;MP1120;9;Não aplicável;layout
+pessoas;MP1130;0;Não Imputado;layout
+pessoas;MP1130;1;Imputado;layout
+pessoas;MP1130;9;Não aplicável;layout
+pessoas;MP1160;0;Não Imputado;layout
+pessoas;MP1160;1;Imputado;layout
+pessoas;MP1160;9;Não aplicável;layout
+pessoas;MP1170;0;Não Imputado;layout
+pessoas;MP1170;1;Imputado;layout
+pessoas;MP1170;9;Não aplicável;layout
+pessoas;MP1180;0;Não Imputado;layout
+pessoas;MP1180;1;Imputado;layout
+pessoas;MP1180;9;Não aplicável;layout
+pessoas;MP1200;0;Não Imputado;layout
+pessoas;MP1200;1;Imputado;layout
+pessoas;MP1200;9;Não aplicável;layout
+pessoas;MP1210;0;Não Imputado;layout
+pessoas;MP1210;1;Imputado;layout
+pessoas;MP1210;9;Não aplicável;layout
+pessoas;MP1220;0;Não Imputado;layout
+pessoas;MP1220;1;Imputado;layout
+pessoas;MP1220;9;Não aplicável;layout
+mortalidade;M0010;1;Região Norte (uf=11 a 17);layout
+mortalidade;M0010;2;Região Nordeste (uf=21 a 29);layout
+mortalidade;M0010;3;Região Sudeste (uf=31 a 33 e 35);layout
+mortalidade;M0010;4;Região Sul (uf=41 a 43);layout
+mortalidade;M0010;5;Região Centro-oeste (uf=50 a 53);layout
+mortalidade;M0020;11;Rondônia;layout
+mortalidade;M0020;12;Acre;layout
+mortalidade;M0020;13;Amazonas;layout
+mortalidade;M0020;14;Roraima;layout
+mortalidade;M0020;15;Pará;layout
+mortalidade;M0020;16;Amapá;layout
+mortalidade;M0020;17;Tocantins;layout
+mortalidade;M0020;21;Maranhão;layout
+mortalidade;M0020;22;Piauí;layout
+mortalidade;M0020;23;Ceará;layout
+mortalidade;M0020;24;Rio Grande do Norte;layout
+mortalidade;M0020;25;Paraíba;layout
+mortalidade;M0020;26;Pernambuco;layout
+mortalidade;M0020;27;Alagoas;layout
+mortalidade;M0020;28;Sergipe;layout
+mortalidade;M0020;29;Bahia;layout
+mortalidade;M0020;31;Minas Gerais;layout
+mortalidade;M0020;32;Espírito Santo;layout
+mortalidade;M0020;33;Rio de Janeiro;layout
+mortalidade;M0020;35;São Paulo;layout
+mortalidade;M0020;41;Paraná;layout
+mortalidade;M0020;42;Santa Catarina;layout
+mortalidade;M0020;43;Rio Grande do Sul;layout
+mortalidade;M0020;50;Mato Grosso do Sul;layout
+mortalidade;M0020;51;Mato Grosso;layout
+mortalidade;M0020;52;Goiás;layout
+mortalidade;M0020;53;Distrito Federal;layout
+mortalidade;M0120;01;Área urbana de alta densidade de edificações;layout
+mortalidade;M0120;02;Área urbana de baixa densidade de edificações;layout
+mortalidade;M0120;03;Núcleo urbano;layout
+mortalidade;M0120;05;Povoado;layout
+mortalidade;M0120;06;Núcleo rural;layout
+mortalidade;M0120;07;Lugarejo;layout
+mortalidade;M0120;08;Área rural (exclusive aglomerados);layout
+mortalidade;M0130;01;Domicílio particular permanente ocupado;layout
+mortalidade;M0130;05;Domicílio particular improvisado ocupado;layout
+mortalidade;M0130;06;Domicílio coletivo com morador;layout
+mortalidade;M0140;1;Urbana;layout
+mortalidade;M0140;2;Rural;layout
+mortalidade;M0150;1;2019;layout
+mortalidade;M0150;2;2020;layout
+mortalidade;M0150;3;2021;layout
+mortalidade;M0150;4;2022;layout
+mortalidade;M0150;9;Ignorado;layout
+mortalidade;M0160;1;Masculino;layout
+mortalidade;M0160;2;Feminino;layout
+mortalidade;M0160;9;Ignorado;layout
+mortalidade;M0170;01;0 a 4 anos;layout
+mortalidade;M0170;02;5 a 9 anos;layout
+mortalidade;M0170;03;10 a 14 anos;layout
+mortalidade;M0170;04;15 a 19 anos;layout
+mortalidade;M0170;05;20 a 24 anos;layout
+mortalidade;M0170;06;25 a 29 anos;layout
+mortalidade;M0170;07;30 a 34 anos;layout
+mortalidade;M0170;08;35 a 39 anos;layout
+mortalidade;M0170;09;40 a 44 anos;layout
+mortalidade;M0170;10;45 a 49 anos;layout
+mortalidade;M0170;11;50 a 54 anos;layout
+mortalidade;M0170;12;55 a 59 anos;layout
+mortalidade;M0170;13;60 a 64 anos;layout
+mortalidade;M0170;14;65 a 69 anos;layout
+mortalidade;M0170;15;70 a 74 anos;layout
+mortalidade;M0170;16;75 a 79 anos;layout
+mortalidade;M0170;17;80 anos ou mais;layout
+mortalidade;M0170;99;Idade ao falecer ignorada;layout
+mortalidade;MM0150;0;Não Imputado;layout
+mortalidade;MM0150;1;Imputado;layout
+mortalidade;MM0150;9;Não aplicável;inferido
+mortalidade;MM0160;0;Não Imputado;layout
+mortalidade;MM0160;1;Imputado;layout
+mortalidade;MM0160;9;Não aplicável;inferido
+mortalidade;MM0170;0;Não Imputado;layout
+mortalidade;MM0170;1;Imputado;layout
+mortalidade;MM0170;9;Não aplicável;inferido
+familia;F0010;1;Região Norte (uf=11 a 17);layout
+familia;F0010;2;Região Nordeste (uf=21 a 29);layout
+familia;F0010;3;Região Sudeste (uf=31 a 33 e 35);layout
+familia;F0010;4;Região Sul (uf=41 a 43);layout
+familia;F0010;5;Região Centro-oeste (uf=50 a 53);layout
+familia;F0020;11;Rondônia;layout
+familia;F0020;12;Acre;layout
+familia;F0020;13;Amazonas;layout
+familia;F0020;14;Roraima;layout
+familia;F0020;15;Pará;layout
+familia;F0020;16;Amapá;layout
+familia;F0020;17;Tocantins;layout
+familia;F0020;21;Maranhão;layout
+familia;F0020;22;Piauí;layout
+familia;F0020;23;Ceará;layout
+familia;F0020;24;Rio Grande do Norte;layout
+familia;F0020;25;Paraíba;layout
+familia;F0020;26;Pernambuco;layout
+familia;F0020;27;Alagoas;layout
+familia;F0020;28;Sergipe;layout
+familia;F0020;29;Bahia;layout
+familia;F0020;31;Minas Gerais;layout
+familia;F0020;32;Espírito Santo;layout
+familia;F0020;33;Rio de Janeiro;layout
+familia;F0020;35;São Paulo;layout
+familia;F0020;41;Paraná;layout
+familia;F0020;42;Santa Catarina;layout
+familia;F0020;43;Rio Grande do Sul;layout
+familia;F0020;50;Mato Grosso do Sul;layout
+familia;F0020;51;Mato Grosso;layout
+familia;F0020;52;Goiás;layout
+familia;F0020;53;Distrito Federal;layout
+familia;F0120;01;Área urbana de alta densidade de edificações;layout
+familia;F0120;02;Área urbana de baixa densidade de edificações;layout
+familia;F0120;03;Núcleo urbano;layout
+familia;F0120;05;Povoado;layout
+familia;F0120;06;Núcleo rural;layout
+familia;F0120;07;Lugarejo;layout
+familia;F0120;08;Área rural (exclusive aglomerados);layout
+familia;F0130;01;Domicílio particular permanente ocupado;layout
+familia;F0130;05;Domicílio particular improvisado ocupado;layout
+familia;F0130;06;Domicílio coletivo com morador;layout
+familia;F0140;1;Urbana;layout
+familia;F0140;2;Rural;layout
+familia;F0150;01;Única;layout
+familia;F0150;02;Convivente - principal;layout
+familia;F0150;03;Convivente - segunda;layout
+familia;F0150;04;Convivente - terceira;layout
+familia;F0150;05;Convivente - quarta;layout
+familia;F0150;06;Convivente - quinta;layout
+familia;F0150;07;Convivente - sexta;layout
+familia;F0150;08;Convivente - sétima;layout
+familia;F0150;09;Convivente - oitava;layout
+familia;F0150;10;Convivente - nona;layout
+familia;F0150;11;Código 11 (sem rótulo no layout);inferido
+familia;F0170;1;Masculino;layout
+familia;F0170;2;Feminino;layout
+familia;F0180;01;0 a 4 anos;layout
+familia;F0180;02;5 a 9 anos;layout
+familia;F0180;03;10 a 14 anos;layout
+familia;F0180;04;15 a 19 anos;layout
+familia;F0180;05;20 a 24 anos;layout
+familia;F0180;06;25 a 29 anos;layout
+familia;F0180;07;30 a 34 anos;layout
+familia;F0180;08;35 a 39 anos;layout
+familia;F0180;09;40 a 44 anos;layout
+familia;F0180;10;45 a 49 anos;layout
+familia;F0180;11;50 a 54 anos;layout
+familia;F0180;12;55 a 59 anos;layout
+familia;F0180;13;60 a 64 anos;layout
+familia;F0180;14;65 a 69 anos;layout
+familia;F0180;15;70 a 74 anos;layout
+familia;F0180;16;75 a 79 anos;layout
+familia;F0180;17;80 anos ou mais;layout
+familia;F0180;99;Ignorado;layout
+familia;F0190;1;Sem instrução e fundamental incompleto;layout
+familia;F0190;2;Fundamental completo e médio incompleto;layout
+familia;F0190;3;Médio completo e superior incompleto;layout
+familia;F0190;4;Superior completo;layout
+familia;F0200;1;Branca;layout
+familia;F0200;2;Preta;layout
+familia;F0200;3;Amarela;layout
+familia;F0200;4;Parda;layout
+familia;F0200;5;Indígena;layout
+familia;F0200;9;Ignorado;layout
+familia;F0210;01;Casal sem filhos;layout
+familia;F0210;02;Casal sem filhos e com parentes;layout
+familia;F0210;03;Casal com filhos;layout
+familia;F0210;04;Casal com filhos e com parentes;layout
+familia;F0210;05;Mulher sem cônjuge com filhos;layout
+familia;F0210;06;Mulher sem cônjuge com filhos e com parentes;layout
+familia;F0210;07;Homem sem cônjuge com filhos;layout
+familia;F0210;08;Homem sem cônjuge com filhos e com parentes;layout
+familia;F0210;09;Mulher ou homem com dois ou mais cônjuges;layout
+familia;F0210;10;Outro;layout
+familia;F0220;1;Casal sem filhos;layout
+familia;F0220;2;Casal com filhos;layout
+familia;F0220;3;Mulher sem cônjuge com filhos;layout
+familia;F0220;4;Homem sem cônjuge com filhos;layout
+familia;F0220;5;Código 5 (sem rótulo no layout);inferido
+familia;F0270;1;Ambos com rendimento;layout
+familia;F0270;2;Responsável com rendimento e cônjuge ou companheiro(a) sem rendimento;layout
+familia;F0270;3;Responsável sem rendimento e cônjuge ou companheiro(a) com rendimento;layout
+familia;F0270;4;Ambos sem rendimento;layout
+familia;MF0190;0;Não Imputado;layout
+familia;MF0190;1;Imputado;layout
+familia;MF0190;9;Não aplicável;inferido
+familia;MF0200;0;Não Imputado;layout
+familia;MF0200;1;Imputado;layout
+familia;MF0200;9;Não aplicável;inferido

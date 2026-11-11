@@ -1,0 +1,84 @@
+{
+  "overall": "nao_aprovado",
+  "criteria": {
+    "1_cobertura": {
+      "status": "pass",
+      "value": 0.7703081232492998,
+      "detail": "275/357"
+    },
+    "2_fallback": {
+      "status": "pass",
+      "value": 0.22969187675070027,
+      "detail": "82/357"
+    },
+    "3_proxy_alta": {
+      "status": "pass",
+      "value": 0.05105467138422363,
+      "detail": "proxy Alta only; school_fallback_rate e' diagnóstico"
+    },
+    "4_json_llm": {
+      "status": "runtime",
+      "detail": "validado por chamada; ver chamadas_llm e schema Pydantic"
+    },
+    "5_estabilidade_llm": {
+      "status": "runtime",
+      "detail": "avaliado por simulação em agregacao.gate_5"
+    },
+    "5b_contaminacao_lote": {
+      "status": "runtime",
+      "detail": "requer audit_medoids=true"
+    },
+    "6_ui": {
+      "status": "runtime",
+      "detail": "src/web; validação final com provedor real pendente"
+    },
+    "7_divergencia": {
+      "status": "not_published",
+      "detail": "relatório Censo × TIC ainda não publicado"
+    }
+  },
+  "national_metadata": {
+    "fonte_demografica": "Censo 2022",
+    "uf_demografica": "Brasil",
+    "fonte_digital": "TIC 2025",
+    "regiao_digital": "Todas",
+    "resolucao_geografica_digital": "regiao",
+    "n_cells_total": 1944,
+    "populacao_censo_18mais": 153521516.60977396,
+    "tic_registros_elegiveis": 21356,
+    "tic_populacao_representada": 147734662.3818264,
+    "n_cells_ok": 1535,
+    "n_cells_fallback": 409,
+    "n_cells_insufficient": 0,
+    "n_eff_min": 5.008649876553293,
+    "n_eff_pond": 24.08997990655144,
+    "fallback_pop_rate": 0.14245312333631258,
+    "fallback_cell_rate": 0.2103909465020576,
+    "proxy_escolaridade_rate": 0.05105467138422363,
+    "school_fallback_rate": 0.14245312333631258,
+    "llm_coverage_mass": 0.16435804942845447,
+    "llm_coverage_status": "baixa",
+    "llm_m_eff": 12,
+    "llm_seats": {
+      "SE|F|30-44|mais_3|Alta": 1,
+      "SE|F|60+|1_3|Baixa": 1,
+      "SE|M|30-44|mais_3|Alta": 1,
+      "SE|M|60+|mais_3|Baixa+Media": 1,
+      "SE|M|30-44|mais_3|Media": 1,
+      "SE|F|30-44|1_3|Media": 1,
+      "SE|F|30-44|mais_3|Media": 1,
+      "SE|M|18-29|mais_3|Media": 1,
+      "SE|M|30-44|1_3|Media": 1,
+      "SE|F|18-29|1_3|Media": 1,
+      "SE|M|60+|1_3|Baixa": 1,
+      "SE|F|60+|mais_3|Baixa+Media": 1
+    },
+    "confianca_global": "verde",
+    "ui_badges": [
+      "Demografia: Censo 2022 (Brasil) · Comportamento digital: TIC 2025 (Todas)",
+      "14% da população simulada em fallback · proxy Alta 5%",
+      "Cobertura do lote LLM: 16% da massa do recorte"
+    ]
+  },
+  "errors": []
+}

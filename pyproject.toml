@@ -1,0 +1,26 @@
+[project]
+name = "replicare"
+version = "0.1.0"
+description = "Ensaio de mercado e estresse sintético de ofertas para micro, pequenos negócios e empreendedores"
+readme = "README.md"
+authors = [
+    { name = "Lucas Nascimento", email = "lucasoliveira9721@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "duckdb>=2.0.0",
+    "fastapi>=0.162.2",
+    "python-multipart>=0.0.33",
+    "uvicorn>=0.54.0",
+]
+
+[project.scripts]
+replicare = "api:main"
+
+[build-system]
+requires = ["uv_build>=0.12.3,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "api"
+module-root = "src"

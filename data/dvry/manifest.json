@@ -1,0 +1,9 @@
+{
+  "version": "0.2.0",
+  "output_dir": ".",
+  "tables": {
+    "censo_cells": "censo_cells.parquet",
+    "tic_cells": "tic_cells.parquet",
+    "tic_doadores_18m": "tic_doadores_18m.parquet"
+  }
+}
