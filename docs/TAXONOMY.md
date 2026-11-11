@@ -10,7 +10,7 @@ A taxonomia é **fechada e separada por barreira de compra**: cada barreira só 
 | `preco_ausente` | Preço, lote ou condição de ingresso não informados. | Falta dizer quanto custa |
 | `frete` | Frete pesa no total ou não está claro. | O frete encarece ou não está claro |
 | `prazo_entrega` | Prazo incerto ou longo. | Não dá para saber quando chega |
-| `parcelamento` | Faltam clareza e opções nas condições de pagamento. | Falta deixar claras as condições de pagamento |
+| `parcelamento` | Faltam clareza e opções nas condições de pagamento. | Falta informar opções de parcelamento ou condições de pagamento |
 | `pix_desconto` | Pix mencionado sem vantagem percebida. | O Pix não mostra vantagem |
 
 ## Confiança e segurança — `Metodico` (5)

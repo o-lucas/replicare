@@ -32,7 +32,7 @@ const MEI_LABELS = {
   preco_ausente: 'Falta dizer quanto custa',
   frete: 'O frete encarece ou não está claro',
   prazo_entrega: 'Não dá para saber quando chega',
-  parcelamento: 'Falta deixar claras as condições de pagamento',
+  parcelamento: 'Falta informar opções de parcelamento ou condições de pagamento',
   pix_desconto: 'O Pix não mostra vantagem',
   confianca_institucional: 'Falta sinal de que quem anuncia é confiável',
   identidade_legal: 'Falta mostrar quem está vendendo',
@@ -592,7 +592,6 @@ function render(data) {
     for (const note of notes) gateNote.appendChild(el('p', null, note));
     gateNote.classList.toggle('hidden', !notes.length);
   }
-  $('report-sub').textContent = `${ufLabel(data.uf)} · ${meta.fonte_demografica || 'Censo'} + ${meta.fonte_digital || 'TIC'}`;
   renderInputs(data);
   renderImage(data);
   renderDestaques(agg.destaques);

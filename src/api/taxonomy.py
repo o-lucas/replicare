@@ -35,7 +35,7 @@ OBJECTION_MEI_TITLES: dict[ObjectionId, str] = {
     ObjectionId.PRECO_AUSENTE: "Falta dizer quanto custa",
     ObjectionId.FRETE: "O frete encarece ou não está claro",
     ObjectionId.PRAZO_ENTREGA: "Não dá para saber quando chega",
-    ObjectionId.PARCELAMENTO: "Falta deixar claras as condições de pagamento",
+    ObjectionId.PARCELAMENTO: "Falta informar opções de parcelamento ou condições de pagamento",
     ObjectionId.PIX_DESCONTO: "O Pix não mostra vantagem",
     # Metódico
     ObjectionId.CONFIANCA_INSTITUCIONAL: "Falta sinal de que quem anuncia é confiável",

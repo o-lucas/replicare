@@ -373,6 +373,7 @@ a.secondary { display: inline-block; text-decoration: none; }
 .score-card .score-pillar-value { font-size: 18px; line-height: 1.1; letter-spacing: -.02em; }
 .criterios-section { margin-bottom: 14px; }
 .considered-card { margin-bottom: 14px; }
+.section-subtitle { max-width: 70ch; margin: 0 0 14px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .attribute-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 4px; }
 .attribute { border-left: 2px solid #dcebe4; padding-left: 10px; }
 .attribute strong { display: block; font-size: 22px; line-height: 1.1; }

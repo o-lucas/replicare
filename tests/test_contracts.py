@@ -208,7 +208,10 @@ class ContractTest(unittest.TestCase):
         items = {item.value: title for item, title in OBJECTION_MEI_TITLES.items()}
         self.assertNotIn("loja", items["confianca_institucional"].lower())
         self.assertNotIn("parcelar", items["parcelamento"].lower())
-        self.assertIn("condições de pagamento", items["parcelamento"].lower())
+        self.assertEqual(
+            items["parcelamento"],
+            "Falta informar opções de parcelamento ou condições de pagamento",
+        )
 
     def test_prompt_has_anti_jargon_and_neutral_adjustment_rules(self):
         donors = [
