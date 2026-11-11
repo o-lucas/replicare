@@ -144,6 +144,8 @@ class ScientificValidityTest(unittest.TestCase):
         self.assertIn("volume/ml", competitive)
         self.assertIn("SENSIBILIDADE DE ORÇAMENTO", competitive)
         self.assertIn("estrategista de comunicação visual", competitive)
+        self.assertIn("Não fragmente identificação, atendimento e chamada", competitive)
+        self.assertIn("Passo 1 oferta/condição", competitive)
         with_link = build_prompt(
             Archetype.METODICO,
             donors,

@@ -41,7 +41,7 @@ src/api/
 - `GET /api/v1/simulacoes/{id}` (polling; devolve `legenda`, `contexto_oferta`, `imagem.url`, `expansao` descritiva e o resultado).
   - `expansao.digital_cards` traz um card por indicador (`comprou_online`, `usou_pix`, `exclusivo_celular`) com `value` e `action_tip` determinístico; `expansao.digital_tips` mantém o mapa simples para compatibilidade.
   - Cada persona do lote segue a ordem Text-First: `persona_id`, `free_reaction`, `praise`, `objections`, `score` (último campo).
-  - `resultado.agregacao.top3_geral[*]` traz `titulo` em linguagem ME/MEI, `axis`, `visual_problem` e `adjustment_instruction` quando houver ajuste correspondente. A instrução é agnóstica de ferramenta e de canal.
+  - `resultado.agregacao.top3_geral[*]` traz `titulo` em linguagem ME/MEI, `axis`, `visual_problem` e `adjustment_instruction` quando houver ajuste correspondente. A instrução é agnóstica de ferramenta e de canal. O Top-3 global tem no máximo um item por eixo (`offer`, `visual`, `channel`); quando identidade, atendimento e CTA coexistem, eles são fundidos em um único item de canal com `family: "channel_identity"` e `merged_from`.
   - `resultado.agregacao` traz `score_std`, `score_std_global`, `score_std_label`/`consensus_label` e `low_variance_warning`; `chamadas[*].score_std` é o desvio das 12 personas da chamada; `por_arquetipo[*].score_std` cobre as duas rodadas da barreira; `score_std_global` consolida todas as personas válidas do lote. Os mesmos campos aparecem em `amostra_metadata` para auditoria.
   - Citações de personas carregam `assinatura` no formato `Sexo, idade anos · Renda faixa · UF/região`.
 - `GET /api/v1/simulacoes/{id}/imagem` — serve a arte original enviada; usado pelo relatório.

@@ -36,6 +36,36 @@ STABILITY_OVERLAP_MIN = 2.0 / 3.0
 _EPS = 1e-12
 LOW_VARIANCE_THRESHOLD = 0.5
 
+# Identificação, atendimento e chamada são a mesma família editorial.
+# No relatório global, três cartões pedindo @, WhatsApp e endereço são
+# redundantes: o usuário resolve tudo com uma única faixa de rodapé.
+CHANNEL_IDENTITY_IDS = frozenset(
+    {
+        ObjectionId.CTA_AUSENTE.value,
+        ObjectionId.IDENTIDADE_LEGAL.value,
+        ObjectionId.ATENDIMENTO.value,
+    }
+)
+FIX_AXIS_ORDER = ("offer", "visual", "channel")
+OBJECTION_AXIS = {
+    ObjectionId.PRECO_PERCEBIDO.value: "offer",
+    ObjectionId.PRECO_AUSENTE.value: "offer",
+    ObjectionId.FRETE.value: "offer",
+    ObjectionId.PRAZO_ENTREGA.value: "offer",
+    ObjectionId.PARCELAMENTO.value: "offer",
+    ObjectionId.PIX_DESCONTO.value: "offer",
+    ObjectionId.CONFIANCA_INSTITUCIONAL.value: "visual",
+    ObjectionId.IDENTIDADE_LEGAL.value: "channel",
+    ObjectionId.GARANTIA.value: "offer",
+    ObjectionId.PROVA_SOCIAL.value: "visual",
+    ObjectionId.ATENDIMENTO.value: "channel",
+    ObjectionId.CLAREZA_OFERTA.value: "offer",
+    ObjectionId.CTA_AUSENTE.value: "channel",
+    ObjectionId.HIERARQUIA_VISUAL.value: "visual",
+    ObjectionId.LEGIBILIDADE_MOBILE.value: "visual",
+    ObjectionId.ADEQUACAO_PUBLICO.value: "offer",
+}
+
 
 def _score_std(scores: list[float]) -> float | None:
     return statistics.stdev(scores) if len(scores) > 1 else None
@@ -412,6 +442,70 @@ def _top_three(obj_map: dict[str, dict]) -> list[dict]:
     return items[:3]
 
 
+def _default_axis(objection_id: str) -> str:
+    return OBJECTION_AXIS.get(objection_id, "visual")
+
+
+def _top_distinct_dimensions(obj_map: dict[str, dict]) -> list[dict]:
+    """Top-3 global com um item por dimensão e família de canal fundida.
+
+    A ordem é fixa (oferta -> leitura visual -> canal), como um roteiro de
+    correção. Identificação, atendimento e chamada são colapsados em um único
+    cartão quando mais de um aparece, porque a mesma faixa de rodapé resolve
+    todos eles.
+    """
+    items = [{"objection_id": key, **value} for key, value in obj_map.items()]
+    items.sort(key=lambda x: (-x["frequencia"], -x["severidade"], x["objection_id"]))
+    selected: dict[str, dict] = {}
+    channel_members: list[dict] = []
+    for item in items:
+        axis = _default_axis(item["objection_id"])
+        if axis == "channel":
+            channel_members.append(item)
+            continue
+        selected.setdefault(axis, item)
+
+    if channel_members:
+        representative = channel_members[0]
+        if len(channel_members) > 1:
+            selected["channel"] = {
+                **representative,
+                "family": "channel_identity",
+                "merged_from": [member["objection_id"] for member in channel_members],
+                "titulo": "Falta um canal direto de contato e a localização",
+                "descricao": (
+                    "A arte não reúne, no mesmo bloco, a identificação de quem vende "
+                    "e o canal direto de contato/compra."
+                ),
+            }
+        else:
+            selected["channel"] = representative
+
+    return [selected[axis] for axis in FIX_AXIS_ORDER if axis in selected]
+
+
+def _channel_identity_fix(objection_id: str, caption: str | None) -> dict:
+    if caption_has_sales_signal(caption):
+        instruction = (
+            "Use uma única faixa no rodapé com @ oficial, WhatsApp e bairro/morada. "
+            "Como o link já está no texto do post, não repita outro botão de compra."
+        )
+    else:
+        instruction = (
+            "Use uma única faixa no rodapé com @ oficial, WhatsApp, bairro/morada e o "
+            "caminho de compra. Não espalhe contato, arroba e endereço em blocos separados."
+        )
+    return {
+        "objection_id": objection_id,
+        "axis": "channel",
+        "visual_problem": (
+            "A arte não reúne, em um mesmo bloco legível, o canal direto de contato/reserva "
+            "e a identificação/localização de quem vende."
+        ),
+        "adjustment_instruction": instruction,
+    }
+
+
 def _overlap(a: list[dict], b: list[dict]) -> float:
     ids_a = {x["objection_id"] for x in a}
     ids_b = {x["objection_id"] for x in b}
@@ -748,15 +842,19 @@ def _aggregate(
             )
             target["frequencia"] += item["frequencia"] / len(ARCHETYPES)
             target["severidade"] += item["severidade"] / len(ARCHETYPES)
-    top_overall = _top_three(overall)
+    top_overall = _top_distinct_dimensions(overall)
     fixes_by_objection = _top_fixes_index(outcomes)
     for item in top_overall:
         item["evidencia"] = _representative_evidence(item["objection_id"], outcomes, final_score, donors_by_persona, uf)
-        fix = _sanitize_identity_fix(fixes_by_objection.get(item["objection_id"], {}))
-        fix = _sanitize_launch_fix(fix, caption, offer_context)
-        fix = _sanitize_caption_cta_fix(fix, caption)
-        fix = _sanitize_ecommerce_fix(fix)
-        item["axis"] = fix.get("axis")
+        if item.get("family") == "channel_identity":
+            fix = _channel_identity_fix(item["objection_id"], caption)
+            fix = _sanitize_ecommerce_fix(fix)
+        else:
+            fix = _sanitize_identity_fix(fixes_by_objection.get(item["objection_id"], {}))
+            fix = _sanitize_launch_fix(fix, caption, offer_context)
+            fix = _sanitize_caption_cta_fix(fix, caption)
+            fix = _sanitize_ecommerce_fix(fix)
+        item["axis"] = _default_axis(item["objection_id"])
         item["visual_problem"] = fix.get("visual_problem")
         item["adjustment_instruction"] = fix.get("adjustment_instruction")
 

@@ -234,9 +234,71 @@ class OrchestratorTest(unittest.TestCase):
         agg = _aggregate(outcomes, donors, coverage_mass=1.0)
         self.assertEqual(
             [x["objection_id"] for x in agg["top3_geral"]],
-            ["clareza_oferta", "cta_ausente", "legibilidade_mobile"],
+            ["clareza_oferta", "legibilidade_mobile", "cta_ausente"],
         )
-        self.assertGreater(agg["top3_geral"][2]["frequencia"], 0.49)
+        self.assertEqual([x["axis"] for x in agg["top3_geral"]], ["offer", "visual", "channel"])
+        channel = agg["top3_geral"][2]
+        self.assertEqual(channel["family"], "channel_identity")
+        self.assertEqual(set(channel["merged_from"]), {"atendimento", "cta_ausente"})
+        self.assertIn("única faixa", channel["adjustment_instruction"])
+        self.assertGreater(channel["frequencia"], 0.49)
+
+    def test_channel_identity_family_is_merged_into_one_step(self):
+        donors = [{"persona_id": f"P{i:02d}", "peso_persona": 1.0 / 12.0} for i in range(1, 13)]
+        objections_by_archetype = {
+            "Metodico": ("confianca_institucional", "identidade_legal", "atendimento"),
+            "Competitivo": ("preco_ausente",),
+            "Espontaneo": ("cta_ausente", "legibilidade_mobile"),
+        }
+
+        def _batch(archetype: str, objection_ids: tuple[str, ...]) -> dict:
+            return {
+                "arquetipo": archetype,
+                "rodada": 1,
+                "personas": [
+                    {
+                        "persona_id": f"P{i:02d}",
+                        "free_reaction": "Reação de teste com informações suficientes para decidir.",
+                        "praise": "Ponto positivo de teste.",
+                        "objections": [
+                            {"objection_id": objection_id, "severity": 2, "evidence": "Teste."}
+                            for objection_id in objection_ids
+                        ],
+                        "score": 8.0,
+                    }
+                    for i in range(1, 13)
+                ],
+            }
+
+        outcomes = [
+            CallOutcome(
+                archetype=archetype,
+                round_number=1,
+                status="ok",
+                latency_ms=1,
+                attempts=1,
+                batch=_batch(archetype, objection_ids),
+            )
+            for archetype, objection_ids in objections_by_archetype.items()
+        ]
+        agg = _aggregate(
+            outcomes,
+            donors,
+            coverage_mass=1.0,
+            caption="Reserve pelo WhatsApp (11) 99999-0000 ou no Sympla.",
+        )
+        top = agg["top3_geral"]
+        self.assertEqual([x["axis"] for x in top], ["offer", "visual", "channel"])
+        self.assertEqual(len(top), 3)
+        channel = top[2]
+        self.assertEqual(channel["family"], "channel_identity")
+        self.assertEqual(
+            set(channel["merged_from"]),
+            {"atendimento", "cta_ausente", "identidade_legal"},
+        )
+        self.assertIn("única faixa", channel["adjustment_instruction"])
+        self.assertIn("não repita outro botão", channel["adjustment_instruction"])
+        self.assertNotIn("CNPJ", channel["adjustment_instruction"])
 
     def test_overlap_handles_empty_and_partial_top_three(self):
         self.assertEqual(_overlap([], []), 1.0)
