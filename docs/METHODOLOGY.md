@@ -2,7 +2,7 @@
 
 Documento normativo da metodologia de personas sintéticas, fallback, suavização estatística, confiança, lote LLM e gate.
 
-> **Status de implementação:** o núcleo estatístico, as tabelas `dvry`, a tabela de doadores, a taxonomia, os schemas, os prompts, o orquestrador das 6 chamadas, a agregação, PAM/medoides, o diagnóstico 5b, o upload validado, o SQLite, o polling e a UI do MVP estão implementados. A execução real do LLM, a validação final da UI e o deploy ainda estão pendentes. O `dvry` contém `censo_cells`, `tic_cells` e `tic_doadores_18m`; pools, fallback, células UF, taxas locais e posteriores são calculados em memória pela aplicação com prior empírico de 1 nível e IC por quantis Beta.
+> **Status de implementação:** o núcleo estatístico, as tabelas `dvry`, a tabela de doadores, a taxonomia, os schemas, os prompts, o orquestrador das 6 chamadas, a agregação, PAM/medoides, o diagnóstico 5b, o upload validado, o SQLite, o polling e a UI do MVP estão implementados. A inferência real multimodal já está funcional e calibrada em ambiente de teste com quatro peças reais (Guaraviton, ZZDINIZZ, Camarão Premium e Implante Dentário). A validação estatística formal do gate com amostra dedicada, a validação final da UI em produção e o deploy ainda estão pendentes. O `dvry` contém `censo_cells`, `tic_cells` e `tic_doadores_18m`; pools, fallback, células UF, taxas locais e posteriores são calculados em memória pela aplicação com prior empírico de 1 nível e IC por quantis Beta.
 
 ## Decisões da v0.2-MVP
 
@@ -19,7 +19,7 @@ Documento normativo da metodologia de personas sintéticas, fallback, suavizaç�
 | Documentação | README de produto; este arquivo para a especificação técnica. |
 | Doadores do LLM | Tabela, orquestrador, PAM e medoides implementados. |
 | Autenticação | **Fora do MVP.** A API roda sem auth nesta fase e não deve ser exposta publicamente. |
-| Execução real do LLM | **Adiada.** Contratos, prompts e orquestrador prontos; testes usam provedor fake. |
+| Execução real do LLM | **Funcional em ambiente de teste.** Contratos, prompts, orquestrador e visão multimodal exercitados em quatro peças reais; gate estatístico formal e produção pendentes. |
 | Protótipo | **Legado congelado.** Não será refatorado; a UI nova consome a API. |
 
 ### Por que 1B e não Jeffreys puro
@@ -724,7 +724,7 @@ Requisitos da UI nova:
 
 A UI está implementada em `src/web/` e é servida pela própria FastAPI em `/`. Ela não terá autenticação nesta fase. O servidor não deve ser exposto publicamente.
 
-Para demo sem chave real, usar `LLM_PROVIDER=fake`. O fake é determinístico, não olha a imagem e a UI exibe um aviso de demonstração. Ele não substitui a execução real no gate.
+Para demo sem chave real, usar `LLM_PROVIDER=fake`. O fake é determinístico, não olha a imagem e a UI exibe um aviso de demonstração. Ele serve para testes automatizados e demo, mas não substitui a validação com visão real, que já foi exercitada em ambiente de teste com as quatro peças.
 
 ### 14. Gate de validação da v0.2-MVP
 
@@ -748,13 +748,13 @@ O spike só é **APROVADO** para MVP externo se cumprir os **7 critérios** + **
 | 1. Cobertura | passa | 275/357 = 77,0% |
 | 2. Fallback | passa | 82/357 = 23,0% |
 | 3. Proxy Alta | passa | 5,1% |
-| 4. JSON LLM | implementado, aguardando execução real | — |
-| 5. Estabilidade LLM | implementado, aguardando execução real | — |
-| 5b. Contaminação | implementado, aguardando execução real | — |
-| 6. UI | implementado, aguardando validação com provedor real | UI nova em `src/web/` |
+| 4. JSON LLM | funcional em teste | 4 peças reais executadas com schema aceito |
+| 5. Estabilidade LLM | funcional em teste | 4 peças reais comparadas; gate estatístico formal pendente |
+| 5b. Contaminação | funcional em teste | 4 peças reais executadas; auditoria formal pendente |
+| 6. UI | funcional em teste | 4 relatórios reais revisados; validação final/deploy pendentes |
 | 7. Divergência | não publicado | — |
 
-O relatório completo fica em `data/dvry/gate_report.json`; o status global é **não aprovado** enquanto a execução real, a validação final da UI, a divergência e o deploy não fecharem.
+O relatório completo fica em `data/dvry/gate_report.json`; o status global é **não aprovado** enquanto a validação estatística formal do gate com amostra dedicada, a publicação da divergência e o deploy não fecharem. As quatro análises reais já fecham a calibração qualitativa do pipeline, mas não substituem essa etapa formal.
 
 ### 15. Limitações e fora do escopo da v0.2-MVP
 
@@ -762,8 +762,8 @@ O relatório completo fica em `data/dvry/gate_report.json`; o status global é *
 - **`p_post` por pool:** a taxa posterior não varia por `target_cell_id`. Isso elimina `p_post.parquet` e simplifica o runtime, mas abre mão de um prior específico por célula.
 - **Semáforo de 3 cores:** `n_eff_pond`, `fallback_cell_rate` e `proxy_escolaridade_rate` continuam no JSON/log e no gate, mas não aparecem na UI. O verde significa **boa cobertura**, não “alta precisão”.
 - **Exibição de atributos:** o bloco “Perfil real do seu público / Raio-X do cliente” informa a origem dos dados (Censo IBGE + TIC Domicílios) e mostra a composição da base simulada (idade, renda, escolaridade e sexo) e 3 atributos digitais acionáveis (comprou online, usou Pix e celular exclusivo), com faixa provável calculada sobre a expansão de 1.000 personas. `usa internet` e `internet em casa` ficam no JSON técnico. As taxas descritivas da TIC com IC continuam disponíveis em `segmentos/previa`.
-- **Medoides, upload, persistência e UI implementados; validação real pendente:** a tabela de doadores, as 6 chamadas, prompts, schema, agregação, PAM, diagnóstico 5b, upload com SHA-256, SQLite e a UI em `src/web/` existem; a execução real, a validação final da UI e o deploy ainda não.
-- **Autenticação fora do MVP:** a API não tem auth nesta fase; não deve ser exposta publicamente. A execução real do LLM também está adiada; os testes usam provedor fake.
+- **Medoides, upload, persistência e UI implementados; inferência real calibrada em teste:** a tabela de doadores, as 6 chamadas, prompts, schema, agregação, PAM, diagnóstico 5b, upload com SHA-256, SQLite e a UI em `src/web/` existem; a inferência multimodal foi exercitada em quatro peças reais, mas a validação estatística formal do gate, a validação final da UI em produção e o deploy ainda não.
+- **Autenticação fora do MVP:** a API não tem auth nesta fase; não deve ser exposta publicamente. O provedor fake continua disponível para testes automatizados e demo; a inferência real já foi exercitada em ambiente de teste, mas o gate formal e o deploy continuam pendentes.
 - **Sem validação preditiva:** a nota 0–10 não tem backtest contra conversão real; o gate mede consistência, não validade preditiva.
 - **3 faixas:** `>3 SM` agrega `3–5`, `5–10` e `10+`; a distinção de topo fica para versão futura.
 - **Sem FGV e sem renda per capita:** a v0.2 usa renda familiar total; famílias de tamanhos diferentes na mesma faixa podem ter sensibilidades diferentes.

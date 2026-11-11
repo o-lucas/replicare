@@ -54,8 +54,8 @@ src/api/
 
 ## O que ainda não está aqui
 
-- execução real do provedor (adiada; testes/UI usam fake);
-- validação final da UI com o provedor real;
+- validação estatística formal do gate com amostra dedicada (a inferência real já foi exercitada em ambiente de teste com quatro peças);
+- validação final da UI em produção;
 - SSE (hoje o polling é por `GET /simulacoes/{id}`);
 - deploy.
 

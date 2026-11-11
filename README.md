@@ -187,7 +187,7 @@ uv run uvicorn api.main:app
 
 ### Status do MVP
 
-O pipeline de dados, as tabelas base, a tabela de doadores, a taxonomia, o schema LLM, os prompts, o orquestrador das 6 chamadas, a agregação, PAM/medoides, o diagnóstico 5b, a metadata, a estimativa, o upload, o SQLite, o polling e a UI do MVP estão implementados. O gate de dados aprova cobertura, fallback e proxy. Os critérios de LLM já têm código, mas ainda não foram executados com o provedor real; a validação final da UI, o deploy e a execução real continuam pendentes.
+O pipeline de dados, as tabelas base, a tabela de doadores, a taxonomia, o schema LLM, os prompts, o orquestrador das 6 chamadas, a agregação, PAM/medoides, o diagnóstico 5b, a metadata, a estimativa, o upload, o SQLite, o polling e a UI do MVP estão implementados. O gate de dados aprova cobertura, fallback e proxy. A inferência real multimodal já foi exercitada e calibrada em ambiente de teste com quatro peças reais (Guaraviton, ZZDINIZZ, Camarão Premium e Implante Dentário). A validação estatística formal do gate, a validação final da UI em produção e o deploy continuam pendentes.
 
 A suavização estatística da v0.2-MVP está implementada: prior empírico de 1 nível, `Região × Sexo × Idade`, IC por quantis Beta e semáforo de 3 cores. Pools, fallback e posteriores são calculados em runtime a partir de `censo_cells` e `tic_cells`; os doadores vêm de `tic_doadores_18m`.
 
@@ -198,10 +198,10 @@ A suavização estatística da v0.2-MVP está implementada: prior empírico de 1
 - A TIC não tem resolução estadual; o comportamento digital é regional.
 - A amostra pode exigir fallback; o semáforo mostra isso.
 - A cobertura do lote LLM é menor que 100%; a UI precisa deixar isso claro.
-- O upload, o SQLite, o polling e a UI já estão ligados; faltam a execução real do LLM, a validação final da UI e o deploy.
+- O upload, o SQLite, o polling e a UI já estão ligados; a inferência real já foi calibrada em teste, mas faltam a validação estatística formal do gate, a validação final da UI em produção e o deploy.
 - A validação da imagem confere MIME, extensão e tamanho; não faz inspeção profunda de conteúdo.
 - A API **não tem autenticação** nesta fase; não deve ser exposta publicamente.
-- A execução real do LLM está adiada; os testes usam provedor fake e os contratos já estão fechados.
+- O provedor fake continua disponível para testes automatizados e demo; a inferência real já foi executada em ambiente de teste, mas o gate formal e o deploy continuam pendentes.
 
 ### Licença e uso
 
