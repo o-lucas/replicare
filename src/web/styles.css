@@ -355,6 +355,16 @@ a.secondary { display: inline-block; text-decoration: none; }
 .score-card { background: var(--paper); border: 1px solid var(--line); border-radius: 15px; padding: 18px; display: grid; gap: 3px; }
 .score-card strong { font-size: clamp(30px, 5vw, 48px); line-height: 1; letter-spacing: -.04em; }
 .score-card .muted { font-size: 12px; }
+.score-card.score-pillars { gap: 10px; }
+.score-pillar-list { display: grid; margin-top: 2px; }
+.score-pillar {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 12px; padding: 7px 0; border-bottom: 1px dashed #f0ece0;
+}
+.score-pillar:first-child { padding-top: 0; }
+.score-pillar:last-child { padding-bottom: 0; border-bottom: 0; }
+.score-pillar-label { color: var(--muted); font-size: 12px; font-weight: 700; }
+.score-card .score-pillar-value { font-size: 18px; line-height: 1.1; letter-spacing: -.02em; }
 .criterios-section { margin-bottom: 14px; }
 .considered-card { margin-bottom: 14px; }
 .attribute-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 4px; }

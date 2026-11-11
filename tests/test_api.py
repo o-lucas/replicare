@@ -52,9 +52,13 @@ class ApiRouteTest(unittest.TestCase):
         web = root / "src" / "web"
         for name in ("index.html", "styles.css", "app.js", "report.html", "report.js"):
             self.assertTrue((web / name).exists(), name)
-        self.assertIn("criterios-table", (web / "report.html").read_text())
-        self.assertIn("criterios-body", (web / "report.html").read_text())
-        self.assertIn("renderCriteriaTable", (web / "report.js").read_text())
+        report_html = (web / "report.html").read_text()
+        report_js = (web / "report.js").read_text()
+        self.assertIn("criterios-table", report_html)
+        self.assertIn("criterios-body", report_html)
+        self.assertIn("score-pillars", report_html)
+        self.assertIn("renderCriteriaTable", report_js)
+        self.assertIn("renderPillarScores", report_js)
 
 
 if __name__ == "__main__":

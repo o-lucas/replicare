@@ -176,6 +176,12 @@ function scoreText(value) {
   return value === null || value === undefined ? 'Sem nota' : `${Number(value).toFixed(1)}/10`;
 }
 
+function notaClass(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return '';
+  return number >= 7 ? 'nota-alta' : (number >= 5 ? 'nota-media' : 'nota-baixa');
+}
+
 function setHidden(id, hidden) {
   $(id).classList.toggle('hidden', hidden);
 }
@@ -321,7 +327,7 @@ function renderTop3(items, contexto) {
     ).trim();
     if (visualProblem) {
       const line = el('p', 'fix-line fix-problem');
-      line.appendChild(el('strong', null, 'O que está acontecendo: '));
+      line.appendChild(el('strong', null, 'Na sua imagem: '));
       line.appendChild(document.createTextNode(visualProblem));
       card.appendChild(line);
     }
@@ -331,12 +337,34 @@ function renderTop3(items, contexto) {
     ).trim();
     if (adjustment) {
       const line = el('p', 'fix-line fix-resolution');
-      line.appendChild(el('strong', null, 'Como resolver: '));
+      line.appendChild(el('strong', null, 'Como melhorar: '));
       line.appendChild(document.createTextNode(adjustment));
       card.appendChild(line);
     }
     box.appendChild(card);
   });
+}
+
+function renderPillarScores(map) {
+  const box = $('score-pillars');
+  if (!box) return;
+  box.replaceChildren();
+  const labels = { Metodico: 'Confiança', Competitivo: 'Valor', Espontaneo: 'Clareza' };
+  for (const [key, info] of Object.entries(map || {})) {
+    const row = el('div', 'score-pillar');
+    row.appendChild(el('span', 'score-pillar-label', labels[key] || ARCHETYPE_LABELS[key] || key));
+    const nota = info && info.nota;
+    const value = el(
+      'strong',
+      `score-pillar-value ${nota == null ? '' : notaClass(nota)}`.trim(),
+      nota == null ? '—' : Number(nota).toFixed(1)
+    );
+    row.appendChild(value);
+    box.appendChild(row);
+  }
+  if (!box.children.length) {
+    box.appendChild(el('p', 'muted', 'Sem notas por pilar.'));
+  }
 }
 
 function renderCriteriaTable(map, positivos, destaques, contexto) {
@@ -370,7 +398,7 @@ function renderCriteriaTable(map, positivos, destaques, contexto) {
       noteCell.textContent = 'Sem nota';
     } else {
       const value = Number(nota);
-      noteCell.classList.add(value >= 7 ? 'nota-alta' : (value >= 5 ? 'nota-media' : 'nota-baixa'));
+      noteCell.classList.add(notaClass(value));
       noteCell.appendChild(document.createTextNode(value.toFixed(1)));
       noteCell.appendChild(el('span', null, '/10'));
     }
@@ -558,7 +586,7 @@ function render(data) {
   renderImage(data);
   renderDestaques(agg.destaques);
   $('score').textContent = scoreText(agg.nota_final);
-  $('readers').textContent = numberText(expansion.n);
+  renderPillarScores(agg.por_arquetipo || {});
 
   renderTop3(agg.top3_geral || [], data.contexto_oferta);
   renderCriteriaTable(
