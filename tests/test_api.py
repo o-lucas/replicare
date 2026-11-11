@@ -57,8 +57,10 @@ class ApiRouteTest(unittest.TestCase):
         self.assertIn("criterios-table", report_html)
         self.assertIn("criterios-body", report_html)
         self.assertIn("score-pillars", report_html)
+        self.assertIn("calibration-note", report_html)
         self.assertIn("renderCriteriaTable", report_js)
         self.assertIn("renderPillarScores", report_js)
+        self.assertIn("fix-step", report_js)
 
 
 if __name__ == "__main__":

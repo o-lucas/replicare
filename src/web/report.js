@@ -308,16 +308,17 @@ function renderTop3(items, contexto) {
     return;
   }
   items.forEach((item, index) => {
-    const card = el('div', 'objection');
-    const top = el('div', 'objection-top');
+    const card = el('article', 'fix-step');
+    card.appendChild(el('div', 'fix-step-index', String(index + 1)));
+
     const frequencia = Number(item.frequencia) || 0;
     const conditional = frequencia > 0 ? Number(item.severidade || 0) / frequencia : 0;
     const severity = conditional >= 2.5 ? 'alta' : (conditional >= 1.5 ? 'media' : 'baixa');
     const severityLabel = severity === 'alta' ? 'Alta' : (severity === 'media' ? 'Média' : 'Baixa');
     const title = item.titulo || labelFor(item.objection_id, contexto);
-    top.appendChild(el('strong', null, `${index + 1}. ${title}`));
-    top.appendChild(el('span', `severity ${severity}`, `${severityLabel} gravidade · Citado por ${pct(frequencia)}`));
-    card.appendChild(top);
+    const main = el('div', 'fix-step-main');
+    main.appendChild(el('h4', 'fix-step-title', title));
+    main.appendChild(el('span', `severity ${severity}`, `${severityLabel} gravidade · Citado por ${pct(frequencia)}`));
 
     const visualProblem = String(
       item.visual_problem
@@ -329,18 +330,21 @@ function renderTop3(items, contexto) {
       const line = el('p', 'fix-line fix-problem');
       line.appendChild(el('strong', null, 'Na sua imagem: '));
       line.appendChild(document.createTextNode(visualProblem));
-      card.appendChild(line);
+      main.appendChild(line);
     }
+    card.appendChild(main);
 
     const adjustment = String(
       item.adjustment_instruction || actionFor(item.objection_id, contexto) || ''
     ).trim();
+    const action = el('div', 'fix-step-action');
     if (adjustment) {
       const line = el('p', 'fix-line fix-resolution');
       line.appendChild(el('strong', null, 'Como melhorar: '));
       line.appendChild(document.createTextNode(adjustment));
-      card.appendChild(line);
+      action.appendChild(line);
     }
+    card.appendChild(action);
     box.appendChild(card);
   });
 }
@@ -574,11 +578,18 @@ function render(data) {
     notes.push('Resultado parcial: uma ou mais leituras falharam.');
   }
   if (notPublicable) {
-    notes.push('Atenção: as opiniões das personas oscilaram bastante entre as rodadas. Use o resultado como direção e considere especificar melhor o público ou o contexto da oferta.');
+    const filtros = data.filtros || {};
+    const publicoAberto = !filtros.idade && !filtros.renda_sm;
+    notes.push(
+      publicoAberto
+        ? '💡 Dica para uma leitura mais precisa: como o público ficou muito aberto (todas as idades e rendas), as opiniões variaram bastante. Experimente filtrar a idade ou a renda principal do seu cliente.'
+        : '💡 Dica para uma leitura mais precisa: as opiniões variaram bastante entre as rodadas. Use o resultado como direção e tente especificar melhor o público ou o contexto da oferta.'
+    );
   }
   const gateNote = $('gate-note');
   if (gateNote) {
-    gateNote.textContent = notes.join(' ');
+    gateNote.replaceChildren();
+    for (const note of notes) gateNote.appendChild(el('p', null, note));
     gateNote.classList.toggle('hidden', !notes.length);
   }
   $('report-sub').textContent = `${ufLabel(data.uf)} · ${meta.fonte_demografica || 'Censo'} + ${meta.fonte_digital || 'TIC'}`;
