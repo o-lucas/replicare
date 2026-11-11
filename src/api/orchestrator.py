@@ -21,7 +21,7 @@ from .prompts import (
     caption_has_sales_signal,
     is_launch_context,
 )
-from .schemas import Archetype, LLMBatch, PersonaResult
+from .schemas import FORBIDDEN_ECOMMERCE_PHRASES, Archetype, LLMBatch, PersonaResult
 from .taxonomy import (
     ARCHETYPE_OBJECTIONS,
     OBJECTION_DESCRIPTIONS,
@@ -197,6 +197,29 @@ def _sanitize_launch_fix(fix: dict, caption: str | None, offer_context: str | No
         "adjustment_instruction": (
             "Destaque o volume (ml), o tamanho ou o benefício principal perto das "
             "embalagens; se a marca não define o valor de venda, não invente."
+        ),
+    }
+
+
+def _sanitize_ecommerce_fix(fix: dict) -> dict:
+    text = f"{fix.get('visual_problem', '')} {fix.get('adjustment_instruction', '')}".casefold()
+    if not any(term in text for term in FORBIDDEN_ECOMMERCE_PHRASES):
+        return fix
+    if fix.get("objection_id") == ObjectionId.PROVA_SOCIAL.value:
+        return {
+            **fix,
+            "visual_problem": "A arte não usa um sinal visual de autoridade adequado ao formato de imagem única.",
+            "adjustment_instruction": (
+                'Adicione um selo de demanda como "Últimos ingressos", "Edição limitada" '
+                'ou "Vagas abertas", ou cite um parceiro/local oficial. Não use '
+                "elementos de site."
+            ),
+        }
+    return {
+        **fix,
+        "visual_problem": "A imagem não deixa clara a oferta, a condição ou o próximo passo.",
+        "adjustment_instruction": (
+            "Ajuste a hierarquia para deixar oferta, condição e próximo passo visíveis, sem elementos de site."
         ),
     }
 
@@ -732,6 +755,8 @@ def _aggregate(
         fix = _sanitize_identity_fix(fixes_by_objection.get(item["objection_id"], {}))
         fix = _sanitize_launch_fix(fix, caption, offer_context)
         fix = _sanitize_caption_cta_fix(fix, caption)
+        fix = _sanitize_ecommerce_fix(fix)
+        item["axis"] = fix.get("axis")
         item["visual_problem"] = fix.get("visual_problem")
         item["adjustment_instruction"] = fix.get("adjustment_instruction")
 

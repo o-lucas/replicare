@@ -76,7 +76,7 @@ class DeepSeekPayloadTest(unittest.TestCase):
         self.assertEqual(batch["rodada"], 2)
         self.assertEqual(len(batch["personas"]), 12)
         self.assertEqual(batch["personas"][0]["persona_id"], "P01")
-        self.assertLessEqual(len(batch["top_fixes"]), 4)
+        self.assertLessEqual(len(batch["top_fixes"]), 3)
         self.assertIn("adjustment_instruction", batch["top_fixes"][0])
         single = asyncio.run(
             provider.analyze(

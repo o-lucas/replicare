@@ -17,6 +17,25 @@ FORBIDDEN_PHRASES = (
     "hierarquia tipográfica",
     "fricção",
 )
+FORBIDDEN_ECOMMERCE_PHRASES = (
+    "caixa de comentários",
+    "caixa de comentarios",
+    "comentários de clientes",
+    "comentarios de clientes",
+    "depoimentos",
+    "depoimento de clientes",
+    "cnpj no rodapé",
+    "cnpj no rodape",
+    "cnpj completo",
+    "endereço fiscal",
+    "endereco fiscal",
+    "nota de avaliação tipo estrelas",
+    "nota de avaliacao tipo estrelas",
+    "avaliação tipo estrelas",
+    "avaliacao tipo estrelas",
+    "avaliação com estrelas",
+    "avaliacao com estrelas",
+)
 
 
 def _reject_jargon(value: str) -> str:
@@ -25,6 +44,13 @@ def _reject_jargon(value: str) -> str:
     if FORBIDDEN_WORDS.search(normalized) or any(term in normalized for term in FORBIDDEN_PHRASES):
         raise ValueError("texto contém jargão proibido")
     return text
+
+
+def _reject_ecommerce_cliche(value: str) -> str:
+    normalized = " ".join(value.casefold().split())
+    if any(term in normalized for term in FORBIDDEN_ECOMMERCE_PHRASES):
+        raise ValueError("texto contém clichê de e-commerce incompatível com imagem única")
+    return value
 
 
 class SegmentPreviewResponse(BaseModel):
@@ -74,10 +100,17 @@ class PersonaResult(BaseModel):
         return self
 
 
+class FixAxis(StrEnum):
+    VISUAL = "visual"
+    OFFER = "offer"
+    CHANNEL = "channel"
+
+
 class PracticalFix(BaseModel):
     """Ajuste visual acionável, no nível da chamada (não por persona)."""
 
     objection_id: ObjectionId
+    axis: FixAxis
     visual_problem: str = Field(min_length=8, max_length=240)
     adjustment_instruction: str = Field(min_length=8, max_length=240)
 
@@ -87,7 +120,7 @@ class PracticalFix(BaseModel):
         value = " ".join(str(value).split())
         if not value:
             raise ValueError("texto não pode ser vazio")
-        return _reject_jargon(value)
+        return _reject_jargon(_reject_ecommerce_cliche(value))
 
     @model_validator(mode="after")
     def problem_differs_from_instruction(self):
@@ -102,7 +135,7 @@ class LLMBatch(BaseModel):
     arquetipo: Archetype
     rodada: Literal[1, 2]
     personas: list[PersonaResult] = Field(min_length=12, max_length=12)
-    top_fixes: list[PracticalFix] = Field(default_factory=list, max_length=4)
+    top_fixes: list[PracticalFix] = Field(default_factory=list, max_length=3)
 
     @model_validator(mode="after")
     def exactly_p01_to_p12(self):
@@ -135,6 +168,9 @@ class LLMBatch(BaseModel):
         ids = [fix.objection_id for fix in self.top_fixes]
         if len(ids) != len(set(ids)):
             raise ValueError("objection_id duplicado em top_fixes")
+        axes = [fix.axis for fix in self.top_fixes]
+        if len(axes) != len(set(axes)):
+            raise ValueError("eixo duplicado em top_fixes")
         instructions = [" ".join(fix.adjustment_instruction.casefold().split()) for fix in self.top_fixes]
         if len(instructions) != len(set(instructions)):
             raise ValueError("ajustes repetidos em top_fixes")

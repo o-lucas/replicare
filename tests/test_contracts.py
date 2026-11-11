@@ -85,6 +85,7 @@ class ContractTest(unittest.TestCase):
             PracticalFix.model_validate(
                 {
                     "objection_id": "confianca_institucional",
+                    "axis": "visual",
                     "visual_problem": "O rodapé está ilegível.",
                     "adjustment_instruction": "O rodapé está ilegível.",
                 }
@@ -95,6 +96,7 @@ class ContractTest(unittest.TestCase):
             PracticalFix.model_validate(
                 {
                     "objection_id": "confianca_institucional",
+                    "axis": "visual",
                     "visual_problem": "x" * 241,
                     "adjustment_instruction": "Aumente o texto do rodapé.",
                 }
@@ -102,6 +104,7 @@ class ContractTest(unittest.TestCase):
         fix = PracticalFix.model_validate(
             {
                 "objection_id": "confianca_institucional",
+                "axis": "visual",
                 "visual_problem": "O rodapé está ilegível.",
                 "adjustment_instruction": "Aumente o texto do rodapé.",
             }
@@ -114,6 +117,7 @@ class ContractTest(unittest.TestCase):
         data["top_fixes"] = [
             {
                 "objection_id": "cta_ausente",
+                "axis": "visual",
                 "visual_problem": "O rodapé não mostra onde comprar.",
                 "adjustment_instruction": "Adicione um botão no rodapé com a palavra Comprar.",
             }
@@ -125,6 +129,7 @@ class ContractTest(unittest.TestCase):
         data = batch()
         fix = {
             "objection_id": "confianca_institucional",
+            "axis": "visual",
             "visual_problem": "O rodapé não mostra quem vende.",
             "adjustment_instruction": "Inclua o nome do negócio no rodapé.",
         }
@@ -147,6 +152,7 @@ class ContractTest(unittest.TestCase):
             PracticalFix.model_validate(
                 {
                     "objection_id": "confianca_institucional",
+                    "axis": "visual",
                     "visual_problem": "O rodapé está ilegível.",
                     "adjustment_instruction": "Reduza a fricção no CTA.",
                 }
@@ -158,11 +164,13 @@ class ContractTest(unittest.TestCase):
         data["top_fixes"] = [
             {
                 "objection_id": "cta_ausente",
+                "axis": "visual",
                 "visual_problem": "O rodapé não mostra onde comprar.",
                 "adjustment_instruction": "Inclua um botão de compra no rodapé.",
             },
             {
                 "objection_id": "clareza_oferta",
+                "axis": "visual",
                 "visual_problem": "O título não diz o que é a oferta.",
                 "adjustment_instruction": "Inclua um botão de compra no rodapé.",
             },

@@ -43,7 +43,7 @@ OBJECTION_MEI_TITLES: dict[ObjectionId, str] = {
     ObjectionId.CONFIANCA_INSTITUCIONAL: "Falta sinal de que quem anuncia é confiável",
     ObjectionId.IDENTIDADE_LEGAL: "Falta mostrar quem está vendendo",
     ObjectionId.GARANTIA: "Falta dizer se tem troca ou reembolso",
-    ObjectionId.PROVA_SOCIAL: "Falta mostrar clientes ou avaliações",
+    ObjectionId.PROVA_SOCIAL: "Falta mostrar prova ou sinal de demanda",
     ObjectionId.ATENDIMENTO: "Falta dizer como falar com você",
     # Espontâneo
     ObjectionId.CLAREZA_OFERTA: "Não dá para entender de cara o que você vende",
@@ -66,7 +66,9 @@ OBJECTION_DESCRIPTIONS: dict[ObjectionId, str] = {
         "Identificação humana e comercial de quem anuncia: perfil oficial, contato, produtora ou ponto de venda."
     ),
     ObjectionId.GARANTIA: "Falta garantia, troca ou política de reembolso.",
-    ObjectionId.PROVA_SOCIAL: "Faltam avaliações, clientes, prints ou outras provas sociais.",
+    ObjectionId.PROVA_SOCIAL: (
+        "Faltam sinais de autoridade, demanda ou qualidade (selos, parceiros, edições ou avaliações quando aplicável)."
+    ),
     ObjectionId.ATENDIMENTO: "Canais de atendimento não estão claros.",
     ObjectionId.CLAREZA_OFERTA: "Não fica claro o que está sendo vendido.",
     ObjectionId.CTA_AUSENTE: "Chamada para ação fraca ou ausente.",

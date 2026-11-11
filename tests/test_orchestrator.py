@@ -48,6 +48,7 @@ class FakeProvider:
         top_fixes = [
             {
                 "objection_id": objection,
+                "axis": "visual",
                 "visual_problem": "O rodapé está pequeno e sem contraste.",
                 "adjustment_instruction": "Aumente o texto do rodapé e use uma faixa de cor sólida.",
             }

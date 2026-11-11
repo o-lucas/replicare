@@ -160,6 +160,7 @@ class FakeVisionProvider:
         item = ARCHETYPE_OBJECTIONS[archetype][index % len(ARCHETYPE_OBJECTIONS[archetype])]
         return {
             "objection_id": item.value,
+            "axis": ("visual", "offer", "channel")[index % 3],
             "visual_problem": (
                 "Na parte de baixo da arte, o ponto "
                 f"“{OBJECTION_MEI_TITLES[item].lower()}” aparece pequeno e sem destaque."
@@ -187,7 +188,7 @@ class FakeVisionProvider:
         if "MODO: MEDOIDE 1:1" in prompt:
             return cls._persona("P01", archetype, 0, 1)
         round_number = cls._round(prompt)
-        fixes = [cls._fix(archetype, i) for i in range(min(4, len(ARCHETYPE_OBJECTIONS[archetype])))]
+        fixes = [cls._fix(archetype, i) for i in range(min(3, len(ARCHETYPE_OBJECTIONS[archetype])))]
         return {
             "arquetipo": archetype,
             "rodada": round_number,

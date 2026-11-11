@@ -142,6 +142,8 @@ class ScientificValidityTest(unittest.TestCase):
         self.assertIn("NUNCA peça CNPJ, razão social ou endereço na arte", competitive)
         self.assertIn("CONTEXTO DE LANÇAMENTO/INSTITUCIONAL", competitive)
         self.assertIn("volume/ml", competitive)
+        self.assertIn("SENSIBILIDADE DE ORÇAMENTO", competitive)
+        self.assertIn("estrategista de comunicação visual", competitive)
         with_link = build_prompt(
             Archetype.METODICO,
             donors,

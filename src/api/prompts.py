@@ -185,6 +185,34 @@ def _independent_score_rule(archetype: Archetype) -> str:
     )
 
 
+def _universal_art_direction_rule() -> str:
+    return (
+        "Você é um estrategista de comunicação visual e diretor de arte focado no "
+        "mundo real. Ao avaliar peças em imagem única (flyers, cartazes, posts "
+        "estáticos de feed e banners), NUNCA exija elementos exclusivos de websites "
+        "ou lojas virtuais, como caixa de comentários, bloco de depoimentos, nota "
+        "de avaliação com estrelas, CNPJ completo ou endereço fiscal no corpo da "
+        "imagem. Concentre-se em: (1) legibilidade e hierarquia na tela móvel; "
+        "(2) identificação da oferta e das condições de acesso/preço/lote; "
+        "(3) clareza e posicionamento do canal de compra/contato. Para "
+        '`prova_social`, aceite selos de escassez/demanda ("Últimos ingressos", '
+        '"Edição limitada", "Vagas abertas"), parceiros/locais oficiais e '
+        "destaques de qualidade artesanal/serviço; não exija comentários nem estrelas."
+    )
+
+
+def _budget_rule(archetype: Archetype) -> str:
+    if archetype != Archetype.COMPETITIVO:
+        return ""
+    return (
+        "- SENSIBILIDADE DE ORÇAMENTO: calibre o atrito pelo contexto da persona. "
+        "Para `Até 1 SM`, valores como R$ 30–90 têm impacto considerável; a falta de "
+        "parcelamento, meia-entrada social ou detalhamento do benefício deve gerar "
+        "atrito. Para `+3 SM`, o valor direto pesa menos, mas a falta de clareza "
+        "sobre o que está incluso no pacote/lote deve ser apontada."
+    )
+
+
 def _text_first_rule() -> str:
     return (
         "- ORDEM OBRIGATÓRIA DENTRO DE CADA PERSONA: `persona_id`, "
@@ -213,10 +241,13 @@ def _text_first_rule() -> str:
 
 def _fix_list_rule(archetype: Archetype) -> str:
     base = (
-        "- Preencha `top_fixes` com no máximo 4 itens, um para cada "
+        "- Preencha `top_fixes` com no máximo 3 itens, um para cada "
         "`objection_id` prioritário observado nas personas. Não repita o mesmo "
         "`objection_id` em dois itens. Cada item deve ter exatamente os campos "
-        "`objection_id`, `visual_problem` e `adjustment_instruction`.\n"
+        "`objection_id`, `axis` (`visual`, `offer` ou `channel`), "
+        "`visual_problem` e `adjustment_instruction`. Use no máximo um item por "
+        "eixo: Passo 1 visual/leitura, Passo 2 oferta/condição e Passo 3 "
+        "canal/ação. Proibido usar templates de marketplace.\n"
         "- Cada ajuste resolve apenas a própria objeção e não pode repetir a "
         "orientação de outro item."
     )
@@ -333,7 +364,11 @@ def build_prompt(
     complementarity_rule = _complementarity_rule(caption)
     trust_context_rule = _trust_context_rule(archetype, caption, offer_context)
     independent_score_rule = _independent_score_rule(archetype)
+    universal_rule = _universal_art_direction_rule()
+    budget_rule = _budget_rule(archetype)
     return f"""{ARCHETYPE_INSTRUCTIONS[archetype]}
+
+{universal_rule}
 
 Você avalia uma arte publicitária estática para um pequeno negócio brasileiro.
 A imagem será enviada junto com este prompt. Não invente dados que não estão na imagem.
@@ -367,6 +402,7 @@ REGRAS:
 {complementarity_rule}
 {trust_context_rule}
 {independent_score_rule}
+{budget_rule}
 - `severity` vai de 1 a 3.
 - Cada `objection_id` deve vir da taxonomia DESTE arquétipo; não use IDs de outro arquétipo.
 - `evidence` deve citar o que na arte justifica a objeção, em primeira pessoa e de forma curta.
@@ -411,8 +447,12 @@ def build_single_prompt(
     complementarity_rule = _complementarity_rule(caption)
     trust_context_rule = _trust_context_rule(archetype, caption, offer_context)
     independent_score_rule = _independent_score_rule(archetype)
+    universal_rule = _universal_art_direction_rule()
+    budget_rule = _budget_rule(archetype)
     return f"""MODO: MEDOIDE 1:1
 {ARCHETYPE_INSTRUCTIONS[archetype]}
+
+{universal_rule}
 
 Você avalia uma arte publicitária estática para um pequeno negócio brasileiro.
 A imagem será enviada junto com este prompt. Não invente dados que não estão na imagem.
@@ -446,6 +486,7 @@ REGRAS:
 {complementarity_rule}
 {trust_context_rule}
 {independent_score_rule}
+{budget_rule}
 - `severity` vai de 1 a 3.
 - Cada `objection_id` deve vir da taxonomia DESTE arquétipo; não use IDs de outro arquétipo.
 - `evidence` deve citar o que na arte justifica a objeção, em primeira pessoa e de forma curta.
