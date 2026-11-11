@@ -697,6 +697,7 @@ def _aggregate(
         for persona in outcome.batch.get("personas", [])
     ]
     score_std_global = _score_std(global_scores)
+    consensus_label = _score_std_label(score_std_global)
     open_filters = not filters.get("idade") and not filters.get("renda")
     low_variance_warning = bool(
         open_filters and score_std_global is not None and score_std_global < LOW_VARIANCE_THRESHOLD
@@ -708,8 +709,10 @@ def _aggregate(
         "top3_geral": top_overall,
         "destaques": highlights,
         "positivos": positives_by_archetype,
+        "score_std": score_std_global,
         "score_std_global": score_std_global,
-        "score_std_label": _score_std_label(score_std_global),
+        "score_std_label": consensus_label,
+        "consensus_label": consensus_label,
         "low_variance_warning": low_variance_warning,
         "gate_5": gate_5,
         "publicavel": publishable,
@@ -994,6 +997,7 @@ async def run_simulation(
         {
             "score_std": result["agregacao"].get("score_std_global"),
             "score_std_label": result["agregacao"].get("score_std_label"),
+            "consensus_label": result["agregacao"].get("consensus_label"),
             "low_variance_warning": result["agregacao"].get("low_variance_warning"),
         }
     )

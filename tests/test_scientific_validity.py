@@ -164,7 +164,9 @@ class ScientificValidityTest(unittest.TestCase):
             uf="PE",
             filters={"idade": "30-44", "renda": "1_3"},
         )
+        self.assertEqual(open_result["score_std"], 0.0)
         self.assertEqual(open_result["score_std_global"], 0.0)
+        self.assertEqual(open_result["consensus_label"], "Consenso alto entre perfis")
         self.assertTrue(open_result["low_variance_warning"])
         self.assertFalse(closed_result["low_variance_warning"])
 
@@ -198,6 +200,10 @@ class ScientificValidityTest(unittest.TestCase):
         self.assertEqual(
             high["amostra_metadata"]["score_std"],
             high["agregacao"]["score_std_global"],
+        )
+        self.assertEqual(
+            high["amostra_metadata"]["consensus_label"],
+            high["agregacao"]["consensus_label"],
         )
 
     def test_ablation_flat_provider_triggers_low_variance(self):
