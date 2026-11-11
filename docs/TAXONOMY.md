@@ -10,7 +10,7 @@ A taxonomia é **fechada e separada por barreira de compra**: cada barreira só 
 | `preco_ausente` | Preço, lote ou condição de ingresso não informados. | Falta dizer quanto custa |
 | `frete` | Frete pesa no total ou não está claro. | O frete encarece ou não está claro |
 | `prazo_entrega` | Prazo incerto ou longo. | Não dá para saber quando chega |
-| `parcelamento` | Falta parcelamento ou condição não está clara. | Falta dizer se dá para parcelar |
+| `parcelamento` | Faltam clareza e opções nas condições de pagamento. | Falta deixar claras as condições de pagamento |
 | `pix_desconto` | Pix mencionado sem vantagem percebida. | O Pix não mostra vantagem |
 
 ## Confiança e segurança — `Metodico` (5)
@@ -54,4 +54,5 @@ A taxonomia é **fechada e separada por barreira de compra**: cada barreira só 
 - Cada persona também deve retornar `ponto_positivo` (elogio/praise restrito ao domínio do arquétipo) e `ponto_negativo`: frases curtas, em primeira pessoa, com no máximo 240 caracteres cada.
 - A chamada de lote pode retornar até 4 `top_fixes` na raiz, um por `objection_id`, com `visual_problem` e `adjustment_instruction`. Os ajustes ficam fora das 12 personas para não inflar o lote.
 - `adjustment_instruction` é agnóstica de ferramenta e de canal: descreve design e comunicação visual da oferta, sem citar Canva, Instagram, WhatsApp ou anúncio pago.
+- Cada ajuste resolve apenas a própria objeção: preço/lote/condição não inclui convite para clicar ou comprar; `cta_ausente` não repete preço ou condição.
 - O lote não inclui legenda pronta nem texto para colar na imagem.

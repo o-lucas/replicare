@@ -16,12 +16,12 @@ from .taxonomy import (
 ARCHETYPE_INSTRUCTIONS: dict[Archetype, str] = {
     Archetype.METODICO: (
         "Você é o Auditor de Segurança e Garantia. Priorize risco, idoneidade, "
-        "CNPJ, sinais de loja real, garantia, atendimento e prova social. "
+        "CNPJ, sinais de negócio real, garantia, atendimento e prova social. "
         "Desconfie de promessas sem comprovação."
     ),
     Archetype.COMPETITIVO: (
         "Você é o Caçador de Custo-Benefício. Avalie preço total, frete, "
-        "prazo, parcelamento, Pix e comparação de valor somente quando esses "
+        "prazo, condições de pagamento, Pix e comparação de valor somente quando esses "
         "elementos aparecem na arte ou no contexto da oferta. Não presuma "
         "preço alto nem ausência de vantagem por falta de informação visível."
     ),
@@ -55,7 +55,7 @@ def _anti_jargon_rule() -> str:
         "- PROIBIDO usar os termos CTA, CRO, conversão, retenção de scroll, "
         "hierarquia tipográfica, assets e fricção em `evidence`, "
         "`ponto_positivo` (praise), `ponto_negativo`, `visual_problem` e "
-        "`adjustment_instruction`. Escreva como dono de loja falando no balcão: "
+        "`adjustment_instruction`. Escreva como dono de negócio falando no balcão: "
         "diga o que está errado e o que fazer, sem nome técnico de agência."
     )
 
@@ -85,12 +85,32 @@ def _praise_rule(archetype: Archetype) -> str:
     )
 
 
-def _fix_list_rule() -> str:
-    return (
+def _fix_list_rule(archetype: Archetype) -> str:
+    base = (
         "- Preencha `top_fixes` com no máximo 4 itens, um para cada "
         "`objection_id` prioritário observado nas personas. Não repita o mesmo "
         "`objection_id` em dois itens. Cada item deve ter exatamente os campos "
-        "`objection_id`, `visual_problem` e `adjustment_instruction`."
+        "`objection_id`, `visual_problem` e `adjustment_instruction`.\n"
+        "- Cada ajuste resolve apenas a própria objeção e não pode repetir a "
+        "orientação de outro item."
+    )
+    if archetype == Archetype.COMPETITIVO:
+        return base + (
+            " Em objeções de preço (`preco_ausente`, `preco_percebido`, "
+            "`parcelamento`, `pix_desconto`), oriente somente valor, lote ou "
+            "condição de pagamento; não inclua convite para clicar, comprar ou "
+            "acessar link."
+        )
+    if archetype == Archetype.ESPONTANEO:
+        return base + (
+            " Em `cta_ausente`, oriente somente onde e como comprar ou clicar; "
+            "não repita preço, lote ou condição de pagamento. Em clareza, "
+            "hierarquia e legibilidade, oriente somente o que destacar, "
+            "encurtar ou tornar legível."
+        )
+    return base + (
+        " Em confiança, identidade, garantia e atendimento, oriente somente "
+        "prova, identificação ou política correspondente."
     )
 
 
@@ -173,7 +193,7 @@ def build_prompt(
     price_rule = _price_absence_rule(archetype)
     anti_jargon = _anti_jargon_rule()
     visual_fix = _visual_fix_rule()
-    fix_list = _fix_list_rule()
+    fix_list = _fix_list_rule(archetype)
     praise_rule = _praise_rule(archetype)
     return f"""{ARCHETYPE_INSTRUCTIONS[archetype]}
 

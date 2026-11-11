@@ -6,7 +6,7 @@ from pydantic import ValidationError
 
 from api.prompts import build_prompt
 from api.schemas import Archetype, LoteLLM, PracticalFix
-from api.taxonomy import ObjectionId
+from api.taxonomy import OBJECTION_MEI_TITLES, ObjectionId
 
 
 def persona(i: int, objection: ObjectionId | None = None) -> dict:
@@ -116,7 +116,7 @@ class ContractTest(unittest.TestCase):
         fix = {
             "objection_id": "confianca_institucional",
             "visual_problem": "O rodapé não mostra quem vende.",
-            "adjustment_instruction": "Inclua o nome da loja no rodapé.",
+            "adjustment_instruction": "Inclua o nome do negócio no rodapé.",
         }
         data["top_fixes"] = [fix, fix]
         with self.assertRaises(ValidationError):
@@ -204,6 +204,12 @@ class ContractTest(unittest.TestCase):
         self.assertIn("LEGENDA DO POST: não enviada", prompt)
         self.assertNotIn("contexto opcional escrito pelo anunciante", prompt)
 
+    def test_mei_titles_are_channel_and_business_neutral(self):
+        items = {item.value: title for item, title in OBJECTION_MEI_TITLES.items()}
+        self.assertNotIn("loja", items["confianca_institucional"].lower())
+        self.assertNotIn("parcelar", items["parcelamento"].lower())
+        self.assertIn("condições de pagamento", items["parcelamento"].lower())
+
     def test_prompt_has_anti_jargon_and_neutral_adjustment_rules(self):
         donors = [
             {"persona_id": f"P{i:02d}", "sexo": "F", "idade": 30, "renda_sm": "1_3",
@@ -216,11 +222,14 @@ class ContractTest(unittest.TestCase):
         self.assertIn("`adjustment_instruction`", espontaneo)
         self.assertIn("Não cite ferramentas", espontaneo)
         self.assertIn("não repita o texto de `visual_problem`", espontaneo)
+        self.assertIn("Cada ajuste resolve apenas a própria objeção", espontaneo)
+        self.assertIn("Em `cta_ausente`, oriente somente onde e como", espontaneo)
         self.assertNotIn("Canva", espontaneo)
         self.assertNotIn("draft_caption", espontaneo)
         self.assertNotIn("suggested_art_text", espontaneo)
         competitivo = build_prompt(Archetype.COMPETITIVO, donors)
         self.assertIn("`ponto_positivo`: null", competitivo)
+        self.assertIn("não inclua convite para clicar", competitivo)
 
 
 if __name__ == "__main__":

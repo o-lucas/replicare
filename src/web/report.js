@@ -32,7 +32,7 @@ const MEI_LABELS = {
   preco_ausente: 'Falta dizer quanto custa',
   frete: 'O frete encarece ou não está claro',
   prazo_entrega: 'Não dá para saber quando chega',
-  parcelamento: 'Falta dizer se dá para parcelar',
+  parcelamento: 'Falta deixar claras as condições de pagamento',
   pix_desconto: 'O Pix não mostra vantagem',
   confianca_institucional: 'Falta sinal de que quem anuncia é confiável',
   identidade_legal: 'Falta mostrar quem está vendendo',
@@ -51,7 +51,7 @@ const ACTIONS = {
   preco_ausente: 'Inclua no rodapé: “A partir de R$ X — [condição]”.',
   frete: 'Inclua: “Frete grátis acima de R$ X” ou o valor do frete antes do clique.',
   prazo_entrega: 'Inclua: “Entrega em até X dias úteis”.',
-  parcelamento: 'Inclua: “Em até Xx de R$ Y”.',
+  parcelamento: 'Deixe claro: “Em até Xx de R$ Y” ou “Pagamento à vista no Pix”.',
   pix_desconto: 'Inclua: “Pague no Pix e ganhe X%” — se a vantagem existir.',
   confianca_institucional: 'Adicione logo, avaliações e canal oficial de atendimento.',
   identidade_legal: 'Inclua no rodapé: “CNPJ/razão social: [dado]”.',
@@ -84,7 +84,7 @@ const EVENT_DESCRIPTIONS = {
 };
 
 const EVENT_ACTIONS = {
-  preco_ausente: 'Adicione um selo perto do rodapé: “Ingressos a partir de R$ X no Sympla — link na bio”.',
+  preco_ausente: 'Destaque o valor perto da data: “1º Lote: R$ [valor]” ou “Meia-entrada disponível”.',
   confianca_institucional: 'Adicione a logo da produtora e da tiqueteira oficial (Sympla/Ingresse).',
   identidade_legal: 'Inclua no rodapé: “Realização: [produtora] · Vendas: Sympla/Ingresse”.',
   garantia: 'Inclua: “Consulte regras de meia-entrada e reembolso”.',

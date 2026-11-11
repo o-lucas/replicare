@@ -61,6 +61,8 @@ class ApiRouteTest(unittest.TestCase):
         self.assertIn("renderCriteriaTable", report_js)
         self.assertIn("renderPillarScores", report_js)
         self.assertIn("fix-step", report_js)
+        self.assertIn("1º Lote", report_js)
+        self.assertNotIn("Ingressos a partir de R$ X no Sympla", report_js)
 
 
 if __name__ == "__main__":
