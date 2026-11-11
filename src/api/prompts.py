@@ -54,10 +54,9 @@ def _anti_jargon_rule() -> str:
     return (
         "- PROIBIDO usar os termos CTA, CRO, conversão, retenção de scroll, "
         "hierarquia tipográfica, assets e fricção em `evidence`, "
-        "`ponto_positivo` (praise), `ponto_negativo`, `visual_problem`, "
-        "`canva_instruction`, `suggested_art_text` e `draft_caption`. "
-        "Escreva como dono de loja falando no balcão: diga o que está errado "
-        "e o que fazer, sem nome técnico de agência."
+        "`ponto_positivo` (praise), `ponto_negativo`, `visual_problem` e "
+        "`adjustment_instruction`. Escreva como dono de loja falando no balcão: "
+        "diga o que está errado e o que fazer, sem nome técnico de agência."
     )
 
 
@@ -67,12 +66,11 @@ def _visual_fix_rule() -> str:
         "(cor, contraste, posição no topo/rodapé, tamanho do texto ou palavra "
         "lida na arte), respeitando o CONTEXTO DA OFERTA. Não escreva uma "
         "recomendação genérica nesse campo.\n"
-        "- `canva_instruction` deve ser uma ação prática de edição no Canva que "
-        "caiba em até 2 minutos, sem siglas, e não pode repetir o texto de "
-        "`visual_problem`.\n"
-        "- `suggested_art_text` deve ser uma frase curta, de no máximo 7 palavras, "
-        "pronta para colar como selo ou botão na imagem. Não invente preço, data, "
-        "endereço ou link que não estejam na arte ou no contexto."
+        "- `adjustment_instruction` deve ser uma ação prática de design e "
+        "comunicação visual da oferta, aplicável em qualquer ferramenta ou "
+        "suporte (WhatsApp, panfleto, encarte, story, PDF ou arte gráfica). "
+        "Não cite ferramentas, não use siglas e não repita o texto de "
+        "`visual_problem`."
     )
 
 
@@ -87,26 +85,12 @@ def _praise_rule(archetype: Archetype) -> str:
     )
 
 
-def _caption_rule(archetype: Archetype, round_number: int) -> str:
-    if archetype == Archetype.ESPONTANEO and round_number == 1:
-        return (
-            "- Preencha `draft_caption` com uma legenda de 2 a 4 linhas, pronta "
-            "para Instagram/WhatsApp. Use o Texto do post (LEGENDA DO POST) como "
-            "base e mantenha link, data, local ou nome do evento quando existirem. "
-            "Para dados essenciais ausentes na arte, use colchetes editáveis, como "
-            "`R$ [valor]`, `[data/horário]`, `[local]` ou `[link]`. Não invente "
-            "dados; deixe o colchete para o lojista completar."
-        )
-    return "- `draft_caption` deve ser null nesta chamada."
-
-
 def _fix_list_rule() -> str:
     return (
         "- Preencha `top_fixes` com no máximo 4 itens, um para cada "
         "`objection_id` prioritário observado nas personas. Não repita o mesmo "
         "`objection_id` em dois itens. Cada item deve ter exatamente os campos "
-        "`objection_id`, `visual_problem`, `canva_instruction` e "
-        "`suggested_art_text`."
+        "`objection_id`, `visual_problem` e `adjustment_instruction`."
     )
 
 
@@ -191,7 +175,6 @@ def build_prompt(
     visual_fix = _visual_fix_rule()
     fix_list = _fix_list_rule()
     praise_rule = _praise_rule(archetype)
-    caption_rule = _caption_rule(archetype, round_number)
     return f"""{ARCHETYPE_INSTRUCTIONS[archetype]}
 
 Você avalia uma arte publicitária estática para um pequeno negócio brasileiro.
@@ -231,7 +214,6 @@ REGRAS:
 {anti_jargon}
 {visual_fix}
 {fix_list}
-{caption_rule}
 - Use a faixa de renda exatamente como informada. `1_3` é a faixa intermediária; só use "baixa renda" para `ate_1`.
 - A legenda, quando existir, é contexto: não a trate como parte visível da arte.
 - O contexto da oferta, quando existir, informa o tipo de oferta; não o trate como elemento visível da arte.

@@ -52,5 +52,6 @@ A taxonomia é **fechada e separada por barreira de compra**: cada barreira só 
 - Não pode repetir `objection_id` na mesma persona.
 - `evidence` deve citar o que na arte justifica a objeção, em primeira pessoa e de forma curta.
 - Cada persona também deve retornar `ponto_positivo` (elogio/praise restrito ao domínio do arquétipo) e `ponto_negativo`: frases curtas, em primeira pessoa, com no máximo 240 caracteres cada.
-- A chamada de lote pode retornar até 4 `top_fixes` na raiz, um por `objection_id`, com `visual_problem`, `canva_instruction` e `suggested_art_text` (até 7 palavras). Os ajustes ficam fora das 12 personas para não inflar o lote.
-- Apenas o arquétipo `Espontaneo` na Rodada 1 preenche `draft_caption`; nas demais chamadas o campo é `null`.
+- A chamada de lote pode retornar até 4 `top_fixes` na raiz, um por `objection_id`, com `visual_problem` e `adjustment_instruction`. Os ajustes ficam fora das 12 personas para não inflar o lote.
+- `adjustment_instruction` é agnóstica de ferramenta e de canal: descreve design e comunicação visual da oferta, sem citar Canva, Instagram, WhatsApp ou anúncio pago.
+- O lote não inclui legenda pronta nem texto para colar na imagem.

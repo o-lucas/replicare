@@ -164,22 +164,16 @@ class FakeVisionProvider:
     @classmethod
     def _fix(cls, archetype: str, index: int) -> dict[str, Any]:
         item = ARCHETYPE_OBJECTIONS[archetype][index % len(ARCHETYPE_OBJECTIONS[archetype])]
-        badge = {
-            "Metodico": "Compra segura e garantida",
-            "Competitivo": "Confira o preço e o Pix",
-            "Espontaneo": "Chame no WhatsApp agora",
-        }[archetype]
         return {
             "objection_id": item.value,
             "visual_problem": (
                 "Na parte de baixo da arte, o ponto "
                 f"“{OBJECTION_MEI_TITLES[item].lower()}” aparece pequeno e sem destaque."
             ),
-            "canva_instruction": (
+            "adjustment_instruction": (
                 "Aumente esse texto, coloque sobre uma faixa de cor sólida e "
                 "deixe a informação principal no topo."
             ),
-            "suggested_art_text": badge,
         }
 
     @classmethod
@@ -208,13 +202,6 @@ class FakeVisionProvider:
             cls._fix(archetype, i)
             for i in range(min(4, len(ARCHETYPE_OBJECTIONS[archetype])))
         ]
-        caption = None
-        if archetype == "Espontaneo" and round_number == 1:
-            caption = (
-                "Confira os detalhes e garanta o seu.\n"
-                "[data/horário] · [local]\n"
-                "R$ [valor] · link na bio."
-            )
         return {
             "arquetipo": archetype,
             "rodada": round_number,
@@ -223,7 +210,6 @@ class FakeVisionProvider:
                 for i in range(1, 13)
             ],
             "top_fixes": fixes,
-            "draft_caption": caption,
         }
 
 

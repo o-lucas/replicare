@@ -51,10 +51,9 @@ class PracticalFix(BaseModel):
 
     objection_id: ObjectionId
     visual_problem: str = Field(min_length=8, max_length=240)
-    canva_instruction: str = Field(min_length=8, max_length=240)
-    suggested_art_text: str = Field(min_length=1, max_length=60)
+    adjustment_instruction: str = Field(min_length=8, max_length=240)
 
-    @field_validator("visual_problem", "canva_instruction", "suggested_art_text")
+    @field_validator("visual_problem", "adjustment_instruction")
     @classmethod
     def strip_text(cls, value: str) -> str:
         value = " ".join(str(value).split())
@@ -62,20 +61,13 @@ class PracticalFix(BaseModel):
             raise ValueError("texto não pode ser vazio")
         return value
 
-    @field_validator("suggested_art_text")
-    @classmethod
-    def max_seven_words(cls, value: str) -> str:
-        if len(value.split()) > 7:
-            raise ValueError("suggested_art_text deve ter no máximo 7 palavras")
-        return value
-
     @model_validator(mode="after")
     def problem_differs_from_instruction(self):
         problem = " ".join(self.visual_problem.split()).casefold()
-        instruction = " ".join(self.canva_instruction.split()).casefold()
+        instruction = " ".join(self.adjustment_instruction.split()).casefold()
         if problem == instruction:
             raise ValueError(
-                "visual_problem e canva_instruction não podem ser idênticos"
+                "visual_problem e adjustment_instruction não podem ser idênticos"
             )
         return self
 
@@ -85,8 +77,6 @@ class LoteLLM(BaseModel):
     rodada: Literal[1, 2]
     personas: list[PersonaResult] = Field(min_length=12, max_length=12)
     top_fixes: list[PracticalFix] = Field(default_factory=list, max_length=4)
-    # Preenchido apenas pelo Espontaneo na Rodada 1; None nas demais chamadas.
-    draft_caption: str | None = Field(default=None, max_length=1000)
 
     @model_validator(mode="after")
     def exactly_p01_to_p12(self):
@@ -119,16 +109,6 @@ class LoteLLM(BaseModel):
         ids = [fix.objection_id for fix in self.top_fixes]
         if len(ids) != len(set(ids)):
             raise ValueError("objection_id duplicado em top_fixes")
-        return self
-
-    @model_validator(mode="after")
-    def draft_caption_only_espontaneo_r1(self):
-        if self.draft_caption is not None and not (
-            self.arquetipo == Archetype.ESPONTANEO and self.rodada == 1
-        ):
-            raise ValueError(
-                "draft_caption só pode ser preenchido no Espontaneo da Rodada 1"
-            )
         return self
 
 

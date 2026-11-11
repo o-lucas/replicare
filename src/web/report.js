@@ -321,86 +321,22 @@ function renderTop3(items, contexto) {
     ).trim();
     if (visualProblem) {
       const line = el('p', 'fix-line fix-problem');
-      line.appendChild(el('strong', null, 'Na sua arte: '));
+      line.appendChild(el('strong', null, 'O que está acontecendo: '));
       line.appendChild(document.createTextNode(visualProblem));
       card.appendChild(line);
     }
 
-    const canvaInstruction = String(
-      item.canva_instruction || actionFor(item.objection_id, contexto) || ''
+    const adjustment = String(
+      item.adjustment_instruction || actionFor(item.objection_id, contexto) || ''
     ).trim();
-    if (canvaInstruction) {
-      const line = el('p', 'fix-line fix-canva');
-      line.appendChild(el('strong', null, 'No Canva: '));
-      line.appendChild(document.createTextNode(canvaInstruction));
+    if (adjustment) {
+      const line = el('p', 'fix-line fix-resolution');
+      line.appendChild(el('strong', null, 'Como resolver: '));
+      line.appendChild(document.createTextNode(adjustment));
       card.appendChild(line);
     }
     box.appendChild(card);
   });
-}
-
-function renderReadyToUse(agg) {
-  const box = $('ready-copy');
-  const body = $('ready-copy-body');
-  if (!box || !body) return;
-  const ready = agg.ready_to_use_copy || {};
-  const top = (agg.top3_geral || [])[0] || {};
-  const badgeTexts = [];
-  const rawBadges = Array.isArray(ready.art_badge_texts)
-    ? ready.art_badge_texts
-    : [ready.art_badge_text];
-  for (const value of rawBadges) {
-    const text = String(value || '').trim();
-    if (text && !badgeTexts.includes(text)) badgeTexts.push(text);
-  }
-  if (!badgeTexts.length && top.suggested_art_text) {
-    badgeTexts.push(String(top.suggested_art_text).trim());
-  }
-  const caption = String(ready.post_caption || '').trim();
-  body.replaceChildren();
-  if (!badgeTexts.length && !caption) {
-    box.classList.add('hidden');
-    return;
-  }
-  box.classList.remove('hidden');
-
-  const copyButton = (text, label) => {
-    const button = el('button', 'copy-btn', label);
-    button.type = 'button';
-    button.addEventListener('click', async (event) => {
-      event.preventDefault();
-      try {
-        await copyText(text);
-        flashCopyButton(button, 'Copiado! ✓', 'is-copied');
-      } catch (_) {
-        flashCopyButton(button, 'Falha ao copiar', 'is-failed');
-      }
-    });
-    return button;
-  };
-
-  const addBlock = (title, text, buttonLabel, kind) => {
-    const block = el('div', `ready-copy-block ${kind}`);
-    block.appendChild(el('span', 'ready-copy-label', title));
-    block.appendChild(el('p', 'ready-copy-text', text));
-    block.appendChild(copyButton(text, buttonLabel));
-    body.appendChild(block);
-  };
-
-  if (badgeTexts.length) {
-    const block = el('div', 'ready-copy-block badge');
-    block.appendChild(el('span', 'ready-copy-label', 'Sugestão de texto para colar na imagem'));
-    const pills = el('div', 'ready-copy-pills');
-    for (const text of badgeTexts.slice(0, 2)) {
-      const pill = el('div', 'ready-copy-pill');
-      pill.appendChild(el('span', 'ready-copy-pill-text', text));
-      pill.appendChild(copyButton(text, 'Copiar'));
-      pills.appendChild(pill);
-    }
-    block.appendChild(pills);
-    body.appendChild(block);
-  }
-  if (caption) addBlock('Sugestão de legenda para o post', caption, 'Copiar legenda', 'caption');
 }
 
 function renderCriteriaTable(map, positivos, destaques, contexto) {
@@ -625,7 +561,6 @@ function render(data) {
   $('readers').textContent = numberText(expansion.n);
 
   renderTop3(agg.top3_geral || [], data.contexto_oferta);
-  renderReadyToUse(agg);
   renderCriteriaTable(
     agg.por_arquetipo || {},
     agg.positivos || {},

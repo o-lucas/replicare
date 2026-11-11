@@ -304,7 +304,6 @@ body.overlay-open { overflow: hidden; }
 .report .score-grid { margin-bottom: 28px; }
 .report .considered-card,
 .report .priorities-card,
-.report .ready-copy,
 .report .criterios-section,
 .report .sample-card { margin-bottom: 28px; }
 .report-loading { display: flex; gap: 18px; align-items: center; margin-top: 8px; }
@@ -378,41 +377,12 @@ a.secondary { display: inline-block; text-decoration: none; }
 .fix-line { line-height: 1.45; }
 .fix-line strong { color: var(--ink); }
 .fix-problem { margin-top: 9px !important; }
-.fix-canva {
+.fix-resolution {
   margin-top: 9px !important; padding: 10px 11px; border-radius: 10px;
   background: #eef6f1; color: #304d43 !important;
 }
-.fix-canva strong { color: var(--brand); }
+.fix-resolution strong { color: var(--brand); }
 .action { margin-top: 9px !important; padding-top: 9px; border-top: 1px dashed #e5ddcb; color: #3f5a50 !important; }
-
-.report .ready-copy {
-  background: var(--paper); border: 1px solid var(--line);
-  border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow);
-}
-.ready-copy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.ready-copy-block {
-  display: grid; gap: 10px; align-content: start;
-  border: 1px solid #dcebe4; border-radius: 14px;
-  background: #f7fbf8; padding: 16px;
-}
-.ready-copy-label {
-  text-transform: uppercase; letter-spacing: .08em;
-  font-size: 10px; font-weight: 800; color: var(--brand);
-}
-.ready-copy-text {
-  margin: 0; color: var(--ink); font-size: 16px;
-  line-height: 1.45; font-weight: 650; white-space: pre-wrap;
-}
-.ready-copy-block.caption .ready-copy-text { font-size: 14px; font-weight: 500; }
-.ready-copy-block .copy-btn { justify-self: start; padding: 7px 12px; }
-.ready-copy-pills { display: flex; flex-wrap: wrap; gap: 8px; }
-.ready-copy-pill {
-  display: flex; flex: 1 1 220px; align-items: center; justify-content: space-between;
-  gap: 10px; padding: 8px 10px 8px 14px;
-  border: 1px solid #dcebe4; border-radius: 999px; background: #fff;
-}
-.ready-copy-pill-text { font-size: 13px; font-weight: 650; line-height: 1.35; }
-.ready-copy-pill .copy-btn { flex: 0 0 auto; padding: 5px 9px; font-size: 10px; }
 
 .criterios-table-wrap { margin-top: 12px; overflow-x: auto; }
 .criterios-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-family: inherit; }
@@ -481,8 +451,6 @@ a.secondary { display: inline-block; text-decoration: none; }
 @media (max-width: 860px) {
   .layout, .report-context, .report-context-card, .uf-layout { grid-template-columns: 1fr; }
   .priorities-card .objections { grid-template-columns: 1fr; }
-  .ready-copy-grid { grid-template-columns: 1fr; }
-  .ready-copy-pill { flex-basis: 100%; }
   .attribute-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .uf-map { position: static; max-width: 220px; }
   .summary-card { position: static; }

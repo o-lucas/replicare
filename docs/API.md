@@ -40,8 +40,7 @@ src/api/
     venda de ingresso, produto ou serviço.
 - `GET /api/v1/simulacoes/{id}` (polling; devolve `legenda`, `contexto_oferta`, `imagem.url`, `expansao` descritiva e o resultado).
   - `expansao.digital_cards` traz um card por indicador (`comprou_online`, `usou_pix`, `exclusivo_celular`) com `value` e `action_tip` determinístico; `expansao.digital_tips` mantém o mapa simples para compatibilidade.
-  - `resultado.agregacao.top3_geral[*]` traz `titulo` em linguagem ME/MEI, `visual_problem`, `canva_instruction` e `suggested_art_text` quando houver ajuste correspondente.
-  - `resultado.agregacao.ready_to_use_copy` traz `art_badge_text` (primeiro selo, com prioridade para ação/preço), `art_badge_texts` (até 2 alternativas para colar na imagem) e `post_caption` (legenda da chamada `Espontaneo` R1).
+  - `resultado.agregacao.top3_geral[*]` traz `titulo` em linguagem ME/MEI, `visual_problem` e `adjustment_instruction` quando houver ajuste correspondente. A instrução é agnóstica de ferramenta e de canal.
   - Citações de personas carregam `assinatura` no formato `Sexo, idade anos · Renda faixa · UF/região`.
 - `GET /api/v1/simulacoes/{id}/imagem` — serve a arte original enviada; usado pelo relatório.
 - Upload original com SHA-256; SQLite WAL com `simulacoes` e `chamadas_llm`.

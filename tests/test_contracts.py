@@ -82,60 +82,41 @@ class ContractTest(unittest.TestCase):
             PracticalFix.model_validate({
                 "objection_id": "confianca_institucional",
                 "visual_problem": "O rodapé está ilegível.",
-                "canva_instruction": "O rodapé está ilegível.",
-                "suggested_art_text": "Compra segura",
+                "adjustment_instruction": "O rodapé está ilegível.",
             })
 
-    def test_practical_fix_limits_text_and_badge_words(self):
+    def test_practical_fix_limits_text(self):
         with self.assertRaises(ValidationError):
             PracticalFix.model_validate({
                 "objection_id": "confianca_institucional",
                 "visual_problem": "x" * 241,
-                "canva_instruction": "Aumente o texto do rodapé.",
-                "suggested_art_text": "Compra segura",
-            })
-        with self.assertRaises(ValidationError):
-            PracticalFix.model_validate({
-                "objection_id": "confianca_institucional",
-                "visual_problem": "O rodapé está ilegível.",
-                "canva_instruction": "Aumente o texto do rodapé.",
-                "suggested_art_text": "Um selo com muitas palavras demais aqui mesmo",
+                "adjustment_instruction": "Aumente o texto do rodapé.",
             })
         fix = PracticalFix.model_validate({
             "objection_id": "confianca_institucional",
             "visual_problem": "O rodapé está ilegível.",
-            "canva_instruction": "Aumente o texto do rodapé.",
-            "suggested_art_text": "Compra segura e garantida",
+            "adjustment_instruction": "Aumente o texto do rodapé.",
         })
         self.assertEqual(fix.objection_id, ObjectionId.CONFIANCA_INSTITUCIONAL)
 
-    def test_batch_accepts_top_fixes_and_draft_caption(self):
+    def test_batch_accepts_top_fixes(self):
         data = batch()
         data["arquetipo"] = "Espontaneo"
         data["top_fixes"] = [{
             "objection_id": "cta_ausente",
             "visual_problem": "O rodapé não mostra onde comprar.",
-            "canva_instruction": "Adicione um botão no rodapé com a palavra Comprar.",
-            "suggested_art_text": "Compre agora pelo link",
+            "adjustment_instruction": "Adicione um botão no rodapé com a palavra Comprar.",
         }]
-        data["draft_caption"] = "Garanta o seu.\n[data/horário] · [local]\nLink na bio."
         value = LoteLLM.model_validate(data)
         self.assertEqual(len(value.top_fixes), 1)
-        self.assertTrue(value.draft_caption)
-
-    def test_draft_caption_is_restricted_to_espontaneo_round_one(self):
-        data = batch()
-        data["draft_caption"] = "Legenda fora da chamada permitida."
-        with self.assertRaises(ValidationError):
-            LoteLLM.model_validate(data)
+        self.assertFalse(hasattr(value, "draft_caption"))
 
     def test_batch_rejects_duplicate_top_fix(self):
         data = batch()
         fix = {
             "objection_id": "confianca_institucional",
             "visual_problem": "O rodapé não mostra quem vende.",
-            "canva_instruction": "Inclua o nome da loja no rodapé.",
-            "suggested_art_text": "Loja com CNPJ",
+            "adjustment_instruction": "Inclua o nome da loja no rodapé.",
         }
         data["top_fixes"] = [fix, fix]
         with self.assertRaises(ValidationError):
@@ -223,7 +204,7 @@ class ContractTest(unittest.TestCase):
         self.assertIn("LEGENDA DO POST: não enviada", prompt)
         self.assertNotIn("contexto opcional escrito pelo anunciante", prompt)
 
-    def test_prompt_has_anti_jargon_visual_fix_and_caption_rules(self):
+    def test_prompt_has_anti_jargon_and_neutral_adjustment_rules(self):
         donors = [
             {"persona_id": f"P{i:02d}", "sexo": "F", "idade": 30, "renda_sm": "1_3",
              "escolaridade": "Media", "regiao_tic": "NE",
@@ -232,11 +213,12 @@ class ContractTest(unittest.TestCase):
         ]
         espontaneo = build_prompt(Archetype.ESPONTANEO, donors, round_number=1)
         self.assertIn("PROIBIDO usar os termos CTA, CRO, conversão", espontaneo)
-        self.assertIn("`draft_caption` com uma legenda de 2 a 4 linhas", espontaneo)
-        self.assertIn("R$ [valor]", espontaneo)
-        self.assertIn("não pode repetir o texto de `visual_problem`", espontaneo)
-        metodico = build_prompt(Archetype.METODICO, donors, round_number=1)
-        self.assertIn("`draft_caption` deve ser null", metodico)
+        self.assertIn("`adjustment_instruction`", espontaneo)
+        self.assertIn("Não cite ferramentas", espontaneo)
+        self.assertIn("não repita o texto de `visual_problem`", espontaneo)
+        self.assertNotIn("Canva", espontaneo)
+        self.assertNotIn("draft_caption", espontaneo)
+        self.assertNotIn("suggested_art_text", espontaneo)
         competitivo = build_prompt(Archetype.COMPETITIVO, donors)
         self.assertIn("`ponto_positivo`: null", competitivo)
 

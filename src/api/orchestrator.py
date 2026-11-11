@@ -27,15 +27,6 @@ STABILITY_DELTA_MAX = 1.0
 STABILITY_OVERLAP_MIN = 2.0 / 3.0
 _EPS = 1e-12
 
-# Para o selo/botão da imagem, ação e preço ajudam mais o lojista do que
-# uma correção de clareza ou hierarquia. A ordem também define o Top-1.
-ART_BADGE_PRIORITY = (
-    ObjectionId.CTA_AUSENTE.value,
-    ObjectionId.PRECO_AUSENTE.value,
-    ObjectionId.PRECO_PERCEBIDO.value,
-    ObjectionId.PIX_DESCONTO.value,
-)
-
 RENDA_SM_LABELS = {
     "ate_1": "Até 1 SM",
     "1_3": "1–3 SM",
@@ -130,41 +121,6 @@ def _top_fixes_index(outcomes: list[CallOutcome]) -> dict[str, dict]:
             if objection_id and objection_id not in index:
                 index[objection_id] = fix
     return index
-
-
-def _art_badge_texts(top_overall: list[dict]) -> list[str]:
-    by_id = {
-        str(item.get("objection_id")): item
-        for item in top_overall
-        if item.get("objection_id")
-    }
-    preferred: list[str] = []
-    for objection_id in ART_BADGE_PRIORITY:
-        item = by_id.get(objection_id)
-        text = str((item or {}).get("suggested_art_text") or "").strip()
-        if text and text not in preferred:
-            preferred.append(text)
-    if preferred:
-        return preferred[:2]
-    fallback: list[str] = []
-    for item in top_overall:
-        text = str(item.get("suggested_art_text") or "").strip()
-        if text and text not in fallback:
-            fallback.append(text)
-    return fallback[:2]
-
-
-def _draft_caption(outcomes: list[CallOutcome]) -> str | None:
-    for outcome in sorted(outcomes, key=lambda item: (item.rodada, item.arquetipo)):
-        if (
-            outcome.status == "ok"
-            and outcome.lote
-            and outcome.arquetipo == Archetype.ESPONTANEO.value
-            and outcome.rodada == 1
-        ):
-            caption = str(outcome.lote.get("draft_caption") or "").strip()
-            return caption or None
-    return None
 
 
 @dataclass
@@ -653,15 +609,7 @@ def _aggregate(
         )
         fix = fixes_by_objection.get(item["objection_id"], {})
         item["visual_problem"] = fix.get("visual_problem")
-        item["canva_instruction"] = fix.get("canva_instruction")
-        item["suggested_art_text"] = fix.get("suggested_art_text")
-
-    art_badge_texts = _art_badge_texts(top_overall)
-    ready_to_use_copy = {
-        "art_badge_text": art_badge_texts[0] if art_badge_texts else None,
-        "art_badge_texts": art_badge_texts,
-        "post_caption": _draft_caption(outcomes),
-    }
+        item["adjustment_instruction"] = fix.get("adjustment_instruction")
 
     gate5_por_arquetipo = {}
     for archetype, info in per_archetype.items():
@@ -688,7 +636,6 @@ def _aggregate(
         "nota_final": final_score,
         "por_arquetipo": per_archetype,
         "top3_geral": top_overall,
-        "ready_to_use_copy": ready_to_use_copy,
         "destaques": destaques,
         "positivos": positives_by_archetype,
         "gate_5": gate_5,

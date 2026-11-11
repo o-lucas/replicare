@@ -72,13 +72,9 @@ class DeepSeekPayloadTest(unittest.TestCase):
         self.assertEqual(len(batch["personas"]), 12)
         self.assertEqual(batch["personas"][0]["persona_id"], "P01")
         self.assertLessEqual(len(batch["top_fixes"]), 4)
-        self.assertIsNone(batch["draft_caption"])
-        espontaneo = asyncio.run(provider.analyze(VisionRequest(
-            image=b"fake", mime="image/png",
-            prompt="ARQUÉTIPO: Espontaneo\nRODADA: 1",
-        )))
-        self.assertTrue(espontaneo["draft_caption"])
-        self.assertIn("[data/horário]", espontaneo["draft_caption"])
+        self.assertIn("adjustment_instruction", batch["top_fixes"][0])
+        self.assertNotIn("suggested_art_text", batch["top_fixes"][0])
+        self.assertNotIn("draft_caption", batch)
         single = asyncio.run(provider.analyze(VisionRequest(
             image=b"fake", mime="image/png",
             prompt="MODO: MEDOIDE 1:1\nARQUÉTIPO: Espontaneo",
