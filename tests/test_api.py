@@ -7,7 +7,7 @@ from typing import ClassVar
 from api.artifacts import discover_artifacts_dir, load_artifacts
 from api.config import settings
 from api.main import app, health
-from api.routes import segmento_previa
+from api.routes import segment_preview
 
 
 class ApiRouteTest(unittest.TestCase):
@@ -25,7 +25,7 @@ class ApiRouteTest(unittest.TestCase):
         self.assertIn("/relatorio/{simulacao_id}", {getattr(route, "path", None) for route in app.routes})
 
     def test_previa_pe(self):
-        response = segmento_previa(
+        response = segment_preview(
             self.request,
             uf="pe",
             idade=None,
@@ -169,13 +169,13 @@ class SimulationApiTest(unittest.TestCase):
             headers=Headers({"content-type": mime}),
         )
 
-    def _create(self, *, audit=False, upload=None, uf="pe", legenda=None, contexto_oferta=None):
+    def _create(self, *, audit=False, upload=None, uf="pe", caption=None, offer_context=None):
         import asyncio
         from unittest.mock import patch
 
         from fastapi import BackgroundTasks
 
-        from api.routes import criar_simulacao
+        from api.routes import create_simulation
 
         async def scenario():
             background = BackgroundTasks()
@@ -183,7 +183,7 @@ class SimulationApiTest(unittest.TestCase):
                 patch("api.routes.settings", self.temp_settings),
                 patch("api.service.settings", self.temp_settings),
             ):
-                created = await criar_simulacao(
+                created = await create_simulation(
                     self.request,
                     background,
                     imagem=upload or self._upload(),
@@ -192,16 +192,16 @@ class SimulationApiTest(unittest.TestCase):
                     renda_sm=None,
                     escolaridade=None,
                     sexo=None,
-                    legenda=legenda,
-                    contexto_oferta=contexto_oferta,
+                    legenda=caption,
+                    contexto_oferta=offer_context,
                     audit_medoids=audit,
                     seed="teste-api",
                 )
                 self.assertEqual(created.status, "processando")
                 await background()
-            from api.routes import consultar_simulacao
+            from api.routes import get_simulation
 
-            return created, await consultar_simulacao(self.request, created.simulacao_id)
+            return created, await get_simulation(self.request, created.simulacao_id)
 
         return asyncio.run(scenario())
 
@@ -231,10 +231,10 @@ class SimulationApiTest(unittest.TestCase):
         import asyncio
         from pathlib import Path
 
-        from api.routes import obter_imagem
+        from api.routes import get_image
 
         created, _response = self._create()
-        file = asyncio.run(obter_imagem(self.request, created.simulacao_id))
+        file = asyncio.run(get_image(self.request, created.simulacao_id))
         self.assertEqual(file.media_type, "image/png")
         self.assertEqual(Path(file.path).read_bytes(), b"\x89PNG\r\n\x1a\nfake")
 
@@ -250,34 +250,34 @@ class SimulationApiTest(unittest.TestCase):
             count = connection.execute("SELECT COUNT(*) FROM chamadas_llm").fetchone()[0]
         self.assertEqual(count, 18)
 
-    def test_legenda_is_persisted_and_fed_to_llm(self):
-        chamada = "Promoção de inverno, frete grátis e Pix com desconto."
-        _created, response = self._create(legenda=chamada)
+    def test_caption_is_persisted_and_fed_to_llm(self):
+        caption = "Promoção de inverno, frete grátis e Pix com desconto."
+        _created, response = self._create(caption=caption)
         self.assertEqual(response.status, "concluida")
-        self.assertEqual(response.legenda, chamada)
-        self.assertEqual(response.resultado["legenda"], chamada)
+        self.assertEqual(response.legenda, caption)
+        self.assertEqual(response.resultado["legenda"], caption)
         prompts = self.state.vision_provider.calls
         self.assertEqual(len(prompts), 6)
         for prompt in prompts:
-            self.assertIn(chamada, prompt)
+            self.assertIn(caption, prompt)
             self.assertIn("LEGENDA DO POST", prompt)
 
-    def test_empty_legenda_stays_null(self):
-        _created, response = self._create(legenda="   ")
+    def test_empty_caption_stays_null(self):
+        _created, response = self._create(caption="   ")
         self.assertIsNone(response.legenda)
         for prompt in self.state.vision_provider.calls:
             self.assertIn("LEGENDA DO POST: não enviada", prompt)
 
-    def test_contexto_oferta_is_persisted_and_fed_to_llm(self):
-        contexto = "Evento gratuito, sem venda de ingressos."
-        _created, response = self._create(contexto_oferta=contexto)
-        self.assertEqual(response.contexto_oferta, contexto)
-        self.assertEqual(response.resultado["contexto_oferta"], contexto)
+    def test_offer_context_is_persisted_and_fed_to_llm(self):
+        offer_context = "Evento gratuito, sem venda de ingressos."
+        _created, response = self._create(offer_context=offer_context)
+        self.assertEqual(response.contexto_oferta, offer_context)
+        self.assertEqual(response.resultado["contexto_oferta"], offer_context)
         prompts = self.state.vision_provider.calls
         self.assertEqual(len(prompts), 6)
         for prompt in prompts:
             self.assertIn("CONTEXTO DA OFERTA", prompt)
-            self.assertIn(contexto, prompt)
+            self.assertIn(offer_context, prompt)
 
     def test_multi_uf_and_brazil(self):
         _created, multi = self._create(uf="pe,sp")
@@ -294,7 +294,7 @@ class SimulationApiTest(unittest.TestCase):
             self._create(uf="XX")
         self.assertEqual(ctx.exception.status_code, 404)
 
-    def test_migration_adds_legenda_to_old_database(self):
+    def test_migration_adds_caption_to_old_database(self):
         import sqlite3
         from pathlib import Path
 
@@ -345,12 +345,12 @@ class SimulationApiTest(unittest.TestCase):
 
     def test_recover_stuck_simulation(self):
         self.db.create(
-            simulacao_id="presa",
+            simulation_id="presa",
             uf="PE",
-            idade=None,
-            renda_sm=None,
-            escolaridade=None,
-            sexo=None,
+            age=None,
+            income_sm=None,
+            education=None,
+            sex=None,
             seed="x",
             audit_medoids=False,
             imagem_path="/tmp/x.png",
@@ -367,8 +367,8 @@ class SimulationApiTest(unittest.TestCase):
 
         from fastapi import HTTPException
 
-        from api.routes import consultar_simulacao
+        from api.routes import get_simulation
 
         with self.assertRaises(HTTPException) as ctx:
-            asyncio.run(consultar_simulacao(self.request, "nao-existe"))
+            asyncio.run(get_simulation(self.request, "nao-existe"))
         self.assertEqual(ctx.exception.status_code, 404)

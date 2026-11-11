@@ -15,15 +15,15 @@ const UF_REGION_MAP = {
   PR: 'Sul', RS: 'Sul', SC: 'Sul',
 };
 
-const RENDA_LABELS = {
+const INCOME_LABELS = {
   ate_1: 'Até 1 salário mínimo',
   '1_3': '1–3 salários mínimos',
   mais_3: '+3 salários mínimos',
 };
 
-const ESCOLARIDADE_LABELS = { Baixa: 'Baixa', Media: 'Média', Alta: 'Alta' };
-const RENDA_DIST_LABELS = { ate_1: 'até 1 SM', '1_3': '1–3 SM', mais_3: '+3 SM' };
-const SEXO_LABELS = { M: 'Masculino', F: 'Feminino' };
+const EDUCATION_LABELS = { Baixa: 'Baixa', Media: 'Média', Alta: 'Alta' };
+const INCOME_DIST_LABELS = { ate_1: 'até 1 SM', '1_3': '1–3 SM', mais_3: '+3 SM' };
+const SEX_LABELS = { M: 'Masculino', F: 'Feminino' };
 
 // Linguagem de balcão para o relatório do ME/MEI. O ID técnico continua
 // sendo a chave; estes rótulos são só de apresentação.
@@ -89,8 +89,8 @@ function isEventContext(text) {
   return /evento|show|música|musica|ingresso|festival|turnê|turne/i.test(text || '');
 }
 
-function actionFor(id, contexto) {
-  if (isEventContext(contexto) && EVENT_ACTIONS[id]) return EVENT_ACTIONS[id];
+function actionFor(id, context) {
+  if (isEventContext(context) && EVENT_ACTIONS[id]) return EVENT_ACTIONS[id];
   return ACTIONS[id];
 }
 
@@ -167,7 +167,7 @@ function scoreText(value) {
   return value === null || value === undefined ? 'Sem nota' : `${Number(value).toFixed(1)}/10`;
 }
 
-function notaClass(value) {
+function scoreClass(value) {
   const number = Number(value);
   if (!Number.isFinite(number)) return '';
   return number >= 7 ? 'nota-alta' : (number >= 5 ? 'nota-media' : 'nota-baixa');
@@ -195,13 +195,13 @@ function renderInputs(data) {
   const box = $('input-list');
   if (!box) return;
   box.replaceChildren();
-  const filtros = data.filtros || {};
+  const filters = data.filtros || {};
   const rows = [
     ['UF/Regiões', ufRegionText(data.uf)],
-    ['Idade', filtros.idade ? filtros.idade.replace('-', '–') : 'Todas'],
-    ['Renda familiar', RENDA_LABELS[filtros.renda_sm] || 'Todas'],
-    ['Escolaridade', ESCOLARIDADE_LABELS[filtros.escolaridade] || 'Todas'],
-    ['Sexo', SEXO_LABELS[filtros.sexo] || 'Todos'],
+    ['Idade', filters.idade ? filters.idade.replace('-', '–') : 'Todas'],
+    ['Renda familiar', INCOME_LABELS[filters.renda_sm] || 'Todas'],
+    ['Escolaridade', EDUCATION_LABELS[filters.escolaridade] || 'Todas'],
+    ['Sexo', SEX_LABELS[filters.sexo] || 'Todos'],
     ['Texto do post', data.legenda || 'Não informado'],
     ['Contexto da oferta', data.contexto_oferta || 'Não informado'],
   ];
@@ -213,13 +213,13 @@ function renderInputs(data) {
   }
 }
 
-function renderDestaques(destaques) {
+function renderHighlights(highlights) {
   const card = $('voice-card');
   const box = $('destaques');
   if (!card || !box) return;
   box.replaceChildren();
-  const positiveItem = destaques && (destaques.positivo || (destaques.ponto_positivo ? destaques : null));
-  const negativeItem = destaques && (destaques.negativo || (destaques.ponto_negativo ? destaques : null));
+  const positiveItem = highlights && (highlights.positivo || (highlights.ponto_positivo ? highlights : null));
+  const negativeItem = highlights && (highlights.negativo || (highlights.ponto_negativo ? highlights : null));
   const positive = positiveItem && String(positiveItem.ponto_positivo || '').trim();
   const negative = negativeItem && String(negativeItem.ponto_negativo || '').trim();
   if (!positive && !negative) {
@@ -262,24 +262,24 @@ function renderImage(data) {
   image.onerror = () => card.classList.add('hidden');
 }
 
-function personaDescriptor(destaques) {
-  if (destaques && destaques.assinatura) return destaques.assinatura;
-  const age = Number(destaques && destaques.idade);
-  const sexo = destaques && destaques.sexo === 'F'
+function personaDescriptor(highlight) {
+  if (highlight && highlight.assinatura) return highlight.assinatura;
+  const age = Number(highlight && highlight.idade);
+  const sex = highlight && highlight.sexo === 'F'
     ? 'Mulher'
-    : (destaques && destaques.sexo === 'M' ? 'Homem' : '');
-  const renda = destaques && RENDA_DIST_LABELS[destaques.renda_sm]
-    ? RENDA_DIST_LABELS[destaques.renda_sm]
+    : (highlight && highlight.sexo === 'M' ? 'Homem' : '');
+  const income = highlight && INCOME_DIST_LABELS[highlight.renda_sm]
+    ? INCOME_DIST_LABELS[highlight.renda_sm]
     : '';
   const parts = [];
-  if (sexo) parts.push(sexo);
+  if (sex) parts.push(sex);
   if (Number.isFinite(age)) parts.push(`${age} anos`);
-  if (renda) parts.push(renda);
+  if (income) parts.push(income);
   return parts.length ? parts.join(' · ') : 'Persona';
 }
 
-function objectionDescription(item, contexto) {
-  if (isEventContext(contexto) && EVENT_DESCRIPTIONS[item.objection_id]) {
+function objectionDescription(item, context) {
+  if (isEventContext(context) && EVENT_DESCRIPTIONS[item.objection_id]) {
     return EVENT_DESCRIPTIONS[item.objection_id];
   }
   return item.descricao;
@@ -289,7 +289,7 @@ function labelFor(id) {
   return MEI_LABELS[id] || id;
 }
 
-function renderTop3(items, contexto) {
+function renderTopThree(items, context) {
   const box = $('top3');
   box.replaceChildren();
   if (!items.length) {
@@ -300,19 +300,19 @@ function renderTop3(items, contexto) {
     const card = el('article', 'fix-step');
     card.appendChild(el('div', 'fix-step-index', String(index + 1)));
 
-    const frequencia = Number(item.frequencia) || 0;
-    const conditional = frequencia > 0 ? Number(item.severidade || 0) / frequencia : 0;
+    const frequency = Number(item.frequencia) || 0;
+    const conditional = frequency > 0 ? Number(item.severidade || 0) / frequency : 0;
     const severity = conditional >= 2.5 ? 'alta' : (conditional >= 1.5 ? 'media' : 'baixa');
     const severityLabel = severity === 'alta' ? 'Alta' : (severity === 'media' ? 'Média' : 'Baixa');
     const title = item.titulo || labelFor(item.objection_id);
     const main = el('div', 'fix-step-main');
     main.appendChild(el('h4', 'fix-step-title', title));
-    main.appendChild(el('span', `severity ${severity}`, `${severityLabel} gravidade · Citado por ${pct(frequencia)}`));
+    main.appendChild(el('span', `severity ${severity}`, `${severityLabel} gravidade · Citado por ${pct(frequency)}`));
 
     const visualProblem = String(
       item.visual_problem
       || (item.evidencia && item.evidencia.texto)
-      || objectionDescription(item, contexto)
+      || objectionDescription(item, context)
       || ''
     ).trim();
     if (visualProblem) {
@@ -324,7 +324,7 @@ function renderTop3(items, contexto) {
     card.appendChild(main);
 
     const adjustment = String(
-      item.adjustment_instruction || actionFor(item.objection_id, contexto) || ''
+      item.adjustment_instruction || actionFor(item.objection_id, context) || ''
     ).trim();
     const action = el('div', 'fix-step-action');
     if (adjustment) {
@@ -346,11 +346,11 @@ function renderPillarScores(map) {
   for (const [key, info] of Object.entries(map || {})) {
     const row = el('div', 'score-pillar');
     row.appendChild(el('span', 'score-pillar-label', labels[key] || ARCHETYPE_LABELS[key] || key));
-    const nota = info && info.nota;
+    const score = info && info.nota;
     const value = el(
       'strong',
-      `score-pillar-value ${nota == null ? '' : notaClass(nota)}`.trim(),
-      nota == null ? '—' : Number(nota).toFixed(1)
+      `score-pillar-value ${score == null ? '' : scoreClass(score)}`.trim(),
+      score == null ? '—' : Number(score).toFixed(1)
     );
     row.appendChild(value);
     box.appendChild(row);
@@ -360,7 +360,7 @@ function renderPillarScores(map) {
   }
 }
 
-function renderCriteriaTable(map, positivos, destaques, contexto) {
+function renderCriteriaTable(map, positives, highlights, context) {
   const body = $('criterios-body');
   if (!body) return;
   body.replaceChildren();
@@ -378,20 +378,20 @@ function renderCriteriaTable(map, positivos, destaques, contexto) {
     Competitivo: 'Nenhum destaque de preço ou condição comercial identificado na arte.',
     Espontaneo: 'Nenhum destaque de clareza ou atenção identificado na arte.',
   };
-  const fallback = destaques && (destaques.positivo || (destaques.ponto_positivo ? destaques : null));
+  const fallback = highlights && (highlights.positivo || (highlights.ponto_positivo ? highlights : null));
 
   for (const [key, info] of entries) {
     const row = el('tr');
     row.appendChild(el('td', 'criterio-nome', ARCHETYPE_LABELS[key] || key));
 
-    const nota = info && info.nota;
+    const score = info && info.nota;
     const noteCell = el('td', 'criterio-nota');
     noteCell.dataset.label = 'Nota';
-    if (nota === null || nota === undefined || Number.isNaN(Number(nota))) {
+    if (score === null || score === undefined || Number.isNaN(Number(score))) {
       noteCell.textContent = 'Sem nota';
     } else {
-      const value = Number(nota);
-      noteCell.classList.add(notaClass(value));
+      const value = Number(score);
+      noteCell.classList.add(scoreClass(value));
       noteCell.appendChild(document.createTextNode(value.toFixed(1)));
       noteCell.appendChild(el('span', null, '/10'));
     }
@@ -399,10 +399,10 @@ function renderCriteriaTable(map, positivos, destaques, contexto) {
 
     const badCell = el('td');
     badCell.dataset.label = 'O que trava';
-    const top3 = (info && info.top3) || [];
-    if (top3.length) {
+    const topItems = (info && info.top3) || [];
+    if (topItems.length) {
       const list = el('ul', 'barreira-lista');
-      for (const item of top3) {
+      for (const item of topItems) {
         list.appendChild(el('li', null, item.titulo || labelFor(item.objection_id)));
       }
       badCell.appendChild(list);
@@ -413,7 +413,7 @@ function renderCriteriaTable(map, positivos, destaques, contexto) {
 
     const goodCell = el('td');
     goodCell.dataset.label = 'O que já chamou atenção';
-    let positive = positivos && positivos[key];
+    let positive = positives && positives[key];
     if (!positive && fallback && fallback.arquetipo === key) {
       positive = { ...fallback, texto: fallback.ponto_positivo };
     }
@@ -475,9 +475,9 @@ function renderConsidered(expansion) {
   const distribution = expansion.distribuicao || {};
   const rows = [
     ['Idade', distribution.idade, { '18-29': '18–29', '30-44': '30–44', '45-59': '45–59', '60+': '60+' }, ['18-29', '30-44', '45-59', '60+']],
-    ['Renda', distribution.renda_sm, RENDA_DIST_LABELS, ['ate_1', '1_3', 'mais_3']],
-    ['Escolaridade', distribution.escolaridade, ESCOLARIDADE_LABELS, ['Baixa', 'Media', 'Alta']],
-    ['Sexo', distribution.sexo, SEXO_LABELS, ['F', 'M']],
+    ['Renda', distribution.renda_sm, INCOME_DIST_LABELS, ['ate_1', '1_3', 'mais_3']],
+    ['Escolaridade', distribution.escolaridade, EDUCATION_LABELS, ['Baixa', 'Media', 'Alta']],
+    ['Sexo', distribution.sexo, SEX_LABELS, ['F', 'M']],
   ];
   for (const [label, values, labels, order] of rows) {
     if (!values) continue;
@@ -581,10 +581,10 @@ function render(data) {
     notes.push('Resultado parcial: uma ou mais leituras falharam.');
   }
   if (notPublicable) {
-    const filtros = data.filtros || {};
-    const publicoAberto = !filtros.idade && !filtros.renda_sm;
+    const filters = data.filtros || {};
+    const openAudience = !filters.idade && !filters.renda_sm;
     notes.push(
-      publicoAberto
+      openAudience
         ? '💡 Dica para uma leitura mais precisa: como o público ficou muito aberto (todas as idades e rendas), as opiniões variaram bastante. Experimente filtrar a idade ou a renda principal do seu cliente.'
         : '💡 Dica para uma leitura mais precisa: as opiniões variaram bastante entre as rodadas. Use o resultado como direção e tente especificar melhor o público ou o contexto da oferta.'
     );
@@ -597,11 +597,11 @@ function render(data) {
   }
   renderInputs(data);
   renderImage(data);
-  renderDestaques(agg.destaques);
+  renderHighlights(agg.destaques);
   $('score').textContent = scoreText(agg.nota_final);
   renderPillarScores(agg.por_arquetipo || {});
 
-  renderTop3(agg.top3_geral || [], data.contexto_oferta);
+  renderTopThree(agg.top3_geral || [], data.contexto_oferta);
   renderCriteriaTable(
     agg.por_arquetipo || {},
     agg.positivos || {},

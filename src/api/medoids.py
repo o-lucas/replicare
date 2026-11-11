@@ -74,7 +74,7 @@ def pam(profiles: list[dict], k: int = 4) -> list[int]:
         )
         medoids.append(chosen)
 
-    # SWAP until no improvement.
+        # SWAP until no improvement.
     current = _cost(medoids, profiles, distances)
     for _ in range(30):
         best_cost = current
@@ -99,10 +99,10 @@ def pam(profiles: list[dict], k: int = 4) -> list[int]:
 def select_medoids(
     model: Model,
     uf: str,
-    idade: str | None = None,
-    renda: str | None = None,
-    escolaridade: str | None = None,
-    sexo: str | None = None,
+    age: str | None = None,
+    income: str | None = None,
+    education: str | None = None,
+    sex: str | None = None,
     k: int = 4,
 ) -> dict[str, Any]:
     """Select K medoids from all eligible donors in the active recorte.
@@ -110,7 +110,7 @@ def select_medoids(
     Donor weight is W_pool × peso_sorteio. Donors appearing in more than one
     pool are deduplicated by doador_id and their weights are summed.
     """
-    rows = model.select_cells(uf, idade, renda, escolaridade, sexo)
+    rows = model.select_cells(uf, age, income, education, sex)
     if not rows:
         raise ValueError("Nenhuma célula encontrada.")
     pool_weights: dict[str, float] = defaultdict(float)

@@ -26,10 +26,11 @@ class ObjectionId(StrEnum):
     LEGIBILIDADE_MOBILE = "legibilidade_mobile"
     ADEQUACAO_PUBLICO = "adequacao_publico"
 
+    # Títulos em linguagem de balcão para o relatório do ME/MEI.
+    # O ID técnico continua sendo a chave canônica; este dicionário é só de
+    # apresentação e não altera a taxonomia nem a comparabilidade dos dados.
 
-# Títulos em linguagem de balcão para o relatório do ME/MEI.
-# O ID técnico continua sendo a chave canônica; este dicionário é só de
-# apresentação e não altera a taxonomia nem a comparabilidade dos dados.
+
 OBJECTION_MEI_TITLES: dict[ObjectionId, str] = {
     # Competitivo
     ObjectionId.PRECO_PERCEBIDO: "O preço parece alto pelo que entrega",

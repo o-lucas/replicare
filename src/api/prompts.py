@@ -6,7 +6,7 @@ import copy
 import json
 from typing import Any
 
-from .schemas import Archetype, LoteLLM, PersonaResult
+from .schemas import Archetype, LLMBatch, PersonaResult
 from .taxonomy import (
     ARCHETYPE_OBJECTIONS,
     OBJECTION_DESCRIPTIONS,
@@ -33,7 +33,7 @@ ARCHETYPE_INSTRUCTIONS: dict[Archetype, str] = {
 }
 
 
-RENDA_FAIXAS = {
+INCOME_RANGES = {
     "ate_1": "Até 1 salário mínimo",
     "1_3": ">1–3 salários mínimos (faixa intermediária)",
     "mais_3": ">3 salários mínimos",
@@ -152,8 +152,8 @@ def _price_absence_rule(archetype: Archetype) -> str:
     )
 
 
-def _contexto_oferta_block(contexto_oferta: str | None) -> str:
-    text = (contexto_oferta or "").strip()
+def _offer_context_block(offer_context: str | None) -> str:
+    text = (offer_context or "").strip()
     if not text:
         return (
             "CONTEXTO DA OFERTA: não informado.\n"
@@ -168,8 +168,8 @@ def _contexto_oferta_block(contexto_oferta: str | None) -> str:
     )
 
 
-def _legenda_block(legenda: str | None) -> str:
-    text = (legenda or "").strip()
+def _caption_block(caption: str | None) -> str:
+    text = (caption or "").strip()
     if not text:
         return "LEGENDA DO POST: não enviada.\nAvalie apenas a arte; não presuma texto que não aparece na imagem."
     return (
@@ -181,7 +181,7 @@ def _legenda_block(legenda: str | None) -> str:
 
 
 def _donor_block(donor: dict[str, Any]) -> str:
-    faixa = RENDA_FAIXAS.get(str(donor.get("renda_sm", "")))
+    faixa = INCOME_RANGES.get(str(donor.get("renda_sm", "")))
     payload = {
         "persona_id": donor.get("persona_id"),
         "renda_sm": donor.get("renda_sm"),
@@ -206,8 +206,8 @@ def build_prompt(
     donors: list[dict[str, Any]],
     context: dict[str, Any] | None = None,
     round_number: int = 1,
-    legenda: str | None = None,
-    contexto_oferta: str | None = None,
+    caption: str | None = None,
+    offer_context: str | None = None,
 ) -> str:
     archetype = Archetype(archetype)
     if len(donors) != 12:
@@ -218,7 +218,7 @@ def build_prompt(
         for item in allowed_items
     )
     allowed = ", ".join(item.value for item in allowed_items)
-    schema = json.dumps(_schema_for_archetype(LoteLLM, archetype), ensure_ascii=False)
+    schema = json.dumps(_schema_for_archetype(LLMBatch, archetype), ensure_ascii=False)
     context_text = json.dumps(context or {}, ensure_ascii=False, sort_keys=True)
     donor_text = "\n".join(_donor_block(d) for d in donors)
     price_rule = _price_absence_rule(archetype)
@@ -232,9 +232,9 @@ def build_prompt(
 Você avalia uma arte publicitária estática para um pequeno negócio brasileiro.
 A imagem será enviada junto com este prompt. Não invente dados que não estão na imagem.
 
-{_legenda_block(legenda)}
+{_caption_block(caption)}
 
-{_contexto_oferta_block(contexto_oferta)}
+{_offer_context_block(offer_context)}
 
 ARQUÉTIPO: {archetype.value}
 RODADA: {round_number}
@@ -279,8 +279,8 @@ def build_single_prompt(
     archetype: Archetype | str,
     donor: dict[str, Any],
     context: dict[str, Any] | None = None,
-    legenda: str | None = None,
-    contexto_oferta: str | None = None,
+    caption: str | None = None,
+    offer_context: str | None = None,
 ) -> str:
     """Prompt for a 1:1 medoid audit call."""
     archetype = Archetype(archetype)
@@ -299,9 +299,9 @@ def build_single_prompt(
 Você avalia uma arte publicitária estática para um pequeno negócio brasileiro.
 A imagem será enviada junto com este prompt. Não invente dados que não estão na imagem.
 
-{_legenda_block(legenda)}
+{_caption_block(caption)}
 
-{_contexto_oferta_block(contexto_oferta)}
+{_offer_context_block(offer_context)}
 
 ARQUÉTIPO: {archetype.value}
 PERSONA_ID: P01

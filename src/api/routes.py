@@ -21,19 +21,19 @@ from fastapi import (
 from fastapi.responses import FileResponse
 
 from .artifacts import (
-    INDICADORES_BINARIOS,
+    BINARY_INDICATORS,
     estimate,
     metadata,
 )
 from .config import settings
 from .model import UF_SIGLA
 from .schemas import (
-    SegmentoPreviaResponse,
-    SimulacaoCriada,
-    SimulacaoResposta,
+    SegmentPreviewResponse,
+    SimulationCreated,
+    SimulationResponse,
 )
-from .service import executar_simulacao
-from .uploads import ImagemInvalida, ImagemMuitoGrande, save_original, validate_image
+from .service import execute_simulation
+from .uploads import ImageTooLarge, InvalidImage, save_original, validate_image
 
 router = APIRouter(prefix="/api/v1")
 
@@ -70,8 +70,8 @@ def _db(request: Request):
     return db
 
 
-def _resposta(row: dict) -> SimulacaoResposta:
-    return SimulacaoResposta(
+def _response(row: dict) -> SimulationResponse:
+    return SimulationResponse(
         simulacao_id=row["id"],
         status=row["status"],
         uf=row["uf"],
@@ -96,18 +96,18 @@ def _resposta(row: dict) -> SimulacaoResposta:
     )
 
 
-@router.get("/segmentos/previa", response_model=SegmentoPreviaResponse)
-def segmento_previa(
+@router.get("/segmentos/previa", response_model=SegmentPreviewResponse)
+def segment_preview(
     request: Request,
     uf: str = Query(..., min_length=2, max_length=2, description="Sigla da UF"),
     idade: Literal["18-29", "30-44", "45-59", "60+"] | None = None,
     renda_sm: Literal["ate_1", "1_3", "mais_3"] | None = None,
     escolaridade: Literal["Baixa", "Media", "Alta"] | None = None,
     sexo: Literal["M", "F"] | None = None,
-) -> SegmentoPreviaResponse:
+) -> SegmentPreviewResponse:
     uf = uf.upper()
     art = _artifacts(request)
-    filtros = {
+    filters = {
         "uf": uf,
         "idade": idade,
         "renda_sm": renda_sm,
@@ -118,34 +118,34 @@ def segmento_previa(
         meta = metadata(
             art,
             uf=uf,
-            idade=idade,
-            renda=renda_sm,
-            escolaridade=escolaridade,
-            sexo=sexo,
+            age=idade,
+            income=renda_sm,
+            education=escolaridade,
+            sex=sexo,
         )
-        perfil = {
-            indicador: estimate(
+        profile = {
+            indicator: estimate(
                 art,
                 uf=uf,
-                indicador=indicador,
-                idade=idade,
-                renda=renda_sm,
-                escolaridade=escolaridade,
-                sexo=sexo,
+                indicator=indicator,
+                age=idade,
+                income=renda_sm,
+                education=escolaridade,
+                sex=sexo,
             )
-            for indicador in INDICADORES_BINARIOS
+            for indicator in BINARY_INDICATORS
         }
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
-    return SegmentoPreviaResponse(uf=uf, filtros=filtros, amostra_metadata=meta, perfil=perfil)
+    return SegmentPreviewResponse(uf=uf, filtros=filters, amostra_metadata=meta, perfil=profile)
 
 
 @router.post(
     "/simulacoes",
-    response_model=SimulacaoCriada,
+    response_model=SimulationCreated,
     status_code=status.HTTP_202_ACCEPTED,
 )
-async def criar_simulacao(
+async def create_simulation(
     request: Request,
     background_tasks: BackgroundTasks,
     imagem: Annotated[UploadFile, File(..., description="JPEG, PNG, WebP ou GIF")],
@@ -158,13 +158,13 @@ async def criar_simulacao(
     contexto_oferta: str | None = Form(None, max_length=500),
     audit_medoids: bool = Form(False),
     seed: str | None = Form(None),
-) -> SimulacaoCriada:
+) -> SimulationCreated:
     uf = _parse_ufs(uf)
-    legenda = (legenda or "").strip() or None
-    contexto_oferta = (contexto_oferta or "").strip() or None
+    caption = (legenda or "").strip() or None
+    offer_context = (contexto_oferta or "").strip() or None
     art = _artifacts(request)
     try:
-        art.metadata(uf, idade, renda_sm, escolaridade, sexo)
+        art.metadata(uf, age=idade, income=renda_sm, education=escolaridade, sex=sexo)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
@@ -172,25 +172,25 @@ async def criar_simulacao(
     await imagem.close()
     try:
         mime, extension, digest = validate_image(imagem.filename, imagem.content_type, data, settings.max_upload_bytes)
-    except ImagemMuitoGrande as exc:
+    except ImageTooLarge as exc:
         raise HTTPException(status_code=413, detail=str(exc)) from exc
-    except ImagemInvalida as exc:
+    except InvalidImage as exc:
         raise HTTPException(status_code=415, detail=str(exc)) from exc
 
     path = await asyncio.to_thread(save_original, data, digest, extension, settings.uploads_dir)
-    simulacao_id = uuid.uuid4().hex
-    chosen_seed = (seed or "").strip() or simulacao_id
+    simulation_id = uuid.uuid4().hex
+    chosen_seed = (seed or "").strip() or simulation_id
     db = _db(request)
     row = await asyncio.to_thread(
         db.create,
-        simulacao_id=simulacao_id,
+        simulation_id=simulation_id,
         uf=uf,
-        idade=idade,
-        renda_sm=renda_sm,
-        escolaridade=escolaridade,
-        sexo=sexo,
-        legenda=legenda,
-        contexto_oferta=contexto_oferta,
+        age=idade,
+        income_sm=renda_sm,
+        education=escolaridade,
+        sex=sexo,
+        caption=caption,
+        offer_context=offer_context,
         seed=chosen_seed,
         audit_medoids=audit_medoids,
         imagem_path=str(path),
@@ -198,9 +198,9 @@ async def criar_simulacao(
         imagem_mime=mime,
         imagem_bytes=len(data),
     )
-    background_tasks.add_task(executar_simulacao, request.app.state, simulacao_id)
-    return SimulacaoCriada(
-        simulacao_id=simulacao_id,
+    background_tasks.add_task(execute_simulation, request.app.state, simulation_id)
+    return SimulationCreated(
+        simulacao_id=simulation_id,
         status=row["status"],
         imagem_sha256=digest,
         criada_em=row["criada_em"],
@@ -208,7 +208,7 @@ async def criar_simulacao(
 
 
 @router.get("/simulacoes/{simulacao_id}/imagem", include_in_schema=False)
-async def obter_imagem(request: Request, simulacao_id: str) -> FileResponse:
+async def get_image(request: Request, simulacao_id: str) -> FileResponse:
     row = await asyncio.to_thread(_db(request).get, simulacao_id)
     if row is None:
         raise HTTPException(status_code=404, detail="Simulação não encontrada.")
@@ -218,12 +218,12 @@ async def obter_imagem(request: Request, simulacao_id: str) -> FileResponse:
     return FileResponse(path, media_type=row["imagem_mime"], content_disposition_type="inline")
 
 
-@router.get("/simulacoes/{simulacao_id}", response_model=SimulacaoResposta)
-async def consultar_simulacao(
+@router.get("/simulacoes/{simulacao_id}", response_model=SimulationResponse)
+async def get_simulation(
     request: Request,
     simulacao_id: str,
-) -> SimulacaoResposta:
+) -> SimulationResponse:
     row = await asyncio.to_thread(_db(request).get, simulacao_id)
     if row is None:
         raise HTTPException(status_code=404, detail="Simulação não encontrada.")
-    return _resposta(row)
+    return _response(row)

@@ -5,7 +5,7 @@ import unittest
 from pydantic import ValidationError
 
 from api.prompts import build_prompt
-from api.schemas import Archetype, LoteLLM, PracticalFix
+from api.schemas import Archetype, LLMBatch, PracticalFix
 from api.taxonomy import OBJECTION_MEI_TITLES, ObjectionId
 
 
@@ -41,7 +41,7 @@ class ContractTest(unittest.TestCase):
         self.assertIn(ObjectionId.IDENTIDADE_LEGAL, ObjectionId)
 
     def test_valid_batch(self):
-        value = LoteLLM.model_validate(batch())
+        value = LLMBatch.model_validate(batch())
         self.assertEqual(len(value.personas), 12)
         self.assertEqual(value.personas[0].persona_id, "P01")
 
@@ -49,13 +49,13 @@ class ContractTest(unittest.TestCase):
         data = batch()
         data["personas"][0]["persona_id"] = "P13"
         with self.assertRaises(ValidationError):
-            LoteLLM.model_validate(data)
+            LLMBatch.model_validate(data)
 
     def test_batch_requires_12_personas(self):
         data = batch()
         data["personas"] = data["personas"][:11]
         with self.assertRaises(ValidationError):
-            LoteLLM.model_validate(data)
+            LLMBatch.model_validate(data)
 
     def test_duplicate_objection_is_rejected(self):
         data = batch()
@@ -64,7 +64,7 @@ class ContractTest(unittest.TestCase):
             {"objection_id": "confianca_institucional", "severity": 3, "evidence": "y"},
         ]
         with self.assertRaises(ValidationError):
-            LoteLLM.model_validate(data)
+            LLMBatch.model_validate(data)
 
     def test_invalid_taxonomy_id_is_rejected(self):
         data = batch()
@@ -72,12 +72,12 @@ class ContractTest(unittest.TestCase):
             {"objection_id": "objeção_inventada", "severity": 2, "evidence": "x"},
         ]
         with self.assertRaises(ValidationError):
-            LoteLLM.model_validate(data)
+            LLMBatch.model_validate(data)
 
     def test_persona_allows_missing_praise(self):
         data = batch()
         del data["personas"][0]["praise"]
-        value = LoteLLM.model_validate(data)
+        value = LLMBatch.model_validate(data)
         self.assertIsNone(value.personas[0].praise)
 
     def test_practical_fix_rejects_identical_problem_and_instruction(self):
@@ -118,7 +118,7 @@ class ContractTest(unittest.TestCase):
                 "adjustment_instruction": "Adicione um botão no rodapé com a palavra Comprar.",
             }
         ]
-        value = LoteLLM.model_validate(data)
+        value = LLMBatch.model_validate(data)
         self.assertEqual(len(value.top_fixes), 1)
 
     def test_batch_rejects_duplicate_top_fix(self):
@@ -130,7 +130,7 @@ class ContractTest(unittest.TestCase):
         }
         data["top_fixes"] = [fix, fix]
         with self.assertRaises(ValidationError):
-            LoteLLM.model_validate(data)
+            LLMBatch.model_validate(data)
 
     def test_llm_contract_rejects_agency_jargon(self):
         data = batch()
@@ -138,11 +138,11 @@ class ContractTest(unittest.TestCase):
             {"objection_id": "confianca_institucional", "severity": 2, "evidence": "Preciso melhorar o CTA."},
         ]
         with self.assertRaises(ValidationError):
-            LoteLLM.model_validate(data)
+            LLMBatch.model_validate(data)
         data = batch()
         data["personas"][0]["praise"] = "Boa hierarquia tipográfica."
         with self.assertRaises(ValidationError):
-            LoteLLM.model_validate(data)
+            LLMBatch.model_validate(data)
         with self.assertRaises(ValidationError):
             PracticalFix.model_validate(
                 {
@@ -168,7 +168,7 @@ class ContractTest(unittest.TestCase):
             },
         ]
         with self.assertRaises(ValidationError):
-            LoteLLM.model_validate(data)
+            LLMBatch.model_validate(data)
 
     def test_foreign_archetype_objection_is_rejected(self):
         data = batch()
@@ -176,7 +176,7 @@ class ContractTest(unittest.TestCase):
             {"objection_id": "clareza_oferta", "severity": 2, "evidence": "x"},
         ]
         with self.assertRaises(ValidationError):
-            LoteLLM.model_validate(data)
+            LLMBatch.model_validate(data)
 
     def test_prompt_contains_12_donors(self):
         donors = [
@@ -234,7 +234,7 @@ class ContractTest(unittest.TestCase):
             prompt,
         )
 
-    def test_prompt_includes_oferta_context(self):
+    def test_prompt_includes_offer_context(self):
         donors = [
             {
                 "persona_id": f"P{i:02d}",
@@ -255,12 +255,12 @@ class ContractTest(unittest.TestCase):
         prompt = build_prompt(
             Archetype.COMPETITIVO,
             donors,
-            contexto_oferta="Evento gratuito, sem venda de ingressos.",
+            offer_context="Evento gratuito, sem venda de ingressos.",
         )
         self.assertIn("CONTEXTO DA OFERTA", prompt)
         self.assertIn("Evento gratuito, sem venda de ingressos.", prompt)
 
-    def test_prompt_includes_legenda_when_present(self):
+    def test_prompt_includes_caption_when_present(self):
         donors = [
             {
                 "persona_id": f"P{i:02d}",
@@ -281,13 +281,13 @@ class ContractTest(unittest.TestCase):
         prompt = build_prompt(
             Archetype.METODICO,
             donors,
-            legenda="Frete grátis acima de R$ 99 e parcelamento em 3x.",
+            caption="Frete grátis acima de R$ 99 e parcelamento em 3x.",
         )
         self.assertIn("LEGENDA DO POST", prompt)
         self.assertIn("Frete grátis acima de R$ 99", prompt)
         self.assertIn("não a trate como parte visível da arte", prompt)
 
-    def test_prompt_states_legenda_absent(self):
+    def test_prompt_states_caption_absent(self):
         donors = [
             {
                 "persona_id": f"P{i:02d}",
@@ -305,7 +305,7 @@ class ContractTest(unittest.TestCase):
             }
             for i in range(1, 13)
         ]
-        prompt = build_prompt(Archetype.METODICO, donors, legenda=None)
+        prompt = build_prompt(Archetype.METODICO, donors, caption=None)
         self.assertIn("LEGENDA DO POST: não enviada", prompt)
         self.assertNotIn("contexto opcional escrito pelo anunciante", prompt)
 

@@ -27,7 +27,7 @@ def _reject_jargon(value: str) -> str:
     return text
 
 
-class SegmentoPreviaResponse(BaseModel):
+class SegmentPreviewResponse(BaseModel):
     uf: str
     filtros: dict[str, str | None]
     amostra_metadata: dict
@@ -98,7 +98,7 @@ class PracticalFix(BaseModel):
         return self
 
 
-class LoteLLM(BaseModel):
+class LLMBatch(BaseModel):
     arquetipo: Archetype
     rodada: Literal[1, 2]
     personas: list[PersonaResult] = Field(min_length=12, max_length=12)
@@ -141,14 +141,14 @@ class LoteLLM(BaseModel):
         return self
 
 
-class SimulacaoCriada(BaseModel):
+class SimulationCreated(BaseModel):
     simulacao_id: str
     status: str
     imagem_sha256: str
     criada_em: str
 
 
-class SimulacaoResposta(BaseModel):
+class SimulationResponse(BaseModel):
     simulacao_id: str
     status: str
     uf: str

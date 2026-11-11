@@ -477,9 +477,9 @@ function updateSummary() {
     ? `${text.slice(0, 40)}${text.length > 40 ? '…' : ''}`
     : '—';
 
-  const contexto = $('contexto_oferta').value.trim();
-  $('sum-contexto').textContent = contexto
-    ? `${contexto.slice(0, 40)}${contexto.length > 40 ? '…' : ''}`
+  const offerContext = $('contexto_oferta').value.trim();
+  $('sum-contexto').textContent = offerContext
+    ? `${offerContext.slice(0, 40)}${offerContext.length > 40 ? '…' : ''}`
     : '—';
 
   $('sum-idade').textContent = currentStepValue('idade');
@@ -581,10 +581,10 @@ function formPayload() {
   const data = new FormData();
   data.append('imagem', file);
   data.append('uf', uf);
-  const legenda = $('legenda').value.trim();
-  if (legenda) data.append('legenda', legenda);
-  const contexto = $('contexto_oferta').value.trim();
-  if (contexto) data.append('contexto_oferta', contexto);
+  const caption = $('legenda').value.trim();
+  if (caption) data.append('legenda', caption);
+  const offerContext = $('contexto_oferta').value.trim();
+  if (offerContext) data.append('contexto_oferta', offerContext);
   for (const id of ['idade', 'renda_sm', 'escolaridade', 'sexo']) {
     const value = STEP_CONFIGS[id].steps[Number($(id).value)].value;
     if (value) data.append(id, value);

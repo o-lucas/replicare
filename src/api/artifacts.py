@@ -1,19 +1,19 @@
 """Compatibility facade for the runtime model.
 
 The model is built directly from ``data/dvry/censo_cells.parquet`` and
-``data/dvry/tic_cells.parquet`` at runtime.  This module keeps the first
+``data/dvry/tic_cells.parquet`` at runtime. This module keeps the first
 API slice imports stable.
 """
 
 from __future__ import annotations
 
 from .model import (
-    ESCOLARIDADES,
-    IDADES,
-    INDICADOR_HABILIDADES,
-    INDICADORES_BINARIOS,
-    RENDAS,
-    SEXOS,
+    AGE_BANDS,
+    BINARY_INDICATORS,
+    EDUCATION_LEVELS,
+    INCOME_BANDS,
+    SEXES,
+    SKILLS_INDICATOR,
     estimate,
     metadata,
 )
@@ -28,12 +28,12 @@ from .model import (
 )
 
 __all__ = [
-    "ESCOLARIDADES",
-    "IDADES",
-    "INDICADORES_BINARIOS",
-    "INDICADOR_HABILIDADES",
-    "RENDAS",
-    "SEXOS",
+    "AGE_BANDS",
+    "BINARY_INDICATORS",
+    "EDUCATION_LEVELS",
+    "INCOME_BANDS",
+    "SEXES",
+    "SKILLS_INDICATOR",
     "Artifacts",
     "discover_artifacts_dir",
     "estimate",

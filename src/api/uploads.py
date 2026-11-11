@@ -21,11 +21,11 @@ EXTENSION_MIME: dict[str, str] = {
 }
 
 
-class ImagemInvalida(ValueError):
+class InvalidImage(ValueError):
     """Invalid image upload (HTTP 400/415)."""
 
 
-class ImagemMuitoGrande(ImagemInvalida):
+class ImageTooLarge(InvalidImage):
     """Image exceeds the configured limit (HTTP 413)."""
 
 
@@ -44,9 +44,9 @@ def validate_image(
 ) -> tuple[str, str, str]:
     """Return ``(mime, extension, sha256)`` for a valid original image."""
     if not data:
-        raise ImagemInvalida("Arquivo de imagem vazio.")
+        raise InvalidImage("Arquivo de imagem vazio.")
     if len(data) > max_bytes:
-        raise ImagemMuitoGrande(f"Imagem maior que o limite de {max_bytes} bytes.")
+        raise ImageTooLarge(f"Imagem maior que o limite de {max_bytes} bytes.")
 
     mime = normalize_mime(content_type)
     suffix = Path(filename or "").suffix.lower()
@@ -54,13 +54,13 @@ def validate_image(
         suffix = ".jpg"
 
     if mime not in ALLOWED_MIME:
-        raise ImagemInvalida("Formato não aceito. Envie JPEG, PNG, WebP ou GIF.")
+        raise InvalidImage("Formato não aceito. Envie JPEG, PNG, WebP ou GIF.")
     expected_suffix = ALLOWED_MIME[mime]
     if suffix:
         if suffix not in EXTENSION_MIME:
-            raise ImagemInvalida("Extensão de imagem não aceita.")
+            raise InvalidImage("Extensão de imagem não aceita.")
         if EXTENSION_MIME[suffix] != mime:
-            raise ImagemInvalida("Extensão e Content-Type não conferem.")
+            raise InvalidImage("Extensão e Content-Type não conferem.")
     else:
         suffix = expected_suffix
 

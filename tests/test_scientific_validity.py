@@ -49,7 +49,7 @@ def _persona(persona_id: str, archetype: str, score: float) -> dict[str, Any]:
     }
 
 
-def _lote(archetype: str, round_number: int, score: float) -> dict[str, Any]:
+def _batch(archetype: str, round_number: int, score: float) -> dict[str, Any]:
     return {
         "arquetipo": archetype,
         "rodada": round_number,
@@ -146,23 +146,23 @@ class ScientificValidityTest(unittest.TestCase):
         ]
         outcomes = [
             CallOutcome(
-                arquetipo=archetype.value,
-                rodada=rodada,
+                archetype=archetype.value,
+                round_number=round_number,
                 status="ok",
-                latencia_ms=1,
-                tentativas=1,
-                lote=_lote(archetype.value, rodada, 8.0),
+                latency_ms=1,
+                attempts=1,
+                batch=_batch(archetype.value, round_number, 8.0),
             )
             for archetype in ARCHETYPES
-            for rodada in (1, 2)
+            for round_number in (1, 2)
         ]
-        open_result = _aggregate(outcomes, donors, 1.0, uf="PE", filtros={})
+        open_result = _aggregate(outcomes, donors, 1.0, uf="PE", filters={})
         closed_result = _aggregate(
             outcomes,
             donors,
             1.0,
             uf="PE",
-            filtros={"idade": "30-44", "renda": "1_3"},
+            filters={"idade": "30-44", "renda": "1_3"},
         )
         self.assertEqual(open_result["score_std_global"], 0.0)
         self.assertTrue(open_result["low_variance_warning"])
@@ -176,7 +176,7 @@ class ScientificValidityTest(unittest.TestCase):
                 image=b"\x89PNG\r\n\x1a\nfake",
                 mime="image/png",
                 uf="PE",
-                renda="ate_1",
+                income="ate_1",
                 seed="scientific-low",
             )
         )
@@ -187,7 +187,7 @@ class ScientificValidityTest(unittest.TestCase):
                 image=b"\x89PNG\r\n\x1a\nfake",
                 mime="image/png",
                 uf="PE",
-                renda="mais_3",
+                income="mais_3",
                 seed="scientific-high",
             )
         )

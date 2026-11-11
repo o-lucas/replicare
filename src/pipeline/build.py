@@ -19,10 +19,10 @@ import duckdb
 
 @dataclass(frozen=True)
 class DataPaths:
-    censo_pessoas: Path
-    censo_domicilios: Path
-    tic_individuos: Path
-    tic_domicilios: Path
+    census_people: Path
+    census_households: Path
+    tic_individuals: Path
+    tic_households: Path
     output_dir: Path
 
 
@@ -30,10 +30,10 @@ def discover_paths(output_dir: str | Path | None = None) -> DataPaths:
     root = Path(__file__).resolve().parents[2]
     out = Path(output_dir) if output_dir else root / "data" / "dvry"
     return DataPaths(
-        censo_pessoas=root / "data" / "stage" / "IBGE" / "pessoas.parquet",
-        censo_domicilios=root / "data" / "stage" / "IBGE" / "domicilios.parquet",
-        tic_individuos=root / "data" / "stage" / "TIC" / "individuos.parquet",
-        tic_domicilios=root / "data" / "stage" / "TIC" / "domicilios.parquet",
+        census_people=root / "data" / "stage" / "IBGE" / "pessoas.parquet",
+        census_households=root / "data" / "stage" / "IBGE" / "domicilios.parquet",
+        tic_individuals=root / "data" / "stage" / "TIC" / "individuos.parquet",
+        tic_households=root / "data" / "stage" / "TIC" / "domicilios.parquet",
         output_dir=out,
     )
 
@@ -69,7 +69,7 @@ def build_censo_cells(paths: DataPaths) -> Path:
             CASE WHEN cod_faixa_etaria = '04' THEN 0.4 ELSE 1.0 END
                 * peso_amostral AS peso,
             id_domicilio
-        FROM read_parquet({_lit(paths.censo_pessoas)})
+        FROM read_parquet({_lit(paths.census_people)})
         WHERE cod_faixa_etaria IN (
             '04','05','06','07','08','09','10','11','12',
             '13','14','15','16','17'
@@ -78,7 +78,7 @@ def build_censo_cells(paths: DataPaths) -> Path:
     j AS (
         SELECT p.*, d.rendimento_domiciliar
         FROM p
-        LEFT JOIN read_parquet({_lit(paths.censo_domicilios)}) d
+        LEFT JOIN read_parquet({_lit(paths.census_households)}) d
           USING (id_domicilio)
     ),
     b AS (
@@ -156,8 +156,8 @@ def build_tic_cells(paths: DataPaths) -> Path:
             CASE WHEN d.cod_acesso_internet = '1' THEN 1 ELSE 0 END AS f4,
             CASE WHEN i.cod_dispositivos_internet_agrupado = '1' THEN 1 ELSE 0 END AS f5,
             {f6} AS f6
-        FROM read_parquet({_lit(paths.tic_individuos)}) i
-        LEFT JOIN read_parquet({_lit(paths.tic_domicilios)}) d
+        FROM read_parquet({_lit(paths.tic_individuals)}) i
+        LEFT JOIN read_parquet({_lit(paths.tic_households)}) d
           USING (id_domicilio)
         WHERE i.idade >= 18
           AND i.cod_renda_familiar_2 NOT IN ('97', '98')
@@ -243,8 +243,8 @@ def build_tic_donors(paths: DataPaths) -> Path:
             CASE WHEN d.cod_acesso_internet = '1' THEN 1 ELSE 0 END AS f4,
             CASE WHEN i.cod_dispositivos_internet_agrupado = '1' THEN 1 ELSE 0 END AS f5,
             {f6} AS f6
-        FROM read_parquet({_lit(paths.tic_individuos)}) i
-        LEFT JOIN read_parquet({_lit(paths.tic_domicilios)}) d
+        FROM read_parquet({_lit(paths.tic_individuals)}) i
+        LEFT JOIN read_parquet({_lit(paths.tic_households)}) d
           USING (id_domicilio)
         WHERE i.idade >= 18
           AND i.cod_renda_familiar_2 NOT IN ('97', '98')

@@ -101,20 +101,20 @@ class Database:
     def create(
         self,
         *,
-        simulacao_id: str,
+        simulation_id: str,
         uf: str,
-        idade: str | None,
-        renda_sm: str | None,
-        escolaridade: str | None,
-        sexo: str | None,
-        legenda: str | None = None,
+        age: str | None,
+        income_sm: str | None,
+        education: str | None,
+        sex: str | None,
+        caption: str | None = None,
         seed: str,
         audit_medoids: bool,
         imagem_path: str,
         imagem_sha256: str,
         imagem_mime: str,
         imagem_bytes: int,
-        contexto_oferta: str | None = None,
+        offer_context: str | None = None,
     ) -> dict[str, Any]:
         now = _now()
         with self._connection() as connection:
@@ -127,14 +127,14 @@ class Database:
                 ) VALUES (?, 'processando', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
-                    simulacao_id,
+                    simulation_id,
                     uf,
-                    idade,
-                    renda_sm,
-                    escolaridade,
-                    sexo,
-                    legenda,
-                    contexto_oferta,
+                    age,
+                    income_sm,
+                    education,
+                    sex,
+                    caption,
+                    offer_context,
                     seed,
                     int(audit_medoids),
                     imagem_path,
@@ -145,11 +145,11 @@ class Database:
                     now,
                 ),
             )
-        return self.get(simulacao_id)  # type: ignore[return-value]
+        return self.get(simulation_id)  # type: ignore[return-value]
 
-    def get(self, simulacao_id: str) -> dict[str, Any] | None:
+    def get(self, simulation_id: str) -> dict[str, Any] | None:
         with self._connection() as connection:
-            row = connection.execute("SELECT * FROM simulacoes WHERE id = ?", (simulacao_id,)).fetchone()
+            row = connection.execute("SELECT * FROM simulacoes WHERE id = ?", (simulation_id,)).fetchone()
         if row is None:
             return None
         item = dict(row)
@@ -158,14 +158,14 @@ class Database:
         item["audit_medoids"] = bool(item["audit_medoids"])
         return item
 
-    def mark_processing(self, simulacao_id: str) -> None:
+    def mark_processing(self, simulation_id: str) -> None:
         with self._connection() as connection:
             connection.execute(
                 "UPDATE simulacoes SET status = 'processando', erro = NULL, atualizada_em = ? WHERE id = ?",
-                (_now(), simulacao_id),
+                (_now(), simulation_id),
             )
 
-    def complete(self, simulacao_id: str, result: dict[str, Any]) -> None:
+    def complete(self, simulation_id: str, result: dict[str, Any]) -> None:
         with self._connection() as connection:
             connection.execute(
                 """
@@ -173,10 +173,10 @@ class Database:
                 SET status = 'concluida', resultado_json = ?, erro = NULL, atualizada_em = ?
                 WHERE id = ?
                 """,
-                (_json(result), _now(), simulacao_id),
+                (_json(result), _now(), simulation_id),
             )
 
-    def fail(self, simulacao_id: str, error: str) -> None:
+    def fail(self, simulation_id: str, error: str) -> None:
         with self._connection() as connection:
             connection.execute(
                 """
@@ -184,16 +184,16 @@ class Database:
                 SET status = 'erro', erro = ?, atualizada_em = ?
                 WHERE id = ?
                 """,
-                (error[:2000], _now(), simulacao_id),
+                (error[:2000], _now(), simulation_id),
             )
 
-    def replace_calls(self, simulacao_id: str, result: dict[str, Any]) -> None:
+    def replace_calls(self, simulation_id: str, result: dict[str, Any]) -> None:
         now = _now()
         rows: list[tuple] = []
         for call in result.get("chamadas", []):
             rows.append(
                 (
-                    simulacao_id,
+                    simulation_id,
                     "producao",
                     call.get("arquetipo"),
                     call.get("rodada"),
@@ -209,7 +209,7 @@ class Database:
         for call in audit.get("chamadas", []):
             rows.append(
                 (
-                    simulacao_id,
+                    simulation_id,
                     "medoide",
                     call.get("arquetipo"),
                     None,
@@ -222,7 +222,7 @@ class Database:
                 )
             )
         with self._connection() as connection:
-            connection.execute("DELETE FROM chamadas_llm WHERE simulacao_id = ?", (simulacao_id,))
+            connection.execute("DELETE FROM chamadas_llm WHERE simulacao_id = ?", (simulation_id,))
             if rows:
                 connection.executemany(
                     """

@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from api.artifacts import (
-    INDICADORES_BINARIOS,
+    BINARY_INDICATORS,
     estimate,
     load_artifacts,
     metadata,
@@ -68,7 +68,7 @@ class EngineArtifactsTest(unittest.TestCase):
         self.assertEqual(len(self.art.pool_indicators), 358)
         for pool in self.art.pool_indicators:
             self.assertGreaterEqual(pool["n_eff"], 0.0)
-            for indicator in INDICADORES_BINARIOS:
+            for indicator in BINARY_INDICATORS:
                 value = pool[f"post_{indicator}"]
                 prior = pool[f"prior_{indicator}"]
                 self.assertGreater(value, 0.0)
@@ -153,10 +153,10 @@ class EngineArtifactsTest(unittest.TestCase):
         target = next(r for r in self.art.targets if self.art.available_by_pool[r["pool_id"]] < 12)
         result = self.art.select_donors(
             target["uf_censo"],
-            idade=target["idade"],
-            renda=target["renda_sm"],
-            escolaridade=target["escolaridade_solicitada"],
-            sexo=target["sexo"],
+            age=target["idade"],
+            income=target["renda_sm"],
+            education=target["escolaridade_solicitada"],
+            sex=target["sexo"],
             seed="capacity-test",
         )
         self.assertLess(result["m_eff"], 12)
@@ -190,10 +190,10 @@ class EngineArtifactsTest(unittest.TestCase):
         meta = metadata(
             self.art,
             "PE",
-            idade="30-44",
-            renda="1_3",
-            escolaridade="Media",
-            sexo="F",
+            age="30-44",
+            income="1_3",
+            education="Media",
+            sex="F",
         )
         self.assertEqual(meta["n_cells_total"], 1)
         self.assertEqual(meta["llm_coverage_mass"], 1.0)

@@ -7,12 +7,12 @@ import json
 from pathlib import Path
 
 from .artifacts import (
-    ESCOLARIDADES,
-    IDADES,
-    INDICADOR_HABILIDADES,
-    INDICADORES_BINARIOS,
-    RENDAS,
-    SEXOS,
+    AGE_BANDS,
+    BINARY_INDICATORS,
+    EDUCATION_LEVELS,
+    INCOME_BANDS,
+    SEXES,
+    SKILLS_INDICATOR,
     discover_artifacts_dir,
     estimate,
     load_artifacts,
@@ -22,10 +22,10 @@ from .artifacts import (
 
 def _add_filters(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--uf", default=None, help="UF de duas letras; vazio = Brasil")
-    parser.add_argument("--idade", choices=IDADES, default=None)
-    parser.add_argument("--renda", choices=RENDAS, default=None)
-    parser.add_argument("--escolaridade", choices=ESCOLARIDADES, default=None)
-    parser.add_argument("--sexo", choices=SEXOS, default=None)
+    parser.add_argument("--idade", choices=AGE_BANDS, default=None)
+    parser.add_argument("--renda", choices=INCOME_BANDS, default=None)
+    parser.add_argument("--escolaridade", choices=EDUCATION_LEVELS, default=None)
+    parser.add_argument("--sexo", choices=SEXES, default=None)
     parser.add_argument("--out", default=None, help="diretório das tabelas dvry")
 
 
@@ -41,7 +41,7 @@ def main(argv: list[str] | None = None) -> None:
     p_est.add_argument(
         "--indicador",
         required=True,
-        choices=(*INDICADORES_BINARIOS, INDICADOR_HABILIDADES),
+        choices=(*BINARY_INDICATORS, SKILLS_INDICATOR),
     )
 
     p_don = sub.add_parser("donors", help="seleciona os doadores do recorte")
@@ -57,18 +57,18 @@ def main(argv: list[str] | None = None) -> None:
         result = metadata(
             model,
             uf=args.uf,
-            idade=args.idade,
-            renda=args.renda,
-            escolaridade=args.escolaridade,
-            sexo=args.sexo,
+            age=args.idade,
+            income=args.renda,
+            education=args.escolaridade,
+            sex=args.sexo,
         )
     elif args.command == "donors":
         result = model.select_donors(
             uf=args.uf or "BR",
-            idade=args.idade,
-            renda=args.renda,
-            escolaridade=args.escolaridade,
-            sexo=args.sexo,
+            age=args.idade,
+            income=args.renda,
+            education=args.escolaridade,
+            sex=args.sexo,
             seed=args.seed,
             total=args.total,
         )
@@ -76,11 +76,11 @@ def main(argv: list[str] | None = None) -> None:
         result = estimate(
             model,
             uf=args.uf or "BR",
-            indicador=args.indicador,
-            idade=args.idade,
-            renda=args.renda,
-            escolaridade=args.escolaridade,
-            sexo=args.sexo,
+            indicator=args.indicador,
+            age=args.idade,
+            income=args.renda,
+            education=args.escolaridade,
+            sex=args.sexo,
         )
     print(json.dumps(result, ensure_ascii=False, indent=2))
 

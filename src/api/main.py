@@ -48,7 +48,7 @@ def health(request: Request) -> dict:
 
 
 @app.get("/relatorio/{simulacao_id}", include_in_schema=False)
-def relatorio_page(simulacao_id: str) -> FileResponse:
+def report_page(simulacao_id: str) -> FileResponse:
     """Serve the report page; the ID is consumed by ``report.js``."""
     return FileResponse(WEB_DIR / "report.html")
 

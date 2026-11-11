@@ -216,5 +216,6 @@ Este snapshot público é disponibilizado apenas para visualização e avaliaç�
 - [Roadmap v0.3 — segmentos por maturidade digital](docs/ROADMAP.md)
 - [API](docs/API.md)
 - [UI do MVP](docs/UI.md)
+- [Convenção de nomes](docs/NAMING.md)
 - [Layouts e dicionários](data/layouts/README.md)
 - [Pipeline](docs/PIPELINE.md)

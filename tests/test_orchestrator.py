@@ -10,7 +10,7 @@ from api.orchestrator import (
     CallOutcome,
     _aggregate,
     _overlap,
-    gerar_dicas_tic,
+    generate_tic_tips,
     run_simulation,
 )
 
@@ -108,10 +108,10 @@ class OrchestratorTest(unittest.TestCase):
         self.assertEqual(result["agregacao"]["m_eff"], 12)
         self.assertEqual(result["expansao"]["n"], 1000)
         self.assertEqual(len(provider.calls), 6)
-        destaque = result["agregacao"]["destaques"]
-        self.assertIsNotNone(destaque)
-        positive = destaque["positivo"]
-        negative = destaque["negativo"]
+        highlight = result["agregacao"]["destaques"]
+        self.assertIsNotNone(highlight)
+        positive = highlight["positivo"]
+        negative = highlight["negativo"]
         self.assertTrue(positive["ponto_positivo"])
         self.assertTrue(negative["ponto_negativo"])
         self.assertNotEqual(positive["persona_id"], negative["persona_id"])
@@ -147,7 +147,7 @@ class OrchestratorTest(unittest.TestCase):
         self.assertTrue(any("RODADA: 2" in p for p in provider.calls))
 
     def test_tic_tips_use_thresholds(self):
-        tips = gerar_dicas_tic(
+        tips = generate_tic_tips(
             {
                 "comprou_online": 0.50,
                 "usou_pix": 0.59,
@@ -157,17 +157,17 @@ class OrchestratorTest(unittest.TestCase):
         self.assertIn("Mais da metade", tips["comprou_online"])
         self.assertIn("ainda não é hábito", tips["usou_pix"])
         self.assertIn("só usa celular", tips["exclusivo_celular"])
-        self.assertIn("Pix já é hábito", gerar_dicas_tic({"usou_pix": 0.60})["usou_pix"])
-        self.assertIn("Menos da metade", gerar_dicas_tic({"comprou_online": 0.49})["comprou_online"])
+        self.assertIn("Pix já é hábito", generate_tic_tips({"usou_pix": 0.60})["usou_pix"])
+        self.assertIn("Menos da metade", generate_tic_tips({"comprou_online": 0.49})["comprou_online"])
 
-    def test_top3_geral_uses_all_objections(self):
+    def test_top_three_overall_uses_all_objections(self):
         # A objeção X fica em 4º lugar em todos os arquétipos. O Top-3
         # geral correto é a média de F_o de todas as objeções; portanto
         # X deve aparecer em 3º, mesmo sem estar no Top-3 de nenhum
         # arquétipo individual.
         donors = [{"persona_id": f"P{i:02d}", "peso_persona": 1.0 / 12.0} for i in range(1, 13)]
 
-        def lote(arquetipo: str, rodada: int, terceira: str) -> dict:
+        def _batch(archetype: str, round_number: int, third_objection: str) -> dict:
             personas = []
             for i in range(1, 13):
                 objections = [
@@ -188,7 +188,7 @@ class OrchestratorTest(unittest.TestCase):
                 if i <= 7:
                     objections.append(
                         {
-                            "objection_id": terceira,
+                            "objection_id": third_objection,
                             "severity": 2,
                             "evidence": "Teste.",
                         }
@@ -210,23 +210,23 @@ class OrchestratorTest(unittest.TestCase):
                         "score": 8.0,
                     }
                 )
-            return {"arquetipo": arquetipo, "rodada": rodada, "personas": personas}
+            return {"arquetipo": archetype, "rodada": round_number, "personas": personas}
 
         outcomes = []
-        for arquetipo, terceira in (
+        for archetype, third_objection in (
             ("Metodico", "atendimento"),
             ("Competitivo", "preco_percebido"),
             ("Espontaneo", "hierarquia_visual"),
         ):
-            for rodada in (1, 2):
+            for round_number in (1, 2):
                 outcomes.append(
                     CallOutcome(
-                        arquetipo=arquetipo,
-                        rodada=rodada,
+                        archetype=archetype,
+                        round_number=round_number,
                         status="ok",
-                        latencia_ms=1,
-                        tentativas=1,
-                        lote=lote(arquetipo, rodada, terceira),
+                        latency_ms=1,
+                        attempts=1,
+                        batch=_batch(archetype, round_number, third_objection),
                     )
                 )
 
@@ -237,7 +237,7 @@ class OrchestratorTest(unittest.TestCase):
         )
         self.assertGreater(agg["top3_geral"][2]["frequencia"], 0.49)
 
-    def test_overlap_handles_empty_and_partial_top3(self):
+    def test_overlap_handles_empty_and_partial_top_three(self):
         self.assertEqual(_overlap([], []), 1.0)
         self.assertEqual(_overlap([{"objection_id": "x"}], []), 0.0)
         self.assertEqual(
@@ -307,7 +307,7 @@ class OrchestratorTest(unittest.TestCase):
         self.assertAlmostEqual(result["contaminacao"]["delta_media_nota"], 0.0)
         self.assertGreaterEqual(result["contaminacao"]["overlap_top3"], 2 / 3)
 
-    def test_insufficient_lote_does_not_call_llm(self):
+    def test_insufficient_batch_does_not_call_llm(self):
         target = next(r for r in self.model.targets if self.model.available_by_pool[r["pool_id"]] < 12)
         provider = FakeProvider()
         result = asyncio.run(
@@ -317,10 +317,10 @@ class OrchestratorTest(unittest.TestCase):
                 image=b"\x89PNG\r\n\x1a\nfake",
                 mime="image/png",
                 uf=target["uf_censo"],
-                idade=target["idade"],
-                renda=target["renda_sm"],
-                escolaridade=target["escolaridade_solicitada"],
-                sexo=target["sexo"],
+                age=target["idade"],
+                income=target["renda_sm"],
+                education=target["escolaridade_solicitada"],
+                sex=target["sexo"],
                 seed="test",
             )
         )

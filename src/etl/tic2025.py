@@ -38,7 +38,7 @@ RAW = ROOT / "data" / "raw" / "TIC"
 LAYOUTS = ROOT / "data" / "layouts" / "TIC"
 OUT = ROOT / "data" / "stage" / "TIC"
 
-REGISTROS = {
+RECORDS = {
     "individuos": {
         "csv": RAW / "tic_domicilios_2025_individuos_base_de_microdados_v1.0.csv",
         "dict": LAYOUTS / "tic_domicilios_2025_individuos_dicionario_de_variaveis_v1.0.ods",
@@ -53,7 +53,7 @@ REGISTROS = {
 
 # Nomes amigáveis só para as variáveis mais usadas. As demais mantêm o nome
 # original em minúsculas, que já é mnemônico (C1, C3, H2, TC4B_L etc.).
-NOMES = {
+NAMES = {
     "QUEST": "id_questionario",
     "ID_DOMICILIO": "id_domicilio",
     "ID_MORADOR": "id_morador",
@@ -123,7 +123,7 @@ NUMERIC_VARS = {
     "A2_QTD_TAB": "BIGINT",
 }
 
-SENTINELA_INT = {
+INT_SENTINELS = {
     "J5_QTD_LINHAS": 99,
     "A2_QTD_DESK": 999999999,
     "A2_QTD_NOTE": 999999999,
@@ -200,42 +200,42 @@ def parse_labels(text: str) -> dict[str, str]:
 
 
 def build_mapping() -> tuple[list[dict[str, str]], list[dict[str, str]]]:
-    colunas: list[dict[str, str]] = []
-    valores: list[dict[str, str]] = []
+    columns: list[dict[str, str]] = []
+    values: list[dict[str, str]] = []
 
-    for registro, meta in REGISTROS.items():
+    for record, meta in RECORDS.items():
         rows = read_ods_rows(meta["dict"], meta["sheet"])
         header_i = next(i for i, row in enumerate(rows) if any("ID_variável" in cell for cell in row))
-        ordem = 0
+        order = 0
         for row in rows[header_i + 1 :]:
             if len(row) < 4 or not row[1].strip():
                 continue
             var = row[1].strip()
             if re.fullmatch(r"CLASSE_\d{4}", var):
                 continue
-            nome_oficial = re.sub(r"\s+", " ", row[2].strip())
-            tipo_original = row[3].strip()
+            official_name = re.sub(r"\s+", " ", row[2].strip())
+            original_type = row[3].strip()
             labels = parse_labels(row[4] if len(row) > 4 else "")
 
             # O dicionário lista as 200 réplicas como uma única variável
             # ("rep1 a rep200"), mas o CSV tem colunas separadas (rep1..rep200
             # no individual e REP1..REP200 nos domicílios).
             if re.match(r"^rep1\s+a\s+rep200$", var, re.IGNORECASE):
-                prefix = "rep" if registro == "individuos" else "REP"
+                prefix = "rep" if record == "individuos" else "REP"
                 for i in range(1, 201):
-                    ordem += 1
-                    colunas.append(
+                    order += 1
+                    columns.append(
                         {
-                            "registro": registro,
-                            "ordem": str(ordem),
+                            "registro": record,
+                            "ordem": str(order),
                             "var_original": f"{prefix}{i}",
                             "nome_amigavel": f"rep{i}",
                             "coluna_codigo": f"rep{i}",
                             "coluna_texto": "",
-                            "tipo_original": tipo_original,
+                            "tipo_original": original_type,
                             "tipo_parquet": "DOUBLE",
                             "tem_rotulos": "nao",
-                            "nome_oficial": nome_oficial,
+                            "nome_oficial": official_name,
                             "observacao": "Coluna expandida a partir de 'rep1 a rep200' no dicionário.",
                         }
                     )
@@ -245,45 +245,43 @@ def build_mapping() -> tuple[list[dict[str, str]], list[dict[str, str]]]:
             for code, label in extras.items():
                 labels.setdefault(code, label)
 
-            base = NOMES.get(var, var.lower())
+            base = NAMES.get(var, var.lower())
             is_numeric = var in NUMERIC_VARS or bool(re.match(r"^rep\d+$", var))
 
             if is_numeric:
                 col_codigo = base
-                col_texto = ""
+                text_column = ""
                 if var == "PESO" or re.match(r"^rep\d+$", var):
-                    tipo_parquet = "DOUBLE"
+                    parquet_type = "DOUBLE"
                 else:
-                    tipo_parquet = NUMERIC_VARS.get(var, "BIGINT")
-                tem_rotulos = "parcial" if labels else "nao"
-                observacao = "Variável numérica; rótulos de sentinela mantidos apenas no de-para." if labels else ""
+                    parquet_type = NUMERIC_VARS.get(var, "BIGINT")
+                has_labels = "parcial" if labels else "nao"
+                note = "Variável numérica; rótulos de sentinela mantidos apenas no de-para." if labels else ""
             else:
                 col_codigo = "cod_" + base
-                col_texto = base
-                tipo_parquet = "VARCHAR"
-                tem_rotulos = "sim" if labels else "nao"
-                observacao = ""
+                text_column = base
+                parquet_type = "VARCHAR"
+                has_labels = "sim" if labels else "nao"
+                note = ""
 
             if extras:
                 codes = ", ".join(sorted(extras))
-                observacao = (
-                    observacao + " " if observacao else ""
-                ) + f"Código(s) {codes} inferido(s) do padrão do dicionário."
+                note = (note + " " if note else "") + f"Código(s) {codes} inferido(s) do padrão do dicionário."
 
-            ordem += 1
-            colunas.append(
+            order += 1
+            columns.append(
                 {
-                    "registro": registro,
-                    "ordem": str(ordem),
+                    "registro": record,
+                    "ordem": str(order),
                     "var_original": var,
                     "nome_amigavel": base,
                     "coluna_codigo": col_codigo,
-                    "coluna_texto": col_texto,
-                    "tipo_original": tipo_original,
-                    "tipo_parquet": tipo_parquet,
-                    "tem_rotulos": tem_rotulos,
-                    "nome_oficial": nome_oficial,
-                    "observacao": observacao,
+                    "coluna_texto": text_column,
+                    "tipo_original": original_type,
+                    "tipo_parquet": parquet_type,
+                    "tem_rotulos": has_labels,
+                    "nome_oficial": official_name,
+                    "observacao": note,
                 }
             )
 
@@ -291,9 +289,9 @@ def build_mapping() -> tuple[list[dict[str, str]], list[dict[str, str]]]:
                 labels.items(),
                 key=lambda kv: (int(kv[0]) if kv[0].isdigit() else 0, kv[0]),
             ):
-                valores.append(
+                values.append(
                     {
-                        "registro": registro,
+                        "registro": record,
                         "var_original": var,
                         "codigo": code,
                         "rotulo": label,
@@ -301,35 +299,35 @@ def build_mapping() -> tuple[list[dict[str, str]], list[dict[str, str]]]:
                     }
                 )
 
-    for registro in {c["registro"] for c in colunas}:
+    for record in {c["registro"] for c in columns}:
         names: list[str] = []
-        for c in colunas:
-            if c["registro"] != registro:
+        for c in columns:
+            if c["registro"] != record:
                 continue
             names.append(c["coluna_codigo"])
             if c["coluna_texto"]:
                 names.append(c["coluna_texto"])
         dups = sorted({n for n in names if names.count(n) > 1})
         if dups:
-            raise RuntimeError(f"Colunas duplicadas em {registro}: {dups}")
+            raise RuntimeError(f"Colunas duplicadas em {record}: {dups}")
 
-    return colunas, valores
+    return columns, values
 
 
-def write_mapping(colunas: list[dict[str, str]], valores: list[dict[str, str]]) -> None:
+def write_mapping(columns: list[dict[str, str]], values: list[dict[str, str]]) -> None:
     LAYOUTS.mkdir(parents=True, exist_ok=True)
     with (LAYOUTS / "mapeamento_colunas.csv").open("w", newline="", encoding="utf-8-sig") as f:
-        w = csv.DictWriter(f, fieldnames=list(colunas[0].keys()), delimiter=";", lineterminator="\n")
+        w = csv.DictWriter(f, fieldnames=list(columns[0].keys()), delimiter=";", lineterminator="\n")
         w.writeheader()
-        w.writerows(colunas)
+        w.writerows(columns)
     with (LAYOUTS / "mapeamento_valores.csv").open("w", newline="", encoding="utf-8-sig") as f:
-        w = csv.DictWriter(f, fieldnames=list(valores[0].keys()), delimiter=";", lineterminator="\n")
+        w = csv.DictWriter(f, fieldnames=list(values[0].keys()), delimiter=";", lineterminator="\n")
         w.writeheader()
-        w.writerows(valores)
+        w.writerows(values)
 
-    n_texto = sum(1 for c in colunas if c["coluna_texto"])
-    n_num = sum(1 for c in colunas if not c["coluna_texto"])
-    n_inferidos = sum(1 for v in valores if v["origem"] == "inferido")
+    text_count = sum(1 for c in columns if c["coluna_texto"])
+    n_num = sum(1 for c in columns if not c["coluna_texto"])
+    n_inferidos = sum(1 for v in values if v["origem"] == "inferido")
     lines = [
         "# De-para dos microdados da TIC Domicílios 2025",
         "",
@@ -358,7 +356,7 @@ def write_mapping(colunas: list[dict[str, str]], valores: list[dict[str, str]]) 
         "- Sentinela numérica (`99` ou `999999999`) vira `NULL` nas variáveis de contagem.",
         "- Nenhuma coluna derivada nova é criada; variáveis derivadas da TIC são preservadas como vieram.",
         "",
-        f"Total: {len(colunas)} variáveis originais; {n_texto} categóricas (código + texto) e {n_num} numéricas; {len(valores)} rótulos ({n_inferidos} inferidos). Colunas no Parquet: {len(colunas) + n_texto}.",
+        f"Total: {len(columns)} variáveis originais; {text_count} categóricas (código + texto) e {n_num} numéricas; {len(values)} rótulos ({n_inferidos} inferidos). Colunas no Parquet: {len(columns) + text_count}.",
         "",
         "## Universos e pesos",
         "",
@@ -414,13 +412,13 @@ def build_text_case(var: str, labels: dict[str, str]) -> str:
 
 
 def convert(
-    colunas: list[dict[str, str]],
-    valores: list[dict[str, str]],
+    columns: list[dict[str, str]],
+    values: list[dict[str, str]],
     only: set[str] | None = None,
 ) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     labels_by_var: dict[str, dict[str, str]] = {}
-    for v in valores:
+    for v in values:
         labels_by_var.setdefault(v["var_original"], {})[v["codigo"]] = v["rotulo"]
 
     con = duckdb.connect()
@@ -428,10 +426,10 @@ def convert(
     con.execute("SET memory_limit = '8GB'")
     con.execute("SET preserve_insertion_order = false")
 
-    for registro, meta in REGISTROS.items():
-        if only and registro not in only:
+    for record, meta in RECORDS.items():
+        if only and record not in only:
             continue
-        cols = [c for c in colunas if c["registro"] == registro]
+        cols = [c for c in columns if c["registro"] == record]
         select_parts: list[str] = []
         for c in cols:
             var = c["var_original"]
@@ -444,14 +442,14 @@ def convert(
                 select_parts.append(f"TRY_CAST(REPLACE(NULLIF({q(var)}, ''), ',', '.') AS DOUBLE) AS {q(cod)}")
             elif c["tipo_parquet"] == "BIGINT":
                 expr = f"TRY_CAST(NULLIF({q(var)}, '') AS BIGINT)"
-                sentinel = SENTINELA_INT.get(var)
+                sentinel = INT_SENTINELS.get(var)
                 if sentinel is not None:
                     expr = f"NULLIF({expr}, {sentinel})"
                 select_parts.append(f"{expr} AS {q(cod)}")
             else:
                 select_parts.append(f"NULLIF({q(var)}, '') AS {q(cod)}")
 
-        out_path = OUT / f"{registro}.parquet"
+        out_path = OUT / f"{record}.parquet"
         sql = f"""
         COPY (
             SELECT {", ".join(select_parts)}
@@ -467,11 +465,11 @@ def convert(
             COMPRESSION ZSTD
         )
         """
-        print(f"[{registro}] convertendo {meta['csv']} -> {out_path}", flush=True)
+        print(f"[{record}] convertendo {meta['csv']} -> {out_path}", flush=True)
         con.execute(sql)
         n = con.execute(f"SELECT count(*) FROM {sql_literal(str(out_path))}").fetchone()[0]
         ncols = len(con.execute(f"DESCRIBE SELECT * FROM {sql_literal(str(out_path))}").fetchall())
-        print(f"[{registro}] ok: {n:,} linhas, {ncols} colunas", flush=True)
+        print(f"[{record}] ok: {n:,} linhas, {ncols} colunas", flush=True)
     con.close()
 
 
@@ -489,14 +487,14 @@ def main() -> None:
         args.mapping_only = True
         args.convert = True
 
-    colunas, valores = build_mapping()
+    columns, values = build_mapping()
     if args.mapping_only:
-        write_mapping(colunas, valores)
+        write_mapping(columns, values)
         print(f"De-para gravado em {LAYOUTS}")
-        print(f"  {len(colunas)} variaveis, {len(valores)} rotulos")
+        print(f"  {len(columns)} variaveis, {len(values)} rotulos")
     if args.convert:
         only = {x.strip() for x in args.only.split(",") if x.strip()} or None
-        convert(colunas, valores, only)
+        convert(columns, values, only)
 
 
 if __name__ == "__main__":

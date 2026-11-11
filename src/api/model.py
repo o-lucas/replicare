@@ -18,23 +18,23 @@ import duckdb
 
 from .stats import beta_interval, beta_moments
 
-REGIOES = ("N", "NE", "SE", "S", "CO")
-SEXOS = ("M", "F")
-IDADES = ("18-29", "30-44", "45-59", "60+")
-RENDAS = ("ate_1", "1_3", "mais_3")
-ESCOLARIDADES = ("Baixa", "Media", "Alta")
+REGIONS = ("N", "NE", "SE", "S", "CO")
+SEXES = ("M", "F")
+AGE_BANDS = ("18-29", "30-44", "45-59", "60+")
+INCOME_BANDS = ("ate_1", "1_3", "mais_3")
+EDUCATION_LEVELS = ("Baixa", "Media", "Alta")
 
-RENDA_LABEL = {"ate_1": "ATE_1SM", "1_3": "1_3SM", "mais_3": "MAIS_3SM"}
-CENSO_REGIAO = {"1": "N", "2": "NE", "3": "SE", "4": "S", "5": "CO"}
+INCOME_LABEL = {"ate_1": "ATE_1SM", "1_3": "1_3SM", "mais_3": "MAIS_3SM"}
+CENSUS_REGION = {"1": "N", "2": "NE", "3": "SE", "4": "S", "5": "CO"}
 
-INDICADORES_BINARIOS = (
+BINARY_INDICATORS = (
     "usa_internet",
     "comprou_online",
     "usou_pix",
     "domicilio_conectado",
     "exclusivo_celular",
 )
-INDICADOR_HABILIDADES = "habilidades_digitais"
+SKILLS_INDICATOR = "habilidades_digitais"
 INDICATOR_SW = {
     "usa_internet": "sw_f1",
     "comprou_online": "sw_f2",
@@ -44,7 +44,7 @@ INDICATOR_SW = {
 }
 
 K_SHRINKAGE = 8.0
-EXPANSAO_N = 1000
+EXPANSION_N = 1000
 EPS = 1.0e-9
 
 UF_SIGLA = {
@@ -127,7 +127,7 @@ class TicCell:
         return (getattr(self, INDICATOR_SW[indicator]) / self.sw) if self.sw else 0.0
 
     @property
-    def media_habilidades(self) -> float:
+    def mean_skills(self) -> float:
         return (self.sw_f6 / self.sw) if self.sw else 0.0
 
 
@@ -153,22 +153,22 @@ class TicCellSet:
 
     def agg(
         self,
-        regiao: str,
-        sexo: str,
-        idades: tuple[str, ...],
-        rendas: tuple[str, ...],
+        region: str,
+        sex: str,
+        ages: tuple[str, ...],
+        incomes: tuple[str, ...],
         escs: tuple[str, ...],
     ) -> TicCell:
-        key = (regiao, sexo, idades, rendas, escs)
+        key = (region, sex, ages, incomes, escs)
         cached = self._agg_cache.get(key)
         if cached is not None:
             return cached
         values = [0.0] * 8
         n = 0
-        for idade in idades:
-            for renda in rendas:
+        for age in ages:
+            for income in incomes:
                 for esc in escs:
-                    c = self.cells.get((regiao, sexo, idade, renda, esc))
+                    c = self.cells.get((region, sex, age, income, esc))
                     if not c:
                         continue
                     n += c.n
@@ -194,40 +194,40 @@ def school_options(esc: str) -> list[tuple[str, tuple[str, ...], str]]:
     if esc == "Alta":
         return [
             ("escolaridade_adjacente", ("Media", "Alta"), "Media+Alta"),
-            ("todas_escolaridades", ESCOLARIDADES, "Todas"),
+            ("todas_escolaridades", EDUCATION_LEVELS, "Todas"),
         ]
     if esc == "Media":
         return [
             ("escolaridade_adjacente", ("Baixa", "Media"), "Baixa+Media"),
             ("escolaridade_adjacente", ("Media", "Alta"), "Media+Alta"),
-            ("todas_escolaridades", ESCOLARIDADES, "Todas"),
+            ("todas_escolaridades", EDUCATION_LEVELS, "Todas"),
         ]
     return [
         ("escolaridade_adjacente", ("Baixa", "Media"), "Baixa+Media"),
-        ("todas_escolaridades", ESCOLARIDADES, "Todas"),
+        ("todas_escolaridades", EDUCATION_LEVELS, "Todas"),
     ]
 
 
-def income_options(renda: str) -> list[tuple[str, tuple[str, ...], str]]:
-    if renda == "ate_1":
+def income_options(income: str) -> list[tuple[str, tuple[str, ...], str]]:
+    if income == "ate_1":
         return [
             ("renda_adjacente", ("ate_1", "1_3"), "ate_1+1_3"),
-            ("todas_rendas", RENDAS, "Todas"),
+            ("todas_rendas", INCOME_BANDS, "Todas"),
         ]
-    if renda == "mais_3":
+    if income == "mais_3":
         return [
             ("renda_adjacente", ("1_3", "mais_3"), "1_3+mais_3"),
-            ("todas_rendas", RENDAS, "Todas"),
+            ("todas_rendas", INCOME_BANDS, "Todas"),
         ]
-    return [("renda_adjacente", ("1_3", "ate_1"), "1_3+ate_1"), ("todas_rendas", RENDAS, "Todas")]
+    return [("renda_adjacente", ("1_3", "ate_1"), "1_3+ate_1"), ("todas_rendas", INCOME_BANDS, "Todas")]
 
 
-def age_options(idade: str) -> list[tuple[str, tuple[str, ...]]]:
-    if idade == "18-29":
+def age_options(age: str) -> list[tuple[str, tuple[str, ...]]]:
+    if age == "18-29":
         return [("idade_adjacente_1", ("30-44",))]
-    if idade == "30-44":
+    if age == "30-44":
         return [("idade_adjacente_1", ("18-29",)), ("idade_adjacente_2", ("45-59",))]
-    if idade == "45-59":
+    if age == "45-59":
         return [("idade_adjacente_1", ("30-44",)), ("idade_adjacente_2", ("60+",))]
     return [("idade_adjacente_1", ("45-59",))]
 
@@ -256,15 +256,15 @@ def _wilson_interval(successes: float, n: int, z: float = 1.96) -> tuple[float, 
     return (max(0.0, center - margin), min(1.0, center + margin))
 
 
-def _renda_group(label: str) -> tuple[str, ...]:
+def _income_group(label: str) -> tuple[str, ...]:
     if label == "Todas":
-        return RENDAS
+        return INCOME_BANDS
     return tuple(part for part in label.split("+") if part)
 
 
-def _esc_group(label: str) -> tuple[str, ...]:
+def _education_group(label: str) -> tuple[str, ...]:
     if label == "Todas":
-        return ESCOLARIDADES
+        return EDUCATION_LEVELS
     return tuple(part for part in label.split("+") if part)
 
 
@@ -275,31 +275,31 @@ class Resolution:
     n_eff: float
     n_raw: int
     n_eff_raw: float
-    resolucao: str
-    pool_esc: str
-    pool_idade: str
-    pool_renda: str
-    nivel_fallback_escolaridade: str
-    nivel_fallback_renda: str
-    nivel_fallback_idade: str
-    proxy_escolaridade: bool
-    escolaridade_expandida: bool
+    resolution: str
+    pool_education: str
+    pool_age: str
+    pool_income: str
+    fallback_education_level: str
+    fallback_income_level: str
+    fallback_age_level: str
+    education_proxy: bool
+    education_expanded: bool
 
 
-def resolve_pool(tic: TicCellSet, regiao: str, sexo: str, idade: str, renda: str, esc: str) -> Resolution:
-    exact = tic.agg(regiao, sexo, (idade,), (renda,), (esc,))
+def resolve_pool(tic: TicCellSet, region: str, sex: str, age: str, income: str, esc: str) -> Resolution:
+    exact = tic.agg(region, sex, (age,), (income,), (esc,))
     exact_pass = exact.n >= 10 and exact.n_eff >= 5.0
     if exact_pass:
         return Resolution(
-            f"{regiao}|{sexo}|{idade}|{renda}|{esc}",
+            f"{region}|{sex}|{age}|{income}|{esc}",
             exact.n,
             exact.n_eff,
             exact.n,
             exact.n_eff,
             "ok",
             esc,
-            idade,
-            renda,
+            age,
+            income,
             "nenhum",
             "nenhum",
             "nenhum",
@@ -308,18 +308,18 @@ def resolve_pool(tic: TicCellSet, regiao: str, sexo: str, idade: str, renda: str
         )
 
     for level, escs, label in school_options(esc):
-        c = tic.agg(regiao, sexo, (idade,), (renda,), escs)
+        c = tic.agg(region, sex, (age,), (income,), escs)
         if c.n >= 10 and c.n_eff >= 5.0:
             return Resolution(
-                f"{regiao}|{sexo}|{idade}|{renda}|{label}",
+                f"{region}|{sex}|{age}|{income}|{label}",
                 c.n,
                 c.n_eff,
                 exact.n,
                 exact.n_eff,
                 "fallback",
                 label,
-                idade,
-                renda,
+                age,
+                income,
                 level,
                 "nenhum",
                 "nenhum",
@@ -327,18 +327,18 @@ def resolve_pool(tic: TicCellSet, regiao: str, sexo: str, idade: str, renda: str
                 True,
             )
 
-    for level, rendas, label in income_options(renda):
-        c = tic.agg(regiao, sexo, (idade,), rendas, ESCOLARIDADES)
+    for level, incomes, label in income_options(income):
+        c = tic.agg(region, sex, (age,), incomes, EDUCATION_LEVELS)
         if c.n >= 10 and c.n_eff >= 5.0:
             return Resolution(
-                f"{regiao}|{sexo}|{idade}|{label}|Todas",
+                f"{region}|{sex}|{age}|{label}|Todas",
                 c.n,
                 c.n_eff,
                 exact.n,
                 exact.n_eff,
                 "fallback",
                 "Todas",
-                idade,
+                age,
                 label,
                 "todas_escolaridades",
                 level,
@@ -347,18 +347,18 @@ def resolve_pool(tic: TicCellSet, regiao: str, sexo: str, idade: str, renda: str
                 True,
             )
 
-    for level, idades in age_options(idade):
-        c = tic.agg(regiao, sexo, idades, RENDAS, ESCOLARIDADES)
+    for level, ages in age_options(age):
+        c = tic.agg(region, sex, ages, INCOME_BANDS, EDUCATION_LEVELS)
         if c.n >= 10 and c.n_eff >= 5.0:
             return Resolution(
-                f"{regiao}|{sexo}|{idades[0]}|Todas|Todas",
+                f"{region}|{sex}|{ages[0]}|Todas|Todas",
                 c.n,
                 c.n_eff,
                 exact.n,
                 exact.n_eff,
                 "fallback",
                 "Todas",
-                idades[0],
+                ages[0],
                 "Todas",
                 "todas_escolaridades",
                 "todas_rendas",
@@ -367,10 +367,10 @@ def resolve_pool(tic: TicCellSet, regiao: str, sexo: str, idade: str, renda: str
                 True,
             )
 
-    last = age_options(idade)[-1][1]
-    c = tic.agg(regiao, sexo, last, RENDAS, ESCOLARIDADES)
+    last = age_options(age)[-1][1]
+    c = tic.agg(region, sex, last, INCOME_BANDS, EDUCATION_LEVELS)
     return Resolution(
-        f"{regiao}|{sexo}|{last[0]}|Todas|Todas",
+        f"{region}|{sex}|{last[0]}|Todas|Todas",
         c.n,
         c.n_eff,
         exact.n,
@@ -387,31 +387,31 @@ def resolve_pool(tic: TicCellSet, regiao: str, sexo: str, idade: str, renda: str
     )
 
 
-def _target_id(uf: str, sexo: str, idade: str, renda: str, esc: str) -> str:
-    return f"{uf}_{sexo}_{idade.replace('-', '_')}_{esc.upper()}_{RENDA_LABEL[renda]}"
+def _target_id(uf: str, sex: str, age: str, income: str, esc: str) -> str:
+    return f"{uf}_{sex}_{age.replace('-', '_')}_{esc.upper()}_{INCOME_LABEL[income]}"
 
 
 def _build_data(censo_rows: list[dict], tic: TicCellSet):
-    censo = {
+    census = {
         (r["cod_uf"], r["sexo"], r["idade"], r["renda"], r["escolaridade"]): float(r["w_censo"]) for r in censo_rows
     }
-    uf_regiao = {r["cod_uf"]: CENSO_REGIAO[r["cod_regiao"]] for r in censo_rows}
+    uf_region = {r["cod_uf"]: CENSUS_REGION[r["cod_regiao"]] for r in censo_rows}
 
     pools: list[dict] = []
-    for regiao in REGIOES:
-        for sexo in SEXOS:
-            for idade in IDADES:
-                for renda in RENDAS:
-                    for esc in ESCOLARIDADES:
-                        c = tic.agg(regiao, sexo, (idade,), (renda,), (esc,))
+    for region in REGIONS:
+        for sex in SEXES:
+            for age in AGE_BANDS:
+                for income in INCOME_BANDS:
+                    for esc in EDUCATION_LEVELS:
+                        c = tic.agg(region, sex, (age,), (income,), (esc,))
                         passa = c.n >= 10 and c.n_eff >= 5.0
                         pools.append(
                             {
-                                "pool_id": f"{regiao}|{sexo}|{idade}|{renda}|{esc}",
-                                "regiao_tic": regiao,
-                                "sexo": sexo,
-                                "idade": idade,
-                                "renda_sm": renda,
+                                "pool_id": f"{region}|{sex}|{age}|{income}|{esc}",
+                                "regiao_tic": region,
+                                "sexo": sex,
+                                "idade": age,
+                                "renda_sm": income,
                                 "escolaridade_pool": esc,
                                 "n": c.n,
                                 "n_eff": c.n_eff,
@@ -440,30 +440,30 @@ def _build_data(censo_rows: list[dict], tic: TicCellSet):
     }
 
     for cod_uf, uf in sorted(UF_SIGLA.items()):
-        regiao = uf_regiao.get(cod_uf)
-        if not regiao:
+        region = uf_region.get(cod_uf)
+        if not region:
             continue
-        for sexo in SEXOS:
-            for idade in IDADES:
-                for renda in RENDAS:
-                    for esc in ESCOLARIDADES:
-                        res = resolve_pool(tic, regiao, sexo, idade, renda, esc)
+        for sex in SEXES:
+            for age in AGE_BANDS:
+                for income in INCOME_BANDS:
+                    for esc in EDUCATION_LEVELS:
+                        res = resolve_pool(tic, region, sex, age, income, esc)
                         if res.pool_id not in catalog:
-                            _, _, pool_idade, pool_renda, pool_esc = res.pool_id.split("|")
+                            _, _, pool_age, pool_income, pool_education = res.pool_id.split("|")
                             c = tic.agg(
-                                regiao,
-                                sexo,
-                                (pool_idade,),
-                                _renda_group(pool_renda),
-                                _esc_group(pool_esc),
+                                region,
+                                sex,
+                                (pool_age,),
+                                _income_group(pool_income),
+                                _education_group(pool_education),
                             )
                             catalog[res.pool_id] = {
                                 "pool_id": res.pool_id,
-                                "regiao_tic": regiao,
-                                "sexo": sexo,
-                                "idade": pool_idade,
-                                "renda_sm": pool_renda,
-                                "escolaridade_pool": pool_esc,
+                                "regiao_tic": region,
+                                "sexo": sex,
+                                "idade": pool_age,
+                                "renda_sm": pool_income,
+                                "escolaridade_pool": pool_education,
                                 "n": c.n,
                                 "n_eff": c.n_eff,
                                 "is_exact": False,
@@ -471,28 +471,28 @@ def _build_data(censo_rows: list[dict], tic: TicCellSet):
                             }
                         targets.append(
                             {
-                                "target_cell_id": _target_id(uf, sexo, idade, renda, esc),
+                                "target_cell_id": _target_id(uf, sex, age, income, esc),
                                 "uf_censo": uf,
                                 "uf_codigo": cod_uf,
-                                "regiao_tic": regiao,
+                                "regiao_tic": region,
                                 "pool_id": res.pool_id,
-                                "sexo": sexo,
-                                "idade": idade,
-                                "renda_sm": renda,
+                                "sexo": sex,
+                                "idade": age,
+                                "renda_sm": income,
                                 "escolaridade_solicitada": esc,
-                                "escolaridade_pool": res.pool_esc,
-                                "w_censo": censo.get((cod_uf, sexo, idade, renda, esc), 0.0),
+                                "escolaridade_pool": res.pool_education,
+                                "w_censo": census.get((cod_uf, sex, age, income, esc), 0.0),
                                 "n": res.n,
                                 "n_eff": res.n_eff,
                                 "n_eff_raw": res.n_eff_raw,
-                                "passa_gate": res.resolucao != "insuficiente" and res.n >= 10 and res.n_eff >= 5.0,
-                                "proxy_escolaridade_usado": res.proxy_escolaridade,
-                                "escolaridade_expandida": res.escolaridade_expandida,
-                                "nivel_fallback_escolaridade": res.nivel_fallback_escolaridade,
-                                "nivel_fallback_renda": res.nivel_fallback_renda,
-                                "nivel_fallback_idade": res.nivel_fallback_idade,
+                                "passa_gate": res.resolution != "insuficiente" and res.n >= 10 and res.n_eff >= 5.0,
+                                "proxy_escolaridade_usado": res.education_proxy,
+                                "escolaridade_expandida": res.education_expanded,
+                                "nivel_fallback_escolaridade": res.fallback_education_level,
+                                "nivel_fallback_renda": res.fallback_income_level,
+                                "nivel_fallback_idade": res.fallback_age_level,
                                 "area_match": "not_applicable",
-                                "resolucao": res.resolucao,
+                                "resolucao": res.resolution,
                                 "censo_peso_fallback": None,
                             }
                         )
@@ -503,16 +503,16 @@ def _build_pool_indicators(tic: TicCellSet, targets: list[dict]) -> list[dict]:
     pool_ids = sorted({t["pool_id"] for t in targets})
     rows: list[dict] = []
     for pool_id in pool_ids:
-        regiao, sexo, idade, renda_label, esc_label = pool_id.split("|")
-        local = tic.agg(regiao, sexo, (idade,), _renda_group(renda_label), _esc_group(esc_label))
-        prior = tic.agg(regiao, sexo, (idade,), RENDAS, ESCOLARIDADES)
+        region, sex, age, income_label, education_label = pool_id.split("|")
+        local = tic.agg(region, sex, (age,), _income_group(income_label), _education_group(education_label))
+        prior = tic.agg(region, sex, (age,), INCOME_BANDS, EDUCATION_LEVELS)
         row: dict = {
             "pool_id": pool_id,
             "n": local.n,
             "n_eff": local.n_eff,
-            "media_habilidades": local.media_habilidades,
+            "media_habilidades": local.mean_skills,
         }
-        for indicator in INDICADORES_BINARIOS:
+        for indicator in BINARY_INDICATORS:
             p_local = min(max(local.p(indicator), EPS), 1.0 - EPS)
             p_prior = min(max(prior.p(indicator), EPS), 1.0 - EPS)
             alpha = K_SHRINKAGE * p_prior + local.n_eff * p_local
@@ -550,11 +550,11 @@ class Model:
     def donors_for_pool(self, pool_id: str) -> list[dict]:
         if pool_id in self._donor_cache:
             return self._donor_cache[pool_id]
-        regiao, sexo, idade, renda_label, esc_label = pool_id.split("|")
+        region, sex, age, income_label, education_label = pool_id.split("|")
         out: list[dict] = []
-        for renda in _renda_group(renda_label):
-            for esc in _esc_group(esc_label):
-                key = f"{regiao}|{sexo}|{idade}|{renda}|{esc}"
+        for income in _income_group(income_label):
+            for esc in _education_group(education_label):
+                key = f"{region}|{sex}|{age}|{income}|{esc}"
                 out.extend(self.exact_donors.get(key, []))
         self._donor_cache[pool_id] = out
         return out
@@ -562,11 +562,11 @@ class Model:
     def expand_personas(
         self,
         uf=None,
-        idade=None,
-        renda=None,
-        escolaridade=None,
-        sexo=None,
-        n: int = EXPANSAO_N,
+        age=None,
+        income=None,
+        education=None,
+        sex=None,
+        n: int = EXPANSION_N,
         seed: str | int = "replicare",
     ) -> dict:
         """Sample N descriptive personas from Censo cells x TIC donor vectors.
@@ -574,7 +574,7 @@ class Model:
         This is a descriptive expansion: it does not call the LLM and does not
         alter the 12-persona reading batch.
         """
-        rows = self.select_cells(uf, idade, renda, escolaridade, sexo)
+        rows = self.select_cells(uf, age, income, education, sex)
         if not rows:
             raise ValueError("Nenhuma célula encontrada para a expansão.")
         cell_weights = [max(float(r["w_censo"]), 0.0) for r in rows]
@@ -594,10 +594,10 @@ class Model:
                 weights = [1.0] * len(donors)
             pool_data[pool_id] = (donors, weights)
 
-        idade_counts: Counter[str] = Counter()
-        renda_counts: Counter[str] = Counter()
-        escolaridade_counts: Counter[str] = Counter()
-        sexo_counts: Counter[str] = Counter()
+        age_counts: Counter[str] = Counter()
+        income_counts: Counter[str] = Counter()
+        education_counts: Counter[str] = Counter()
+        sex_counts: Counter[str] = Counter()
         feature_sums: Counter[str] = Counter()
         features = ("f1", "f2", "f3", "f4", "f5", "f6")
         used = 0
@@ -607,10 +607,10 @@ class Model:
                 continue
             donor = rng.choices(donors, weights=weights, k=1)[0]
             used += 1
-            idade_counts[str(cell["idade"])] += 1
-            renda_counts[str(cell["renda_sm"])] += 1
-            escolaridade_counts[str(cell["escolaridade_solicitada"])] += 1
-            sexo_counts[str(cell["sexo"])] += 1
+            age_counts[str(cell["idade"])] += 1
+            income_counts[str(cell["renda_sm"])] += 1
+            education_counts[str(cell["escolaridade_solicitada"])] += 1
+            sex_counts[str(cell["sexo"])] += 1
             for feature in features:
                 feature_sums[feature] += float(donor.get(feature, 0.0) or 0.0)
 
@@ -638,10 +638,10 @@ class Model:
             "n_solicitado": n,
             "metodo": "amostragem ponderada Censo × TIC",
             "distribuicao": {
-                "idade": dict(idade_counts),
-                "renda_sm": dict(renda_counts),
-                "escolaridade": dict(escolaridade_counts),
-                "sexo": dict(sexo_counts),
+                "idade": dict(age_counts),
+                "renda_sm": dict(income_counts),
+                "escolaridade": dict(education_counts),
+                "sexo": dict(sex_counts),
             },
             "digital": digital,
             "digital_interval": digital_interval,
@@ -667,14 +667,14 @@ class Model:
     def select_donors(
         self,
         uf: str,
-        idade: str | None = None,
-        renda: str | None = None,
-        escolaridade: str | None = None,
-        sexo: str | None = None,
+        age: str | None = None,
+        income: str | None = None,
+        education: str | None = None,
+        sex: str | None = None,
         seed: str | int = "replicare",
         total: int = 12,
     ) -> dict:
-        rows = self.select_cells(uf, idade, renda, escolaridade, sexo)
+        rows = self.select_cells(uf, age, income, education, sex)
         if not rows:
             raise ValueError("Nenhuma célula encontrada.")
         alloc = allocate_llm_seats(rows, total=total, available=self.available_by_pool)
@@ -712,31 +712,31 @@ class Model:
             "donors": selected,
         }
 
-    def select_cells(self, uf=None, idade=None, renda=None, escolaridade=None, sexo=None):
+    def select_cells(self, uf=None, age=None, income=None, education=None, sex=None):
         ufs = _normalize_ufs(uf)
         out = []
         for r in self.targets:
             if ufs and r["uf_censo"] not in ufs:
                 continue
-            if idade and r["idade"] != idade:
+            if age and r["idade"] != age:
                 continue
-            if renda and r["renda_sm"] != renda:
+            if income and r["renda_sm"] != income:
                 continue
-            if escolaridade and r["escolaridade_solicitada"] != escolaridade:
+            if education and r["escolaridade_solicitada"] != education:
                 continue
-            if sexo and r["sexo"] != sexo:
+            if sex and r["sexo"] != sex:
                 continue
             out.append(r)
         return out
 
-    def metadata(self, uf=None, idade=None, renda=None, escolaridade=None, sexo=None):
-        rows = self.select_cells(uf, idade, renda, escolaridade, sexo)
+    def metadata(self, uf=None, age=None, income=None, education=None, sex=None):
+        rows = self.select_cells(uf, age, income, education, sex)
         if not rows:
             raise ValueError("Nenhuma célula encontrada para o recorte.")
         total_w = sum(float(r["w_censo"]) for r in rows)
         if total_w <= 0:
             raise ValueError("Recorte sem peso de Censo.")
-        tic_registros, tic_populacao = self.tic_recorte_counts(rows)
+        tic_records, tic_population = self.tic_recorte_counts(rows)
         norm = [(r, float(r["w_censo"]) / total_w) for r in rows]
         n_total = len(rows)
         n_ok = sum(1 for r in rows if r["resolucao"] == "ok")
@@ -773,8 +773,8 @@ class Model:
             "resolucao_geografica_digital": "regiao",
             "n_cells_total": n_total,
             "populacao_censo_18mais": total_w,
-            "tic_registros_elegiveis": tic_registros,
-            "tic_populacao_representada": tic_populacao,
+            "tic_registros_elegiveis": tic_records,
+            "tic_populacao_representada": tic_population,
             "n_cells_ok": n_ok,
             "n_cells_fallback": n_fallback,
             "n_cells_insufficient": n_insufficient,
@@ -796,8 +796,8 @@ class Model:
             ],
         }
 
-    def estimate(self, uf, indicator, idade=None, renda=None, escolaridade=None, sexo=None):
-        rows = self.select_cells(uf, idade, renda, escolaridade, sexo)
+    def estimate(self, uf, indicator, age=None, income=None, education=None, sex=None):
+        rows = self.select_cells(uf, age, income, education, sex)
         if not rows:
             raise ValueError("Nenhuma célula encontrada.")
         total_w = sum(float(r["w_censo"]) for r in rows)
@@ -805,7 +805,7 @@ class Model:
         groups: dict[str, list[tuple[float, float]]] = defaultdict(list)
         for r in rows:
             pool = self.pool_index[r["pool_id"]]
-            if indicator == INDICADOR_HABILIDADES:
+            if indicator == SKILLS_INDICATOR:
                 value = float(pool["media_habilidades"])
                 var = 0.0
             else:
@@ -827,7 +827,7 @@ class Model:
             "ic_low": max(0.0, p_hat - 1.96 * se),
             "ic_high": min(1.0, p_hat + 1.96 * se),
             "n_cells": len(rows),
-            "n_eff_pond": self.metadata(uf, idade, renda, escolaridade, sexo)["n_eff_pond"],
+            "n_eff_pond": self.metadata(uf, age, income, education, sex)["n_eff_pond"],
         }
 
 
@@ -925,8 +925,9 @@ def load_model(output_dir: str | Path | None = None) -> Model:
     indicators = _build_pool_indicators(tic, targets)
     return Model(pools, catalog, targets, indicators, donor_rows)
 
+    # Compatibility aliases for the first API slice.
 
-# Compatibility aliases for the first API slice.
+
 def metadata(model: Model, uf=None, **kwargs):
     return model.metadata(uf=uf, **kwargs)
 

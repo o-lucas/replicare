@@ -38,7 +38,7 @@ STAGE_LABEL = "data/stage/IBGE"
 RAW_LABEL = "data/raw/IBGE"
 LAYOUT_LABEL = "data/layouts/IBGE"
 
-REGISTROS = {
+RECORDS = {
     "DOMI": ("domicilios", "Domicilios"),
     "PESS": ("pessoas", "Pessoas"),
     "MORT": ("mortalidade", "Mortalidade"),
@@ -46,7 +46,7 @@ REGISTROS = {
 }
 
 # Nomes amigaveis em portugues. A chave e a variavel original.
-NOMES = {
+NAMES = {
     # Domicilios
     "D0010": "regiao",
     "D0020": "uf",
@@ -322,28 +322,28 @@ def build_mapping() -> tuple[list[dict[str, str]], list[dict[str, str]]]:
             if row and row[0]:
                 layout_labels[row[0]] = parse_labels(row[1])
 
-    # Rotulos do layout.
-    valores_origem: dict[str, dict[str, str]] = {}
+                # Rotulos do layout.
+    value_sources: dict[str, dict[str, str]] = {}
     all_codes: dict[str, dict[str, str]] = {}
     for var, labels in layout_labels.items():
         if labels:
             all_codes[var] = dict(labels)
-            valores_origem[var] = {code: "layout" for code in labels}
+            value_sources[var] = {code: "layout" for code in labels}
 
-    # UF: o layout publico nao repete os rotulos em P0490/P0570/P0610/P0810/P1130.
-    # Os rotulos abaixo vem do dicionario oficial.
+            # UF: o layout publico nao repete os rotulos em P0490/P0570/P0610/P0810/P1130.
+            # Os rotulos abaixo vem do dicionario oficial.
     for var in UF_VARS:
         all_codes[var] = dict(UF_LABELS)
-        valores_origem[var] = {code: "dicionario" for code in UF_LABELS}
+        value_sources[var] = {code: "dicionario" for code in UF_LABELS}
 
-    # Codigos presentes nos dados, mas ausentes no layout/dicionario.
+        # Codigos presentes nos dados, mas ausentes no layout/dicionario.
     for var, extra in (("F0220", F0220_EXTRA), ("F0150", F0150_EXTRA)):
         if var in all_codes:
             all_codes[var].update(extra)
-            valores_origem.setdefault(var, {}).update({code: "inferido" for code in extra})
+            value_sources.setdefault(var, {}).update({code: "inferido" for code in extra})
 
-    # Flags: 9 = Nao aplicavel quando o layout so descreve 0/1.
-    for sheet, (_, _) in REGISTROS.items():
+            # Flags: 9 = Nao aplicavel quando o layout so descreve 0/1.
+    for sheet, (_, _) in RECORDS.items():
         for row in layout[sheet][2:]:
             if not row or not row[0]:
                 continue
@@ -353,116 +353,114 @@ def build_mapping() -> tuple[list[dict[str, str]], list[dict[str, str]]]:
             all_codes.setdefault(var, {})
             if "0" not in all_codes[var]:
                 all_codes[var]["0"] = "Não imputado"
-                valores_origem.setdefault(var, {})["0"] = "layout"
+                value_sources.setdefault(var, {})["0"] = "layout"
             if "1" not in all_codes[var]:
                 all_codes[var]["1"] = "Imputado"
-                valores_origem.setdefault(var, {})["1"] = "layout"
+                value_sources.setdefault(var, {})["1"] = "layout"
             if "9" not in all_codes[var]:
                 all_codes[var].update(FLAG_EXTRA)
-                valores_origem.setdefault(var, {}).update({code: "inferido" for code in FLAG_EXTRA})
+                value_sources.setdefault(var, {}).update({code: "inferido" for code in FLAG_EXTRA})
 
-    colunas: list[dict[str, str]] = []
-    valores: list[dict[str, str]] = []
-    for sheet, (registro, _) in REGISTROS.items():
-        for ordem, row in enumerate(layout[sheet][2:], start=1):
+    columns: list[dict[str, str]] = []
+    values: list[dict[str, str]] = []
+    for sheet, (record, _) in RECORDS.items():
+        for order, row in enumerate(layout[sheet][2:], start=1):
             if not row or not row[0]:
                 continue
             var = row[0]
             is_flag = var.startswith(("MD", "MP", "MF", "MM"))
-            if var not in NOMES and not (is_flag and var[1:] in NOMES):
+            if var not in NAMES and not (is_flag and var[1:] in NAMES):
                 continue
-            nome_oficial = re.sub(r"\s+", " ", row[1].replace("\n", " ")).strip()
+            official_name = re.sub(r"\s+", " ", row[1].replace("\n", " ")).strip()
             tipo_layout = (row[6] or "").strip()
             labels = all_codes.get(var, {})
             if is_flag:
-                nome = NOMES.get(var) or ("flag_imputacao_" + NOMES[var[1:]])
-                col_codigo = "cod_" + nome
-                col_texto = nome
-                tipo_parquet = "VARCHAR"
+                name = NAMES.get(var) or ("flag_imputacao_" + NAMES[var[1:]])
+                col_codigo = "cod_" + name
+                text_column = name
+                parquet_type = "VARCHAR"
             elif labels:
-                nome = NOMES[var]
-                col_codigo = "cod_" + nome
-                col_texto = nome
-                tipo_parquet = "VARCHAR"
+                name = NAMES[var]
+                col_codigo = "cod_" + name
+                text_column = name
+                parquet_type = "VARCHAR"
             else:
-                nome = NOMES[var]
-                col_codigo = nome
-                col_texto = ""
+                name = NAMES[var]
+                col_codigo = name
+                text_column = ""
                 if tipo_layout == "N":
                     dec = int(row[5] or 0)
-                    tipo_parquet = "DOUBLE" if dec > 0 else "BIGINT"
+                    parquet_type = "DOUBLE" if dec > 0 else "BIGINT"
                 else:
-                    tipo_parquet = "VARCHAR"
+                    parquet_type = "VARCHAR"
 
-            observacao = ""
+            note = ""
             if var in ("F0220", "F0150"):
                 codigo = "5" if var == "F0220" else "11"
-                observacao = f"Código {codigo} presente nos dados, mas ausente no layout/dicionário; mantido como 'Código {codigo} (sem rótulo no layout)'."
-            elif is_flag and "9" in labels and valores_origem.get(var, {}).get("9") == "inferido":
-                observacao = (
-                    "Código 9 mapeado como 'Não aplicável' (ausente no layout, consistente com as demais flags)."
-                )
+                note = f"Código {codigo} presente nos dados, mas ausente no layout/dicionário; mantido como 'Código {codigo} (sem rótulo no layout)'."
+            elif is_flag and "9" in labels and value_sources.get(var, {}).get("9") == "inferido":
+                note = "Código 9 mapeado como 'Não aplicável' (ausente no layout, consistente com as demais flags)."
             elif var in UF_VARS:
-                observacao = "Rótulos de UF preenchidos a partir do dicionário oficial; o layout público não os repete nesta variável."
+                note = "Rótulos de UF preenchidos a partir do dicionário oficial; o layout público não os repete nesta variável."
 
-            colunas.append(
+            columns.append(
                 {
-                    "registro": registro,
-                    "ordem": str(ordem),
+                    "registro": record,
+                    "ordem": str(order),
                     "var_original": var,
-                    "nome_amigavel": nome,
+                    "nome_amigavel": name,
                     "coluna_codigo": col_codigo,
-                    "coluna_texto": col_texto,
+                    "coluna_texto": text_column,
                     "tipo_layout": tipo_layout,
-                    "tipo_parquet": tipo_parquet,
+                    "tipo_parquet": parquet_type,
                     "tem_rotulos": "sim" if labels else "nao",
                     "flag_imputacao": "sim" if is_flag else "nao",
-                    "nome_oficial": nome_oficial,
-                    "observacao": observacao,
+                    "nome_oficial": official_name,
+                    "observacao": note,
                 }
             )
             for code, label in sorted(labels.items(), key=lambda kv: (int(kv[0]) if kv[0].isdigit() else 0, kv[0])):
-                valores.append(
+                values.append(
                     {
-                        "registro": registro,
+                        "registro": record,
                         "var_original": var,
                         "codigo": code,
                         "rotulo": label,
-                        "origem": valores_origem.get(var, {}).get(code, "layout"),
+                        "origem": value_sources.get(var, {}).get(code, "layout"),
                     }
                 )
 
-    # Sanidade: nomes de saida unicos por tabela.
-    for registro in {c["registro"] for c in colunas}:
-        nomes = []
-        for c in colunas:
-            if c["registro"] != registro:
+                # Sanidade: nomes de saida unicos por tabela.
+    for record in {c["registro"] for c in columns}:
+        names = []
+        for c in columns:
+            if c["registro"] != record:
                 continue
-            nomes.append(c["coluna_codigo"])
+            names.append(c["coluna_codigo"])
             if c["coluna_texto"]:
-                nomes.append(c["coluna_texto"])
-        dups = sorted({n for n in nomes if nomes.count(n) > 1})
+                names.append(c["coluna_texto"])
+        dups = sorted({n for n in names if names.count(n) > 1})
         if dups:
-            raise RuntimeError(f"Colunas duplicadas em {registro}: {dups}")
+            raise RuntimeError(f"Colunas duplicadas em {record}: {dups}")
 
-    return colunas, valores
+    return columns, values
 
 
-def write_mapping(colunas: list[dict[str, str]], valores: list[dict[str, str]]) -> None:
+def write_mapping(columns: list[dict[str, str]], values: list[dict[str, str]]) -> None:
     LAYOUTS.mkdir(parents=True, exist_ok=True)
-    campos_col = list(colunas[0].keys())
-    campos_val = list(valores[0].keys())
+    column_fields = list(columns[0].keys())
+    value_fields = list(values[0].keys())
     with (LAYOUTS / "mapeamento_colunas.csv").open("w", newline="", encoding="utf-8-sig") as f:
-        w = csv.DictWriter(f, fieldnames=campos_col, delimiter=";", lineterminator="\n")
+        w = csv.DictWriter(f, fieldnames=column_fields, delimiter=";", lineterminator="\n")
         w.writeheader()
-        w.writerows(colunas)
+        w.writerows(columns)
     with (LAYOUTS / "mapeamento_valores.csv").open("w", newline="", encoding="utf-8-sig") as f:
-        w = csv.DictWriter(f, fieldnames=campos_val, delimiter=";", lineterminator="\n")
+        w = csv.DictWriter(f, fieldnames=value_fields, delimiter=";", lineterminator="\n")
         w.writeheader()
-        w.writerows(valores)
+        w.writerows(values)
 
-    n_flags = sum(1 for c in colunas if c["flag_imputacao"] == "sim")
-    n_texto = sum(1 for c in colunas if c["coluna_texto"])
+    n_flags = sum(1 for c in columns if c["flag_imputacao"] == "sim")
+    text_count = sum(1 for c in columns if c["coluna_texto"])
     lines = [
         "# De-para dos microdados do Censo Demografico 2022",
         "",
@@ -492,7 +490,7 @@ def write_mapping(colunas: list[dict[str, str]], valores: list[dict[str, str]]) 
         "- `F0220 = 5` e `F0150 = 11` nao existem no layout/dicionario; rotulos provisorios: `Codigo 5 (sem rotulo no layout)` e `Codigo 11 (sem rotulo no layout)`.",
         "- Nenhuma coluna derivada (sem faixas de renda, classe social, sigla de UF etc.).",
         "",
-        f"Total: {len(colunas)} variaveis originais, {n_flags} flags, {n_texto} colunas de texto e {len(valores)} rotulos.",
+        f"Total: {len(columns)} variaveis originais, {n_flags} flags, {text_count} colunas de texto e {len(values)} rotulos.",
         "",
         "## Consulta rapida",
         "",
@@ -524,10 +522,10 @@ def build_text_case(var: str, labels: dict[str, str]) -> str:
     )
 
 
-def convert(colunas: list[dict[str, str]], valores: list[dict[str, str]], only: set[str] | None = None) -> None:
+def convert(columns: list[dict[str, str]], values: list[dict[str, str]], only: set[str] | None = None) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     labels_by_var: dict[str, dict[str, str]] = {}
-    for v in valores:
+    for v in values:
         labels_by_var.setdefault(v["var_original"], {})[v["codigo"]] = v["rotulo"]
 
     con = duckdb.connect()
@@ -535,10 +533,10 @@ def convert(colunas: list[dict[str, str]], valores: list[dict[str, str]], only: 
     con.execute("SET memory_limit = '8GB'")
     con.execute("SET preserve_insertion_order = false")
 
-    for _sheet, (registro, prefixo) in REGISTROS.items():
-        if only and registro not in only:
+    for _sheet, (record, prefix) in RECORDS.items():
+        if only and record not in only:
             continue
-        cols = [c for c in colunas if c["registro"] == registro]
+        cols = [c for c in columns if c["registro"] == record]
         select_parts: list[str] = []
         for c in cols:
             var = c["var_original"]
@@ -552,7 +550,7 @@ def convert(colunas: list[dict[str, str]], valores: list[dict[str, str]], only: 
             else:
                 select_parts.append(f"NULLIF({quote(var)}, '') AS {quote(cod)}")
 
-        glob = str(RAW / f"{prefixo}_*_publico.csv")
+        glob = str(RAW / f"{prefix}_*_publico.csv")
         sql = f"""
         COPY (
             SELECT {", ".join(select_parts)}
@@ -563,15 +561,15 @@ def convert(colunas: list[dict[str, str]], valores: list[dict[str, str]], only: 
                 all_varchar = true,
                 union_by_name = true
             )
-        ) TO {sql_literal(str(OUT / (registro + ".parquet")))} (
+        ) TO {sql_literal(str(OUT / (record + ".parquet")))} (
             FORMAT PARQUET,
             COMPRESSION ZSTD
         )
         """
-        print(f"[{registro}] convertendo {glob} -> {OUT / (registro + '.parquet')}", flush=True)
+        print(f"[{record}] convertendo {glob} -> {OUT / (record + '.parquet')}", flush=True)
         con.execute(sql)
-        n = con.execute(f"SELECT count(*) FROM {sql_literal(str(OUT / (registro + '.parquet')))}").fetchone()[0]
-        print(f"[{registro}] ok: {n:,} linhas", flush=True)
+        n = con.execute(f"SELECT count(*) FROM {sql_literal(str(OUT / (record + '.parquet')))}").fetchone()[0]
+        print(f"[{record}] ok: {n:,} linhas", flush=True)
     con.close()
 
 
@@ -589,14 +587,14 @@ def main() -> None:
         args.mapping_only = True
         args.convert = True
 
-    colunas, valores = build_mapping()
+    columns, values = build_mapping()
     if args.mapping_only:
-        write_mapping(colunas, valores)
+        write_mapping(columns, values)
         print(f"De-para gravado em {LAYOUTS}")
-        print(f"  {len(colunas)} variaveis, {len(valores)} rotulos")
+        print(f"  {len(columns)} variaveis, {len(values)} rotulos")
     if args.convert:
         only = {x.strip() for x in args.only.split(",") if x.strip()} or None
-        convert(colunas, valores, only)
+        convert(columns, values, only)
 
 
 if __name__ == "__main__":
