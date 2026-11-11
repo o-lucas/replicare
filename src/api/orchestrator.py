@@ -15,7 +15,12 @@ from typing import Any
 from .llm import VisionProvider, VisionRequest
 from .medoids import select_medoids
 from .model import Model
-from .prompts import build_prompt, build_single_prompt, is_launch_context
+from .prompts import (
+    build_prompt,
+    build_single_prompt,
+    caption_has_sales_signal,
+    is_launch_context,
+)
 from .schemas import Archetype, LLMBatch, PersonaResult
 from .taxonomy import (
     ARCHETYPE_OBJECTIONS,
@@ -192,6 +197,22 @@ def _sanitize_launch_fix(fix: dict, caption: str | None, offer_context: str | No
         "adjustment_instruction": (
             "Destaque o volume (ml), o tamanho ou o benefício principal perto das "
             "embalagens; se a marca não define o valor de venda, não invente."
+        ),
+    }
+
+
+def _sanitize_caption_cta_fix(fix: dict, caption: str | None) -> dict:
+    if fix.get("objection_id") != ObjectionId.CTA_AUSENTE.value:
+        return fix
+    if not caption_has_sales_signal(caption):
+        return fix
+    return {
+        **fix,
+        "visual_problem": "A imagem não repete o canal de compra que já aparece no Texto do post.",
+        "adjustment_instruction": (
+            "Você já indicou o link/canal no texto do post. Para quem vê só a imagem "
+            'ou recebe um print solto, inclua um selo discreto com "Vendas no Sympla", '
+            'o @ oficial ou "Link na bio".'
         ),
     }
 
@@ -710,6 +731,7 @@ def _aggregate(
         item["evidencia"] = _representative_evidence(item["objection_id"], outcomes, final_score, donors_by_persona, uf)
         fix = _sanitize_identity_fix(fixes_by_objection.get(item["objection_id"], {}))
         fix = _sanitize_launch_fix(fix, caption, offer_context)
+        fix = _sanitize_caption_cta_fix(fix, caption)
         item["visual_problem"] = fix.get("visual_problem")
         item["adjustment_instruction"] = fix.get("adjustment_instruction")
 

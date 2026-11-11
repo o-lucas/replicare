@@ -12,6 +12,7 @@ from api.orchestrator import (
     ARCHETYPES,
     CallOutcome,
     _aggregate,
+    _sanitize_caption_cta_fix,
     _sanitize_identity_fix,
     _sanitize_launch_fix,
     _score_std,
@@ -141,6 +142,14 @@ class ScientificValidityTest(unittest.TestCase):
         self.assertIn("NUNCA peça CNPJ, razão social ou endereço na arte", competitive)
         self.assertIn("CONTEXTO DE LANÇAMENTO/INSTITUCIONAL", competitive)
         self.assertIn("volume/ml", competitive)
+        with_link = build_prompt(
+            Archetype.METODICO,
+            donors,
+            caption="Show no Circo Voador. Chama e compra no Sympla: https://sympla.com.br/xyz",
+        )
+        self.assertIn("A OFERTA É IMAGEM + TEXTO DO POST", with_link)
+        self.assertIn("CONFIANÇA CONTEXTUAL", with_link)
+        self.assertIn("NOTA INDEPENDENTE POR PILAR", with_link)
         spontaneous = build_prompt(Archetype.ESPONTANEO, donors)
         self.assertIn("Não derrube a nota para a faixa 4.5", spontaneous)
 
@@ -164,6 +173,16 @@ class ScientificValidityTest(unittest.TestCase):
         sanitized = _sanitize_launch_fix(fix, "O Guaraviton tá de cara nova, com novas embalagens.", None)
         self.assertNotIn("coloque o preço", sanitized["adjustment_instruction"].casefold())
         self.assertIn("volume", sanitized["adjustment_instruction"].casefold())
+
+    def test_caption_cta_sanitizer_acknowledges_post_text(self):
+        fix = {
+            "objection_id": "cta_ausente",
+            "visual_problem": "Não há nenhuma indicação de onde comprar na arte.",
+            "adjustment_instruction": "Inclua um botão de compra no rodapé.",
+        }
+        sanitized = _sanitize_caption_cta_fix(fix, "Chama e compra o ingresso: https://sympla.com.br/evento")
+        self.assertIn("texto do post", sanitized["adjustment_instruction"].casefold())
+        self.assertNotIn("Não há nenhuma indicação", sanitized["visual_problem"])
 
     def test_sigma_metrics_and_consensus_labels(self):
         self.assertEqual(_score_std([8.0, 8.0, 8.0]), 0.0)

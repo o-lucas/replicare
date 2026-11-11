@@ -130,6 +130,61 @@ def _score_focus_rule(archetype: Archetype) -> str:
     )
 
 
+_SALES_SIGNAL = re.compile(
+    r"https?://|www\.|sympla|ingresse|wa\.me|whatsapp|link na bio|instagram|"
+    r"@[a-z0-9_.]{3,}|compre|compra|ingresso|site|corre l[aá]|chama",
+    re.IGNORECASE,
+)
+
+
+def caption_has_sales_signal(caption: str | None) -> bool:
+    return bool(_SALES_SIGNAL.search(caption or ""))
+
+
+def _is_event_text(caption: str | None, offer_context: str | None) -> bool:
+    text = f"{caption or ''} {offer_context or ''}".casefold()
+    return bool(re.search(r"evento|show|ingresso|festival|turnê|turne", text))
+
+
+def _complementarity_rule(caption: str | None) -> str:
+    if not caption_has_sales_signal(caption):
+        return (
+            "- A oferta é a soma da Imagem + Texto do post. Use o texto para "
+            "interpretar a oferta, mas não presuma que ele aparece na imagem."
+        )
+    return (
+        "- A OFERTA É IMAGEM + TEXTO DO POST. O texto já traz link, canal ou CTA "
+        "de venda. É PROIBIDO dizer que o cliente não sabe onde comprar ou tratar "
+        "`cta_ausente` como falha grave. No máximo, reconheça que o link já está "
+        "no texto e sugira reforçar visualmente na imagem para quem vê só a foto "
+        "ou recebe um print solto."
+    )
+
+
+def _trust_context_rule(archetype: Archetype, caption: str | None, offer_context: str | None) -> str:
+    if archetype != Archetype.METODICO or not _is_event_text(caption, offer_context):
+        return ""
+    return (
+        "- CONFIANÇA CONTEXTUAL: para personas jovens (18–29) em evento/lazer, "
+        "confiança não é razão social ou produtora na arte. É tiqueteira conhecida "
+        "(Sympla/Ingresse), local reconhecido (ex.: Circo Voador) e perfil real do "
+        "artista/evento. Se esses sinais já estão na imagem ou no texto do post, "
+        "não crie objeção de `identidade_legal`/`confianca_institucional`; permita "
+        "nota 7.5+ nesta barreira."
+    )
+
+
+def _independent_score_rule(archetype: Archetype) -> str:
+    if archetype == Archetype.COMPETITIVO:
+        return ""
+    return (
+        "- NOTA INDEPENDENTE POR PILAR: uma única falha de outra barreira não "
+        "deve derrubar esta nota. Se a oferta é confiável/clara e só falta preço, "
+        "use 7.0–7.5 nesta barreira; deixe o pilar de Valor e custo refletir a "
+        "falta de preço. Não transforme uma ausência isolada em 4.5 aqui."
+    )
+
+
 def _text_first_rule() -> str:
     return (
         "- ORDEM OBRIGATÓRIA DENTRO DE CADA PERSONA: `persona_id`, "
@@ -275,6 +330,9 @@ def build_prompt(
     identity_rule = _identity_rule()
     launch_rule = _launch_rule(archetype, caption, offer_context)
     score_focus_rule = _score_focus_rule(archetype)
+    complementarity_rule = _complementarity_rule(caption)
+    trust_context_rule = _trust_context_rule(archetype, caption, offer_context)
+    independent_score_rule = _independent_score_rule(archetype)
     return f"""{ARCHETYPE_INSTRUCTIONS[archetype]}
 
 Você avalia uma arte publicitária estática para um pequeno negócio brasileiro.
@@ -306,6 +364,9 @@ REGRAS:
 {identity_rule}
 {launch_rule}
 {score_focus_rule}
+{complementarity_rule}
+{trust_context_rule}
+{independent_score_rule}
 - `severity` vai de 1 a 3.
 - Cada `objection_id` deve vir da taxonomia DESTE arquétipo; não use IDs de outro arquétipo.
 - `evidence` deve citar o que na arte justifica a objeção, em primeira pessoa e de forma curta.
@@ -315,7 +376,7 @@ REGRAS:
 {visual_fix}
 {fix_list}
 - Use a faixa de renda exatamente como informada. `1_3` é a faixa intermediária; só use "baixa renda" para `ate_1`.
-- A legenda, quando existir, é contexto: não a trate como parte visível da arte.
+- Não presuma que o Texto do post aparece na imagem, mas use-o para não inventar falhas que ele já resolve.
 - O contexto da oferta, quando existir, informa o tipo de oferta; não o trate como elemento visível da arte.
 - Não repita `objection_id` na mesma persona.
 - Se não houver objeção legítima do seu arquétipo, devolva `objections` vazio; não importe objeção de outro arquétipo.
@@ -347,6 +408,9 @@ def build_single_prompt(
     identity_rule = _identity_rule()
     launch_rule = _launch_rule(archetype, caption, offer_context)
     score_focus_rule = _score_focus_rule(archetype)
+    complementarity_rule = _complementarity_rule(caption)
+    trust_context_rule = _trust_context_rule(archetype, caption, offer_context)
+    independent_score_rule = _independent_score_rule(archetype)
     return f"""MODO: MEDOIDE 1:1
 {ARCHETYPE_INSTRUCTIONS[archetype]}
 
@@ -379,6 +443,9 @@ REGRAS:
 {identity_rule}
 {launch_rule}
 {score_focus_rule}
+{complementarity_rule}
+{trust_context_rule}
+{independent_score_rule}
 - `severity` vai de 1 a 3.
 - Cada `objection_id` deve vir da taxonomia DESTE arquétipo; não use IDs de outro arquétipo.
 - `evidence` deve citar o que na arte justifica a objeção, em primeira pessoa e de forma curta.
@@ -386,7 +453,7 @@ REGRAS:
 {price_rule}
 {anti_jargon}
 - Use a faixa de renda exatamente como informada. `1_3` é a faixa intermediária; só use "baixa renda" para `ate_1`.
-- A legenda, quando existir, é contexto: não a trate como parte visível da arte.
+- Não presuma que o Texto do post aparece na imagem, mas use-o para não inventar falhas que ele já resolve.
 - O contexto da oferta, quando existir, informa o tipo de oferta; não o trate como elemento visível da arte.
 - Não repita `objection_id`.
 - Se não houver objeção legítima do seu arquétipo, devolva `objections` vazio; não importe objeção de outro arquétipo.

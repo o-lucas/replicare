@@ -594,10 +594,17 @@ function render(data) {
   }
   if (notPublicable) {
     const filters = data.filtros || {};
-    const openAudience = !filters.idade && !filters.renda_sm;
+    const openFilters = [];
+    if (!filters.idade) openFilters.push('idade');
+    if (!filters.renda_sm) openFilters.push('renda');
+    if (!filters.escolaridade) openFilters.push('escolaridade');
+    if (!filters.sexo) openFilters.push('sexo');
+    const openText = openFilters.length
+      ? `${openFilters.length === 1 ? 'o filtro' : 'os filtros'} de ${openFilters.join(', ')} ${openFilters.length === 1 ? 'ficou' : 'ficaram'} em “Todas”`
+      : null;
     notes.push(
-      openAudience
-        ? '💡 Dica para uma leitura mais precisa: como o público ficou muito aberto (todas as idades e rendas), as opiniões variaram bastante. Experimente filtrar a idade ou a renda principal do seu cliente.'
+      openText
+        ? `💡 Dica para uma leitura mais precisa: como ${openText}, as opiniões variaram bastante. Experimente fechar o filtro principal do seu cliente.`
         : '💡 Dica para uma leitura mais precisa: as opiniões variaram bastante entre as rodadas. Use o resultado como direção e tente especificar melhor o público ou o contexto da oferta.'
     );
   }

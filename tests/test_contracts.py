@@ -285,7 +285,7 @@ class ContractTest(unittest.TestCase):
         )
         self.assertIn("LEGENDA DO POST", prompt)
         self.assertIn("Frete grátis acima de R$ 99", prompt)
-        self.assertIn("não a trate como parte visível da arte", prompt)
+        self.assertIn("Não presuma que o Texto do post aparece na imagem", prompt)
 
     def test_prompt_states_caption_absent(self):
         donors = [
