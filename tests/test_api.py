@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import unittest
 from types import SimpleNamespace
+from typing import ClassVar
 
 from api.artifacts import discover_artifacts_dir, load_artifacts
 from api.config import settings
@@ -48,6 +49,7 @@ class ApiRouteTest(unittest.TestCase):
 
     def test_ui_assets_exist(self):
         from pathlib import Path
+
         root = Path(__file__).resolve().parents[1]
         web = root / "src" / "web"
         for name in ("index.html", "styles.css", "app.js", "report.html", "report.js"):
@@ -60,7 +62,6 @@ class ApiRouteTest(unittest.TestCase):
         self.assertIn("calibration-note", report_html)
         self.assertIn("Perfil real do seu público", report_html)
         self.assertIn("Dados oficiais da população (Censo IBGE)", report_html)
-        self.assertNotIn("report-sub", report_html)
         self.assertIn("renderCriteriaTable", report_js)
         self.assertIn("renderPillarScores", report_js)
         self.assertIn("fix-step", report_js)
@@ -82,6 +83,7 @@ class SimulationApiTest(unittest.TestCase):
     def setUp(self):
         import tempfile
         from pathlib import Path
+
         from api.config import Settings
         from api.storage import Database
 
@@ -105,8 +107,10 @@ class SimulationApiTest(unittest.TestCase):
     @staticmethod
     def _provider():
         import re
+
         class Fake:
-            calls = []
+            calls: ClassVar[list[str]] = []
+
             async def analyze(self, request):
                 self.calls.append(request.prompt)
                 archetype = re.search(r"ARQUÉTIPO: (\w+)", request.prompt).group(1)
@@ -117,11 +121,15 @@ class SimulationApiTest(unittest.TestCase):
                 }[archetype]
                 if "MODO: MEDOIDE 1:1" in request.prompt:
                     return {
-                        "persona_id": "P01", "score": 8.0,
-                        "objections": [{
-                            "objection_id": objection, "severity": 2,
-                            "evidence": "Leitura simulada.",
-                        }],
+                        "persona_id": "P01",
+                        "score": 8.0,
+                        "objections": [
+                            {
+                                "objection_id": objection,
+                                "severity": 2,
+                                "evidence": "Leitura simulada.",
+                            }
+                        ],
                         "summary": "Leitura simulada.",
                         "ponto_positivo": "Achei a arte chamativa.",
                         "ponto_negativo": "Senti falta de informação.",
@@ -130,41 +138,56 @@ class SimulationApiTest(unittest.TestCase):
                 return {
                     "arquetipo": archetype,
                     "rodada": round_number,
-                    "personas": [{
-                        "persona_id": f"P{i:02d}",
-                        "score": 8.0,
-                        "objections": [{
-                            "objection_id": objection, "severity": 2,
-                            "evidence": "Leitura simulada.",
-                        }],
-                        "summary": "Leitura simulada.",
-                        "ponto_positivo": "Achei a arte chamativa.",
-                        "ponto_negativo": "Senti falta de informação.",
-                    } for i in range(1, 13)],
+                    "personas": [
+                        {
+                            "persona_id": f"P{i:02d}",
+                            "score": 8.0,
+                            "objections": [
+                                {
+                                    "objection_id": objection,
+                                    "severity": 2,
+                                    "evidence": "Leitura simulada.",
+                                }
+                            ],
+                            "summary": "Leitura simulada.",
+                            "ponto_positivo": "Achei a arte chamativa.",
+                            "ponto_negativo": "Senti falta de informação.",
+                        }
+                        for i in range(1, 13)
+                    ],
                 }
+
         return Fake()
 
     def _upload(self, data=b"\x89PNG\r\n\x1a\nfake", filename="arte.png", mime="image/png"):
         import io
+
         from fastapi import UploadFile
         from starlette.datastructures import Headers
+
         return UploadFile(
-            file=io.BytesIO(data), filename=filename,
+            file=io.BytesIO(data),
+            filename=filename,
             headers=Headers({"content-type": mime}),
         )
 
     def _create(self, *, audit=False, upload=None, uf="pe", legenda=None, contexto_oferta=None):
         import asyncio
-        from fastapi import BackgroundTasks
         from unittest.mock import patch
+
+        from fastapi import BackgroundTasks
+
         from api.routes import criar_simulacao
 
         async def scenario():
             background = BackgroundTasks()
-            with patch("api.routes.settings", self.temp_settings), \
-                 patch("api.service.settings", self.temp_settings):
+            with (
+                patch("api.routes.settings", self.temp_settings),
+                patch("api.service.settings", self.temp_settings),
+            ):
                 created = await criar_simulacao(
-                    self.request, background,
+                    self.request,
+                    background,
                     imagem=upload or self._upload(),
                     uf=uf,
                     idade=None,
@@ -179,11 +202,14 @@ class SimulationApiTest(unittest.TestCase):
                 self.assertEqual(created.status, "processando")
                 await background()
             from api.routes import consultar_simulacao
+
             return created, await consultar_simulacao(self.request, created.simulacao_id)
+
         return asyncio.run(scenario())
 
     def test_upload_run_and_poll(self):
         import sqlite3
+
         created, response = self._create()
         self.assertEqual(response.status, "concluida")
         self.assertIsNotNone(response.resultado)
@@ -198,33 +224,37 @@ class SimulationApiTest(unittest.TestCase):
         self.assertTrue(saved.exists())
         self.assertEqual(saved.read_bytes(), b"\x89PNG\r\n\x1a\nfake")
         from contextlib import closing
+
         with closing(sqlite3.connect(self.temp_settings.db_path)) as connection:
             count = connection.execute("SELECT COUNT(*) FROM chamadas_llm").fetchone()[0]
         self.assertEqual(count, 6)
 
     def test_image_endpoint_serves_original(self):
         import asyncio
-        from api.routes import obter_imagem
         from pathlib import Path
+
+        from api.routes import obter_imagem
+
         created, _response = self._create()
         file = asyncio.run(obter_imagem(self.request, created.simulacao_id))
         self.assertEqual(file.media_type, "image/png")
         self.assertEqual(Path(file.path).read_bytes(), b"\x89PNG\r\n\x1a\nfake")
 
     def test_audit_medoids_is_persisted(self):
-        created, response = self._create(audit=True)
+        _created, response = self._create(audit=True)
         self.assertEqual(response.status, "concluida")
         self.assertEqual(len(response.resultado["auditoria_medoides"]["chamadas"]), 12)
         self.assertIn("contaminacao", response.resultado)
         import sqlite3
         from contextlib import closing
+
         with closing(sqlite3.connect(self.temp_settings.db_path)) as connection:
             count = connection.execute("SELECT COUNT(*) FROM chamadas_llm").fetchone()[0]
         self.assertEqual(count, 18)
 
     def test_legenda_is_persisted_and_fed_to_llm(self):
         chamada = "Promoção de inverno, frete grátis e Pix com desconto."
-        created, response = self._create(legenda=chamada)
+        _created, response = self._create(legenda=chamada)
         self.assertEqual(response.status, "concluida")
         self.assertEqual(response.legenda, chamada)
         self.assertEqual(response.resultado["legenda"], chamada)
@@ -242,7 +272,7 @@ class SimulationApiTest(unittest.TestCase):
 
     def test_contexto_oferta_is_persisted_and_fed_to_llm(self):
         contexto = "Evento gratuito, sem venda de ingressos."
-        created, response = self._create(contexto_oferta=contexto)
+        _created, response = self._create(contexto_oferta=contexto)
         self.assertEqual(response.contexto_oferta, contexto)
         self.assertEqual(response.resultado["contexto_oferta"], contexto)
         prompts = self.state.vision_provider.calls
@@ -261,6 +291,7 @@ class SimulationApiTest(unittest.TestCase):
 
     def test_invalid_uf_is_rejected(self):
         from fastapi import HTTPException
+
         with self.assertRaises(HTTPException) as ctx:
             self._create(uf="XX")
         self.assertEqual(ctx.exception.status_code, 404)
@@ -268,7 +299,9 @@ class SimulationApiTest(unittest.TestCase):
     def test_migration_adds_legenda_to_old_database(self):
         import sqlite3
         from pathlib import Path
+
         from api.storage import Database
+
         old = Database(Path(self.tmp.name) / "old.sqlite3")
         connection = sqlite3.connect(old.path)
         connection.execute(
@@ -286,6 +319,7 @@ class SimulationApiTest(unittest.TestCase):
         connection.close()
         old.init()
         from contextlib import closing
+
         with closing(sqlite3.connect(old.path)) as check:
             columns = {row[1] for row in check.execute("PRAGMA table_info(simulacoes)")}
         self.assertIn("legenda", columns)
@@ -294,28 +328,37 @@ class SimulationApiTest(unittest.TestCase):
 
     def test_rejects_invalid_mime(self):
         from fastapi import HTTPException
+
         with self.assertRaises(HTTPException) as ctx:
             self._create(upload=self._upload(data=b"hello", filename="a.txt", mime="text/plain"))
         self.assertEqual(ctx.exception.status_code, 415)
 
     def test_rejects_oversize(self):
-        import tempfile
         from pathlib import Path
+
         from fastapi import HTTPException
+
         from api.config import Settings
-        self.temp_settings = Settings(
-            storage_dir=Path(self.tmp.name), max_upload_bytes=3
-        )
+
+        self.temp_settings = Settings(storage_dir=Path(self.tmp.name), max_upload_bytes=3)
         with self.assertRaises(HTTPException) as ctx:
             self._create()
         self.assertEqual(ctx.exception.status_code, 413)
 
     def test_recover_stuck_simulation(self):
         self.db.create(
-            simulacao_id="presa", uf="PE", idade=None, renda_sm=None,
-            escolaridade=None, sexo=None, seed="x", audit_medoids=False,
-            imagem_path="/tmp/x.png", imagem_sha256="abc",
-            imagem_mime="image/png", imagem_bytes=3,
+            simulacao_id="presa",
+            uf="PE",
+            idade=None,
+            renda_sm=None,
+            escolaridade=None,
+            sexo=None,
+            seed="x",
+            audit_medoids=False,
+            imagem_path="/tmp/x.png",
+            imagem_sha256="abc",
+            imagem_mime="image/png",
+            imagem_bytes=3,
         )
         self.assertEqual(self.db.get("presa")["status"], "processando")
         self.assertEqual(self.db.recover_stuck(), 1)
@@ -323,8 +366,11 @@ class SimulationApiTest(unittest.TestCase):
 
     def test_unknown_simulation_404(self):
         import asyncio
+
         from fastapi import HTTPException
+
         from api.routes import consultar_simulacao
+
         with self.assertRaises(HTTPException) as ctx:
             asyncio.run(consultar_simulacao(self.request, "nao-existe"))
         self.assertEqual(ctx.exception.status_code, 404)

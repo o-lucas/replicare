@@ -1,11 +1,13 @@
 """Data-quality gate for the Replicare spike."""
+
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 from api.model import load_model
+
 from .build import DataPaths, discover_paths
+
 
 def gate_report(paths: DataPaths | None = None) -> dict:
     paths = paths or discover_paths()
@@ -56,10 +58,7 @@ def gate_report(paths: DataPaths | None = None) -> dict:
             "detail": "relatório Censo × TIC ainda não publicado",
         },
     }
-    overall = "aprovado" if all(
-        c.get("status") == "pass"
-        for c in criteria.values()
-    ) else "nao_aprovado"
+    overall = "aprovado" if all(c.get("status") == "pass" for c in criteria.values()) else "nao_aprovado"
     report = {
         "overall": overall,
         "criteria": criteria,

@@ -1,12 +1,14 @@
 """SQLite persistence for simulations and LLM calls (stdlib only)."""
+
 from __future__ import annotations
 
 import json
 import sqlite3
+from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS simulacoes (
@@ -52,7 +54,7 @@ CREATE INDEX IF NOT EXISTS idx_chamadas_simulacao ON chamadas_llm(simulacao_id);
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def _json(value: Any) -> str:
@@ -90,10 +92,7 @@ class Database:
     @staticmethod
     def _migrate(connection: sqlite3.Connection) -> None:
         """Add columns introduced after the first schema without losing data."""
-        existing = {
-            row["name"]
-            for row in connection.execute("PRAGMA table_info(simulacoes)").fetchall()
-        }
+        existing = {row["name"] for row in connection.execute("PRAGMA table_info(simulacoes)").fetchall()}
         if "legenda" not in existing:
             connection.execute("ALTER TABLE simulacoes ADD COLUMN legenda TEXT")
         if "contexto_oferta" not in existing:
@@ -128,18 +127,29 @@ class Database:
                 ) VALUES (?, 'processando', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
-                    simulacao_id, uf, idade, renda_sm, escolaridade, sexo, legenda,
-                    contexto_oferta, seed, int(audit_medoids), imagem_path,
-                    imagem_sha256, imagem_mime, imagem_bytes, now, now,
+                    simulacao_id,
+                    uf,
+                    idade,
+                    renda_sm,
+                    escolaridade,
+                    sexo,
+                    legenda,
+                    contexto_oferta,
+                    seed,
+                    int(audit_medoids),
+                    imagem_path,
+                    imagem_sha256,
+                    imagem_mime,
+                    imagem_bytes,
+                    now,
+                    now,
                 ),
             )
         return self.get(simulacao_id)  # type: ignore[return-value]
 
     def get(self, simulacao_id: str) -> dict[str, Any] | None:
         with self._connection() as connection:
-            row = connection.execute(
-                "SELECT * FROM simulacoes WHERE id = ?", (simulacao_id,)
-            ).fetchone()
+            row = connection.execute("SELECT * FROM simulacoes WHERE id = ?", (simulacao_id,)).fetchone()
         if row is None:
             return None
         item = dict(row)
@@ -181,24 +191,38 @@ class Database:
         now = _now()
         rows: list[tuple] = []
         for call in result.get("chamadas", []):
-            rows.append((
-                simulacao_id, "producao", call.get("arquetipo"),
-                call.get("rodada"), None, call.get("status", "erro"),
-                int(call.get("tentativas", 0)), int(call.get("latencia_ms", 0)),
-                call.get("erro"), now,
-            ))
+            rows.append(
+                (
+                    simulacao_id,
+                    "producao",
+                    call.get("arquetipo"),
+                    call.get("rodada"),
+                    None,
+                    call.get("status", "erro"),
+                    int(call.get("tentativas", 0)),
+                    int(call.get("latencia_ms", 0)),
+                    call.get("erro"),
+                    now,
+                )
+            )
         audit = result.get("auditoria_medoides") or {}
         for call in audit.get("chamadas", []):
-            rows.append((
-                simulacao_id, "medoide", call.get("arquetipo"),
-                None, call.get("medoid_id"), call.get("status", "erro"),
-                int(call.get("tentativas", 0)), int(call.get("latencia_ms", 0)),
-                call.get("erro"), now,
-            ))
-        with self._connection() as connection:
-            connection.execute(
-                "DELETE FROM chamadas_llm WHERE simulacao_id = ?", (simulacao_id,)
+            rows.append(
+                (
+                    simulacao_id,
+                    "medoide",
+                    call.get("arquetipo"),
+                    None,
+                    call.get("medoid_id"),
+                    call.get("status", "erro"),
+                    int(call.get("tentativas", 0)),
+                    int(call.get("latencia_ms", 0)),
+                    call.get("erro"),
+                    now,
+                )
             )
+        with self._connection() as connection:
+            connection.execute("DELETE FROM chamadas_llm WHERE simulacao_id = ?", (simulacao_id,))
             if rows:
                 connection.executemany(
                     """

@@ -16,7 +16,7 @@ A plateia não é um chute. O motor combina dados oficiais do IBGE — Censo 202
 
 - **Um diagnóstico antes da mídia:** nota de risco, semáforo e leitura de confiança.
 - **Objeções priorizadas:** o que trava a decisão de compra em cada barreira: confiança, valor e clareza.
-- **Um plano de ajuste:** mudanças concretas de hierarquia, prova, preço, CTA e oferta.
+- **Um plano de ajuste:** mudanças concretas de clareza, prova, preço, ação e oferta.
 - **Contexto do público:** quem é a plateia simulada, de onde vêm os dados e qual é o limite da estimativa.
 
 ### Para quem
@@ -97,6 +97,9 @@ A aplicação lê os artefatos de `data/dvry/`, calcula a amostra do recorte, ch
 ### Como rodar
 
 ```bash
+# 0. instalar ambiente e ferramentas de desenvolvimento
+uv sync --group dev
+
 # 1. gerar as tabelas base
 .venv/bin/python src/build_engine.py
 
@@ -112,8 +115,11 @@ PYTHONPATH=src .venv/bin/python -m api donors --uf PE --seed dev
 # 4. rodar o gate de dados
 PYTHONPATH=src .venv/bin/python -m pipeline gate
 
-# 5. rodar os testes
-PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v
+# 5. rodar testes, lint e cobertura
+PYTHONPATH=src .venv/bin/pytest -q -W error
+.venv/bin/ruff check .
+.venv/bin/ruff format --check .
+PYTHONPATH=src .venv/bin/pytest -q --cov --cov-report=term-missing
 ```
 
 ### API

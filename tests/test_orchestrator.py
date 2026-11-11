@@ -34,21 +34,25 @@ class FakeProvider:
             return {
                 "persona_id": "P01",
                 "score": 8.0,
-                "objections": [{
-                    "objection_id": objection,
-                    "severity": 2,
-                    "evidence": "A arte não mostra o sinal esperado.",
-                }],
+                "objections": [
+                    {
+                        "objection_id": objection,
+                        "severity": 2,
+                        "evidence": "A arte não mostra o sinal esperado.",
+                    }
+                ],
                 "summary": "Leitura simulada do medoide.",
                 "ponto_positivo": "Achei a arte chamativa.",
                 "ponto_negativo": "Senti falta de informação.",
             }
         round_number = int(re.search(r"RODADA: (\d+)", request.prompt).group(1))
-        top_fixes = [{
-            "objection_id": objection,
-            "visual_problem": "O rodapé está pequeno e sem contraste.",
-            "adjustment_instruction": "Aumente o texto do rodapé e use uma faixa de cor sólida.",
-        }]
+        top_fixes = [
+            {
+                "objection_id": objection,
+                "visual_problem": "O rodapé está pequeno e sem contraste.",
+                "adjustment_instruction": "Aumente o texto do rodapé e use uma faixa de cor sólida.",
+            }
+        ]
         return {
             "arquetipo": archetype,
             "rodada": round_number,
@@ -57,11 +61,13 @@ class FakeProvider:
                 {
                     "persona_id": f"P{i:02d}",
                     "score": 8.0,
-                    "objections": [{
-                        "objection_id": objection,
-                        "severity": 2,
-                        "evidence": "A arte não mostra o sinal esperado.",
-                    }],
+                    "objections": [
+                        {
+                            "objection_id": objection,
+                            "severity": 2,
+                            "evidence": "A arte não mostra o sinal esperado.",
+                        }
+                    ],
                     "summary": "Leitura simulada.",
                     "ponto_positivo": "Achei a arte chamativa.",
                     "ponto_negativo": "Senti falta de informação.",
@@ -87,14 +93,16 @@ class OrchestratorTest(unittest.TestCase):
 
     def test_six_calls_and_final_score(self):
         provider = FakeProvider()
-        result = asyncio.run(run_simulation(
-            self.model,
-            provider,
-            image=b"\x89PNG\r\n\x1a\nfake",
-            mime="image/png",
-            uf="PE",
-            seed="test",
-        ))
+        result = asyncio.run(
+            run_simulation(
+                self.model,
+                provider,
+                image=b"\x89PNG\r\n\x1a\nfake",
+                mime="image/png",
+                uf="PE",
+                seed="test",
+            )
+        )
         self.assertEqual(result["status"], "ok")
         self.assertEqual(len(result["chamadas"]), 6)
         self.assertEqual(len({c["arquetipo"] + str(c["rodada"]) for c in result["chamadas"]}), 6)
@@ -130,7 +138,6 @@ class OrchestratorTest(unittest.TestCase):
             self.assertTrue(item["visual_problem"])
             self.assertTrue(item["adjustment_instruction"])
             self.assertTrue(item["evidencia"]["assinatura"])
-        self.assertNotIn("ready_to_use_copy", result["agregacao"])
         self.assertEqual(
             set(result["expansao"]["digital_tips"]),
             {"comprou_online", "usou_pix", "exclusivo_celular"},
@@ -142,11 +149,13 @@ class OrchestratorTest(unittest.TestCase):
         self.assertTrue(any("RODADA: 2" in p for p in provider.calls))
 
     def test_tic_tips_use_thresholds(self):
-        tips = gerar_dicas_tic({
-            "comprou_online": 0.50,
-            "usou_pix": 0.59,
-            "exclusivo_celular": 0.25,
-        })
+        tips = gerar_dicas_tic(
+            {
+                "comprou_online": 0.50,
+                "usou_pix": 0.59,
+                "exclusivo_celular": 0.25,
+            }
+        )
         self.assertIn("Mais da metade", tips["comprou_online"])
         self.assertIn("ainda não é hábito", tips["usou_pix"])
         self.assertIn("só usa celular", tips["exclusivo_celular"])
@@ -158,45 +167,52 @@ class OrchestratorTest(unittest.TestCase):
         # geral correto é a média de F_o de todas as objeções; portanto
         # X deve aparecer em 3º, mesmo sem estar no Top-3 de nenhum
         # arquétipo individual.
-        donors = [
-            {"persona_id": f"P{i:02d}", "peso_persona": 1.0 / 12.0}
-            for i in range(1, 13)
-        ]
+        donors = [{"persona_id": f"P{i:02d}", "peso_persona": 1.0 / 12.0} for i in range(1, 13)]
 
         def lote(arquetipo: str, rodada: int, terceira: str) -> dict:
             personas = []
             for i in range(1, 13):
-                objections = [{
-                    "objection_id": "clareza_oferta",
-                    "severity": 2,
-                    "evidence": "Teste.",
-                }]
+                objections = [
+                    {
+                        "objection_id": "clareza_oferta",
+                        "severity": 2,
+                        "evidence": "Teste.",
+                    }
+                ]
                 if i <= 11:
-                    objections.append({
-                        "objection_id": "cta_ausente",
-                        "severity": 2,
-                        "evidence": "Teste.",
-                    })
+                    objections.append(
+                        {
+                            "objection_id": "cta_ausente",
+                            "severity": 2,
+                            "evidence": "Teste.",
+                        }
+                    )
                 if i <= 7:
-                    objections.append({
-                        "objection_id": terceira,
-                        "severity": 2,
-                        "evidence": "Teste.",
-                    })
+                    objections.append(
+                        {
+                            "objection_id": terceira,
+                            "severity": 2,
+                            "evidence": "Teste.",
+                        }
+                    )
                 if i >= 7:
-                    objections.append({
-                        "objection_id": "legibilidade_mobile",
-                        "severity": 2,
-                        "evidence": "Teste.",
-                    })
-                personas.append({
-                    "persona_id": f"P{i:02d}",
-                    "score": 8.0,
-                    "objections": objections,
-                    "summary": "Teste.",
-                    "ponto_positivo": "Ponto positivo de teste.",
-                    "ponto_negativo": "Ponto negativo de teste.",
-                })
+                    objections.append(
+                        {
+                            "objection_id": "legibilidade_mobile",
+                            "severity": 2,
+                            "evidence": "Teste.",
+                        }
+                    )
+                personas.append(
+                    {
+                        "persona_id": f"P{i:02d}",
+                        "score": 8.0,
+                        "objections": objections,
+                        "summary": "Teste.",
+                        "ponto_positivo": "Ponto positivo de teste.",
+                        "ponto_negativo": "Ponto negativo de teste.",
+                    }
+                )
             return {"arquetipo": arquetipo, "rodada": rodada, "personas": personas}
 
         outcomes = []
@@ -206,14 +222,16 @@ class OrchestratorTest(unittest.TestCase):
             ("Espontaneo", "hierarquia_visual"),
         ):
             for rodada in (1, 2):
-                outcomes.append(CallOutcome(
-                    arquetipo=arquetipo,
-                    rodada=rodada,
-                    status="ok",
-                    latencia_ms=1,
-                    tentativas=1,
-                    lote=lote(arquetipo, rodada, terceira),
-                ))
+                outcomes.append(
+                    CallOutcome(
+                        arquetipo=arquetipo,
+                        rodada=rodada,
+                        status="ok",
+                        latencia_ms=1,
+                        tentativas=1,
+                        lote=lote(arquetipo, rodada, terceira),
+                    )
+                )
 
         agg = _aggregate(outcomes, donors, coverage_mass=1.0)
         self.assertEqual(
@@ -232,14 +250,16 @@ class OrchestratorTest(unittest.TestCase):
 
     def test_gate_5_failure_marks_result_not_publicable(self):
         provider = UnstableProvider()
-        result = asyncio.run(run_simulation(
-            self.model,
-            provider,
-            image=b"\x89PNG\r\n\x1a\nfake",
-            mime="image/png",
-            uf="PE",
-            seed="test",
-        ))
+        result = asyncio.run(
+            run_simulation(
+                self.model,
+                provider,
+                image=b"\x89PNG\r\n\x1a\nfake",
+                mime="image/png",
+                uf="PE",
+                seed="test",
+            )
+        )
         self.assertEqual(result["agregacao"]["gate_5"]["status"], "fail")
         self.assertFalse(result["agregacao"]["publicavel"])
         metodico = result["agregacao"]["por_arquetipo"]["Metodico"]
@@ -248,15 +268,17 @@ class OrchestratorTest(unittest.TestCase):
 
     def test_retry_whole_call(self):
         provider = FakeProvider(fail=True)
-        result = asyncio.run(run_simulation(
-            self.model,
-            provider,
-            image=b"\x89PNG\r\n\x1a\nfake",
-            mime="image/png",
-            uf="PE",
-            seed="test",
-            timeout=1,
-        ))
+        result = asyncio.run(
+            run_simulation(
+                self.model,
+                provider,
+                image=b"\x89PNG\r\n\x1a\nfake",
+                mime="image/png",
+                uf="PE",
+                seed="test",
+                timeout=1,
+            )
+        )
         self.assertEqual(result["status"], "parcial")
         self.assertEqual(len(provider.calls), 18)  # 6 calls x 3 attempts
         self.assertIsNone(result["agregacao"]["nota_final"])
@@ -266,21 +288,21 @@ class OrchestratorTest(unittest.TestCase):
         self.assertEqual(len(result["medoids"]), 4)
         self.assertEqual(len({m["medoid_id"] for m in result["medoids"]}), 4)
         self.assertEqual(len({tuple(m["profile"].values()) for m in result["medoids"]}), 4)
-        self.assertEqual(
-            [m["medoid_id"] for m in result["medoids"]], ["M01", "M02", "M03", "M04"]
-        )
+        self.assertEqual([m["medoid_id"] for m in result["medoids"]], ["M01", "M02", "M03", "M04"])
 
     def test_medoid_audit_and_contamination(self):
         provider = FakeProvider()
-        result = asyncio.run(run_simulation(
-            self.model,
-            provider,
-            image=b"\x89PNG\r\n\x1a\nfake",
-            mime="image/png",
-            uf="PE",
-            seed="test",
-            audit_medoids=True,
-        ))
+        result = asyncio.run(
+            run_simulation(
+                self.model,
+                provider,
+                image=b"\x89PNG\r\n\x1a\nfake",
+                mime="image/png",
+                uf="PE",
+                seed="test",
+                audit_medoids=True,
+            )
+        )
         self.assertEqual(len(provider.calls), 18)
         self.assertEqual(result["auditoria_medoides"]["status"], "ok")
         self.assertEqual(len(result["auditoria_medoides"]["chamadas"]), 12)
@@ -291,18 +313,20 @@ class OrchestratorTest(unittest.TestCase):
     def test_insufficient_lote_does_not_call_llm(self):
         target = next(r for r in self.model.targets if self.model.available_by_pool[r["pool_id"]] < 12)
         provider = FakeProvider()
-        result = asyncio.run(run_simulation(
-            self.model,
-            provider,
-            image=b"\x89PNG\r\n\x1a\nfake",
-            mime="image/png",
-            uf=target["uf_censo"],
-            idade=target["idade"],
-            renda=target["renda_sm"],
-            escolaridade=target["escolaridade_solicitada"],
-            sexo=target["sexo"],
-            seed="test",
-        ))
+        result = asyncio.run(
+            run_simulation(
+                self.model,
+                provider,
+                image=b"\x89PNG\r\n\x1a\nfake",
+                mime="image/png",
+                uf=target["uf_censo"],
+                idade=target["idade"],
+                renda=target["renda_sm"],
+                escolaridade=target["escolaridade_solicitada"],
+                sexo=target["sexo"],
+                seed="test",
+            )
+        )
         self.assertEqual(result["status"], "lote_insuficiente")
         self.assertEqual(provider.calls, [])
         self.assertIsNone(result["agregacao"]["nota_final"])

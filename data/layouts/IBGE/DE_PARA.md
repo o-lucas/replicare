@@ -26,7 +26,7 @@ data/
 - `F0220 = 5` e `F0150 = 11` nao existem no layout/dicionario; rotulos provisorios: `Codigo 5 (sem rotulo no layout)` e `Codigo 11 (sem rotulo no layout)`.
 - Nenhuma coluna derivada (sem faixas de renda, classe social, sigla de UF etc.).
 
-Total: 261 variaveis originais, 95 flags, 217 colunas de texto e 1171 rotulos.
+Total: 259 variaveis originais, 95 flags, 217 colunas de texto e 1171 rotulos.
 
 ## Consulta rapida
 

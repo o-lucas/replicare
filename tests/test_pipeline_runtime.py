@@ -4,14 +4,20 @@ import json
 import unittest
 from pathlib import Path
 
-from pipeline.build import discover_paths
-from pipeline.gate import gate_report
 from api.artifacts import (
     INDICADORES_BINARIOS,
     estimate,
     load_artifacts,
     metadata,
 )
+from api.model import (
+    age_options,
+    confidence_level,
+    income_options,
+    school_options,
+)
+from pipeline.build import discover_paths
+from pipeline.gate import gate_report
 
 
 class EngineArtifactsTest(unittest.TestCase):
@@ -30,13 +36,17 @@ class EngineArtifactsTest(unittest.TestCase):
         self.assertEqual(sum(1 for p in nonempty if not p["passa_gate"]), 82)
         empty = {
             (p["regiao_tic"], p["sexo"], p["idade"], p["renda_sm"], p["escolaridade_pool"])
-            for p in self.art.pools if int(p["n"]) == 0
+            for p in self.art.pools
+            if int(p["n"]) == 0
         }
-        self.assertEqual(empty, {
-            ("N", "F", "30-44", "mais_3", "Baixa"),
-            ("NE", "F", "18-29", "mais_3", "Baixa"),
-            ("S", "F", "18-29", "mais_3", "Baixa"),
-        })
+        self.assertEqual(
+            empty,
+            {
+                ("N", "F", "30-44", "mais_3", "Baixa"),
+                ("NE", "F", "18-29", "mais_3", "Baixa"),
+                ("S", "F", "18-29", "mais_3", "Baixa"),
+            },
+        )
 
     def test_target_cells(self):
         self.assertEqual(len(self.art.targets), 1944)
@@ -44,6 +54,8 @@ class EngineArtifactsTest(unittest.TestCase):
         self.assertTrue(all(float(r["w_censo"]) > 0 for r in self.art.targets))
         self.assertEqual(sum(1 for r in self.art.targets if r["resolucao"] == "fallback"), 409)
         self.assertEqual(sum(1 for r in self.art.targets if r["resolucao"] == "insuficiente"), 0)
+        # A restrição soft de área fica reservada para a v0.3; a v0.2 não filtra área.
+        self.assertTrue(all(r["area_match"] == "not_applicable" for r in self.art.targets))
 
     def test_pool_catalog_is_consistent(self):
         catalog = {p["pool_id"]: p for p in self.art.catalog}
@@ -58,14 +70,63 @@ class EngineArtifactsTest(unittest.TestCase):
             self.assertGreaterEqual(pool["n_eff"], 0.0)
             for indicator in INDICADORES_BINARIOS:
                 value = pool[f"post_{indicator}"]
+                prior = pool[f"prior_{indicator}"]
                 self.assertGreater(value, 0.0)
                 self.assertLess(value, 1.0)
-                self.assertLessEqual(pool[f"ic_low_{indicator}"], value)
-                self.assertGreaterEqual(pool[f"ic_high_{indicator}"], value)
+                self.assertGreater(prior, 0.0)
+                self.assertLess(prior, 1.0)
+                self.assertLess(pool[f"ic_low_{indicator}"], value)
+                self.assertGreater(pool[f"ic_high_{indicator}"], value)
                 self.assertGreaterEqual(pool[f"ic_low_{indicator}"], 0.0)
                 self.assertLessEqual(pool[f"ic_high_{indicator}"], 1.0)
         self.assertTrue(all(0.0 <= p["media_habilidades"] <= 1.0 for p in self.art.pool_indicators))
 
+    def test_fallback_order(self):
+        self.assertEqual(
+            [item[0] for item in school_options("Media")],
+            ["escolaridade_adjacente", "escolaridade_adjacente", "todas_escolaridades"],
+        )
+        self.assertEqual(
+            [item[0] for item in income_options("1_3")],
+            ["renda_adjacente", "todas_rendas"],
+        )
+        self.assertEqual(
+            [item[0] for item in age_options("30-44")],
+            ["idade_adjacente_1", "idade_adjacente_2"],
+        )
+
+    def test_weight_invariants(self):
+        rows = self.art.select_cells("PE")
+        total_censo = sum(float(row["w_censo"]) for row in rows)
+        self.assertAlmostEqual(sum(float(row["w_censo"]) / total_censo for row in rows), 1.0)
+
+        result = self.art.select_donors("PE", seed="weight-invariants")
+        self.assertAlmostEqual(
+            sum(d["peso_persona"] for d in result["donors"]),
+            result["coverage_mass"],
+        )
+        for donor in result["donors"]:
+            self.assertEqual(donor["peso_original"], donor["peso_amostral"])
+            self.assertEqual(donor["peso_mistura"], donor["pool_weight"])
+        for pool_id in {d["pool_id"] for d in result["donors"]}:
+            pool_donors = self.art.donors_for_pool(pool_id)
+            total = sum(float(d["peso_amostral"]) for d in pool_donors)
+            self.assertAlmostEqual(sum(float(d["peso_amostral"]) / total for d in pool_donors), 1.0)
+
+    def test_confidence_level_edges(self):
+        self.assertEqual(confidence_level(0, 5.0, 15.0, 0.15), "verde")
+        self.assertEqual(confidence_level(0, 5.0, 14.999, 0.15), "amarelo")
+        self.assertEqual(confidence_level(0, 5.0, 20.0, 0.1501), "amarelo")
+        self.assertEqual(confidence_level(0, 4.999, 20.0, 0.10), "vermelho")
+        self.assertEqual(confidence_level(1, 20.0, 20.0, 0.10), "vermelho")
+        self.assertEqual(confidence_level(0, 20.0, 20.0, 0.3501), "vermelho")
+        self.assertEqual(confidence_level(0, 20.0, 20.0, 0.35), "amarelo")
+
+    def test_no_deprecated_artifacts(self):
+        names = {path.name for path in self.paths.output_dir.iterdir()}
+        self.assertNotIn("p_post.parquet", names)
+        self.assertNotIn("pool_indicadores.parquet", names)
+        self.assertNotIn("amostra_pools.parquet", names)
 
     def test_donor_table(self):
         self.assertEqual(len(self.art.donors), 21356)
@@ -127,8 +188,12 @@ class EngineArtifactsTest(unittest.TestCase):
 
     def test_metadata_single_cell(self):
         meta = metadata(
-            self.art, "PE", idade="30-44", renda="1_3",
-            escolaridade="Media", sexo="F",
+            self.art,
+            "PE",
+            idade="30-44",
+            renda="1_3",
+            escolaridade="Media",
+            sexo="F",
         )
         self.assertEqual(meta["n_cells_total"], 1)
         self.assertEqual(meta["llm_coverage_mass"], 1.0)

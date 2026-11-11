@@ -65,15 +65,6 @@ const ACTIONS = {
   adequacao_publico: 'Ajuste a linguagem e a referência para o público escolhido.',
 };
 
-const EVENT_LABELS = {
-  preco_ausente: 'Preço e condições do ingresso',
-  confianca_institucional: 'Confiança na organização',
-  identidade_legal: 'Produtora e organização',
-  garantia: 'Regras do ingresso',
-  prova_social: 'Prova de público',
-  atendimento: 'Contato da produção',
-};
-
 const EVENT_DESCRIPTIONS = {
   preco_ausente: 'Falta informar preço, meia-entrada, lote ou condição de compra.',
   confianca_institucional: 'Faltam sinais de organização, casa de shows ou tiqueteira oficial.',
@@ -294,10 +285,8 @@ function objectionDescription(item, contexto) {
   return item.descricao;
 }
 
-function labelFor(id, contexto) {
-  if (MEI_LABELS[id]) return MEI_LABELS[id];
-  if (isEventContext(contexto) && EVENT_LABELS[id]) return EVENT_LABELS[id];
-  return id;
+function labelFor(id) {
+  return MEI_LABELS[id] || id;
 }
 
 function renderTop3(items, contexto) {
@@ -315,7 +304,7 @@ function renderTop3(items, contexto) {
     const conditional = frequencia > 0 ? Number(item.severidade || 0) / frequencia : 0;
     const severity = conditional >= 2.5 ? 'alta' : (conditional >= 1.5 ? 'media' : 'baixa');
     const severityLabel = severity === 'alta' ? 'Alta' : (severity === 'media' ? 'Média' : 'Baixa');
-    const title = item.titulo || labelFor(item.objection_id, contexto);
+    const title = item.titulo || labelFor(item.objection_id);
     const main = el('div', 'fix-step-main');
     main.appendChild(el('h4', 'fix-step-title', title));
     main.appendChild(el('span', `severity ${severity}`, `${severityLabel} gravidade · Citado por ${pct(frequencia)}`));
@@ -414,7 +403,7 @@ function renderCriteriaTable(map, positivos, destaques, contexto) {
     if (top3.length) {
       const list = el('ul', 'barreira-lista');
       for (const item of top3) {
-        list.appendChild(el('li', null, item.titulo || labelFor(item.objection_id, contexto)));
+        list.appendChild(el('li', null, item.titulo || labelFor(item.objection_id)));
       }
       badCell.appendChild(list);
     } else {

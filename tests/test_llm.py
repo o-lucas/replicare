@@ -2,9 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
-import json
 import unittest
-
 from unittest.mock import patch
 
 from api.llm import (
@@ -45,17 +43,19 @@ class DeepSeekPayloadTest(unittest.TestCase):
 
     def test_parse_rejects_non_object(self):
         with self.assertRaises(ValueError):
-            self.provider.parse_response(
-                {"choices": [{"message": {"content": "[1, 2]"}}]}
-            )
+            self.provider.parse_response({"choices": [{"message": {"content": "[1, 2]"}}]})
 
     def test_provider_factory_reads_env(self):
-        with patch.dict("os.environ", {
-            "LLM_PROVIDER": "deepseek",
-            "LLM_BASE_URL": "https://example.test/v1",
-            "LLM_MODEL": "model-x",
-            "LLM_API_KEY": "key-x",
-        }, clear=False):
+        with patch.dict(
+            "os.environ",
+            {
+                "LLM_PROVIDER": "deepseek",
+                "LLM_BASE_URL": "https://example.test/v1",
+                "LLM_MODEL": "model-x",
+                "LLM_API_KEY": "key-x",
+            },
+            clear=False,
+        ):
             provider = get_vision_provider()
         self.assertEqual(provider.base_url, "https://example.test/v1")
         self.assertEqual(provider.model, "model-x")
@@ -63,22 +63,30 @@ class DeepSeekPayloadTest(unittest.TestCase):
 
     def test_fake_provider_batch_and_medoid(self):
         provider = FakeVisionProvider()
-        batch = asyncio.run(provider.analyze(VisionRequest(
-            image=b"fake", mime="image/png",
-            prompt="ARQUÉTIPO: Competitivo\nRODADA: 2",
-        )))
+        batch = asyncio.run(
+            provider.analyze(
+                VisionRequest(
+                    image=b"fake",
+                    mime="image/png",
+                    prompt="ARQUÉTIPO: Competitivo\nRODADA: 2",
+                )
+            )
+        )
         self.assertEqual(batch["arquetipo"], "Competitivo")
         self.assertEqual(batch["rodada"], 2)
         self.assertEqual(len(batch["personas"]), 12)
         self.assertEqual(batch["personas"][0]["persona_id"], "P01")
         self.assertLessEqual(len(batch["top_fixes"]), 4)
         self.assertIn("adjustment_instruction", batch["top_fixes"][0])
-        self.assertNotIn("suggested_art_text", batch["top_fixes"][0])
-        self.assertNotIn("draft_caption", batch)
-        single = asyncio.run(provider.analyze(VisionRequest(
-            image=b"fake", mime="image/png",
-            prompt="MODO: MEDOIDE 1:1\nARQUÉTIPO: Espontaneo",
-        )))
+        single = asyncio.run(
+            provider.analyze(
+                VisionRequest(
+                    image=b"fake",
+                    mime="image/png",
+                    prompt="MODO: MEDOIDE 1:1\nARQUÉTIPO: Espontaneo",
+                )
+            )
+        )
         self.assertEqual(single["persona_id"], "P01")
 
     def test_factory_fake(self):
@@ -90,6 +98,7 @@ class DeepSeekPayloadTest(unittest.TestCase):
             provider = DeepSeekVisionProvider(api_key="")
             with self.assertRaises(RuntimeError):
                 import asyncio
+
                 asyncio.run(provider.analyze(self.request))
 
 

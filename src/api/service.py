@@ -1,4 +1,5 @@
 """Background simulation job: load upload, run the LLM batch, persist result."""
+
 from __future__ import annotations
 
 import asyncio
@@ -60,7 +61,8 @@ async def executar_simulacao(
             ]
             await asyncio.to_thread(db.replace_calls, simulacao_id, result)
             await asyncio.to_thread(
-                db.fail, simulacao_id,
+                db.fail,
+                simulacao_id,
                 "Nenhuma chamada LLM válida: " + "; ".join(failures[:3]),
             )
             return
@@ -71,7 +73,4 @@ async def executar_simulacao(
         raise
     except Exception as exc:
         logger.exception("falha na simulação %s", simulacao_id)
-        await asyncio.to_thread(
-            db.fail, simulacao_id, f"{type(exc).__name__}: {exc}"
-        )
-
+        await asyncio.to_thread(db.fail, simulacao_id, f"{type(exc).__name__}: {exc}")

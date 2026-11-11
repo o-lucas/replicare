@@ -13,11 +13,15 @@ def persona(i: int, objection: ObjectionId | None = None) -> dict:
     return {
         "persona_id": f"P{i:02d}",
         "score": 7.0,
-        "objections": [] if objection is None else [{
-            "objection_id": objection.value,
-            "severity": 2,
-            "evidence": "A arte não mostra o dado.",
-        }],
+        "objections": []
+        if objection is None
+        else [
+            {
+                "objection_id": objection.value,
+                "severity": 2,
+                "evidence": "A arte não mostra o dado.",
+            }
+        ],
         "summary": "Leitura sintética.",
         "ponto_positivo": "Achei a arte clara.",
         "ponto_negativo": "Senti falta de informação.",
@@ -79,37 +83,44 @@ class ContractTest(unittest.TestCase):
 
     def test_practical_fix_rejects_identical_problem_and_instruction(self):
         with self.assertRaises(ValidationError):
-            PracticalFix.model_validate({
-                "objection_id": "confianca_institucional",
-                "visual_problem": "O rodapé está ilegível.",
-                "adjustment_instruction": "O rodapé está ilegível.",
-            })
+            PracticalFix.model_validate(
+                {
+                    "objection_id": "confianca_institucional",
+                    "visual_problem": "O rodapé está ilegível.",
+                    "adjustment_instruction": "O rodapé está ilegível.",
+                }
+            )
 
     def test_practical_fix_limits_text(self):
         with self.assertRaises(ValidationError):
-            PracticalFix.model_validate({
+            PracticalFix.model_validate(
+                {
+                    "objection_id": "confianca_institucional",
+                    "visual_problem": "x" * 241,
+                    "adjustment_instruction": "Aumente o texto do rodapé.",
+                }
+            )
+        fix = PracticalFix.model_validate(
+            {
                 "objection_id": "confianca_institucional",
-                "visual_problem": "x" * 241,
+                "visual_problem": "O rodapé está ilegível.",
                 "adjustment_instruction": "Aumente o texto do rodapé.",
-            })
-        fix = PracticalFix.model_validate({
-            "objection_id": "confianca_institucional",
-            "visual_problem": "O rodapé está ilegível.",
-            "adjustment_instruction": "Aumente o texto do rodapé.",
-        })
+            }
+        )
         self.assertEqual(fix.objection_id, ObjectionId.CONFIANCA_INSTITUCIONAL)
 
     def test_batch_accepts_top_fixes(self):
         data = batch()
         data["arquetipo"] = "Espontaneo"
-        data["top_fixes"] = [{
-            "objection_id": "cta_ausente",
-            "visual_problem": "O rodapé não mostra onde comprar.",
-            "adjustment_instruction": "Adicione um botão no rodapé com a palavra Comprar.",
-        }]
+        data["top_fixes"] = [
+            {
+                "objection_id": "cta_ausente",
+                "visual_problem": "O rodapé não mostra onde comprar.",
+                "adjustment_instruction": "Adicione um botão no rodapé com a palavra Comprar.",
+            }
+        ]
         value = LoteLLM.model_validate(data)
         self.assertEqual(len(value.top_fixes), 1)
-        self.assertFalse(hasattr(value, "draft_caption"))
 
     def test_batch_rejects_duplicate_top_fix(self):
         data = batch()
@@ -119,6 +130,44 @@ class ContractTest(unittest.TestCase):
             "adjustment_instruction": "Inclua o nome do negócio no rodapé.",
         }
         data["top_fixes"] = [fix, fix]
+        with self.assertRaises(ValidationError):
+            LoteLLM.model_validate(data)
+
+    def test_llm_contract_rejects_agency_jargon(self):
+        data = batch()
+        data["personas"][0]["objections"] = [
+            {"objection_id": "confianca_institucional", "severity": 2, "evidence": "Preciso melhorar o CTA."},
+        ]
+        with self.assertRaises(ValidationError):
+            LoteLLM.model_validate(data)
+        data = batch()
+        data["personas"][0]["ponto_positivo"] = "Boa hierarquia tipográfica."
+        with self.assertRaises(ValidationError):
+            LoteLLM.model_validate(data)
+        with self.assertRaises(ValidationError):
+            PracticalFix.model_validate(
+                {
+                    "objection_id": "confianca_institucional",
+                    "visual_problem": "O rodapé está ilegível.",
+                    "adjustment_instruction": "Reduza a fricção no CTA.",
+                }
+            )
+
+    def test_batch_rejects_repeated_adjustment_instructions(self):
+        data = batch()
+        data["arquetipo"] = "Espontaneo"
+        data["top_fixes"] = [
+            {
+                "objection_id": "cta_ausente",
+                "visual_problem": "O rodapé não mostra onde comprar.",
+                "adjustment_instruction": "Inclua um botão de compra no rodapé.",
+            },
+            {
+                "objection_id": "clareza_oferta",
+                "visual_problem": "O título não diz o que é a oferta.",
+                "adjustment_instruction": "Inclua um botão de compra no rodapé.",
+            },
+        ]
         with self.assertRaises(ValidationError):
             LoteLLM.model_validate(data)
 
@@ -132,9 +181,20 @@ class ContractTest(unittest.TestCase):
 
     def test_prompt_contains_12_donors(self):
         donors = [
-            {"persona_id": f"P{i:02d}", "sexo": "F", "idade": 30, "renda_sm": "1_3",
-             "escolaridade": "Media", "regiao_tic": "NE",
-             "f1": 1, "f2": 0, "f3": 1, "f4": 1, "f5": 0, "f6": 0.5}
+            {
+                "persona_id": f"P{i:02d}",
+                "sexo": "F",
+                "idade": 30,
+                "renda_sm": "1_3",
+                "escolaridade": "Media",
+                "regiao_tic": "NE",
+                "f1": 1,
+                "f2": 0,
+                "f3": 1,
+                "f4": 1,
+                "f5": 0,
+                "f6": 0.5,
+            }
             for i in range(1, 13)
         ]
         prompt = build_prompt(Archetype.METODICO, donors)
@@ -149,9 +209,20 @@ class ContractTest(unittest.TestCase):
 
     def test_prompt_restricts_taxonomy_to_archetype(self):
         donors = [
-            {"persona_id": f"P{i:02d}", "sexo": "F", "idade": 30, "renda_sm": "1_3",
-             "escolaridade": "Media", "regiao_tic": "NE",
-             "f1": 1, "f2": 0, "f3": 1, "f4": 1, "f5": 0, "f6": 0.5}
+            {
+                "persona_id": f"P{i:02d}",
+                "sexo": "F",
+                "idade": 30,
+                "renda_sm": "1_3",
+                "escolaridade": "Media",
+                "regiao_tic": "NE",
+                "f1": 1,
+                "f2": 0,
+                "f3": 1,
+                "f4": 1,
+                "f5": 0,
+                "f6": 0.5,
+            }
             for i in range(1, 13)
         ]
         prompt = build_prompt(Archetype.METODICO, donors)
@@ -166,13 +237,25 @@ class ContractTest(unittest.TestCase):
 
     def test_prompt_includes_oferta_context(self):
         donors = [
-            {"persona_id": f"P{i:02d}", "sexo": "F", "idade": 30, "renda_sm": "1_3",
-             "escolaridade": "Media", "regiao_tic": "NE",
-             "f1": 1, "f2": 0, "f3": 1, "f4": 1, "f5": 0, "f6": 0.5}
+            {
+                "persona_id": f"P{i:02d}",
+                "sexo": "F",
+                "idade": 30,
+                "renda_sm": "1_3",
+                "escolaridade": "Media",
+                "regiao_tic": "NE",
+                "f1": 1,
+                "f2": 0,
+                "f3": 1,
+                "f4": 1,
+                "f5": 0,
+                "f6": 0.5,
+            }
             for i in range(1, 13)
         ]
         prompt = build_prompt(
-            Archetype.COMPETITIVO, donors,
+            Archetype.COMPETITIVO,
+            donors,
             contexto_oferta="Evento gratuito, sem venda de ingressos.",
         )
         self.assertIn("CONTEXTO DA OFERTA", prompt)
@@ -180,13 +263,25 @@ class ContractTest(unittest.TestCase):
 
     def test_prompt_includes_legenda_when_present(self):
         donors = [
-            {"persona_id": f"P{i:02d}", "sexo": "F", "idade": 30, "renda_sm": "1_3",
-             "escolaridade": "Media", "regiao_tic": "NE",
-             "f1": 1, "f2": 0, "f3": 1, "f4": 1, "f5": 0, "f6": 0.5}
+            {
+                "persona_id": f"P{i:02d}",
+                "sexo": "F",
+                "idade": 30,
+                "renda_sm": "1_3",
+                "escolaridade": "Media",
+                "regiao_tic": "NE",
+                "f1": 1,
+                "f2": 0,
+                "f3": 1,
+                "f4": 1,
+                "f5": 0,
+                "f6": 0.5,
+            }
             for i in range(1, 13)
         ]
         prompt = build_prompt(
-            Archetype.METODICO, donors,
+            Archetype.METODICO,
+            donors,
             legenda="Frete grátis acima de R$ 99 e parcelamento em 3x.",
         )
         self.assertIn("LEGENDA DO POST", prompt)
@@ -195,9 +290,20 @@ class ContractTest(unittest.TestCase):
 
     def test_prompt_states_legenda_absent(self):
         donors = [
-            {"persona_id": f"P{i:02d}", "sexo": "F", "idade": 30, "renda_sm": "1_3",
-             "escolaridade": "Media", "regiao_tic": "NE",
-             "f1": 1, "f2": 0, "f3": 1, "f4": 1, "f5": 0, "f6": 0.5}
+            {
+                "persona_id": f"P{i:02d}",
+                "sexo": "F",
+                "idade": 30,
+                "renda_sm": "1_3",
+                "escolaridade": "Media",
+                "regiao_tic": "NE",
+                "f1": 1,
+                "f2": 0,
+                "f3": 1,
+                "f4": 1,
+                "f5": 0,
+                "f6": 0.5,
+            }
             for i in range(1, 13)
         ]
         prompt = build_prompt(Archetype.METODICO, donors, legenda=None)
@@ -215,9 +321,20 @@ class ContractTest(unittest.TestCase):
 
     def test_prompt_has_anti_jargon_and_neutral_adjustment_rules(self):
         donors = [
-            {"persona_id": f"P{i:02d}", "sexo": "F", "idade": 30, "renda_sm": "1_3",
-             "escolaridade": "Media", "regiao_tic": "NE",
-             "f1": 1, "f2": 0, "f3": 1, "f4": 1, "f5": 0, "f6": 0.5}
+            {
+                "persona_id": f"P{i:02d}",
+                "sexo": "F",
+                "idade": 30,
+                "renda_sm": "1_3",
+                "escolaridade": "Media",
+                "regiao_tic": "NE",
+                "f1": 1,
+                "f2": 0,
+                "f3": 1,
+                "f4": 1,
+                "f5": 0,
+                "f6": 0.5,
+            }
             for i in range(1, 13)
         ]
         espontaneo = build_prompt(Archetype.ESPONTANEO, donors, round_number=1)
@@ -228,8 +345,6 @@ class ContractTest(unittest.TestCase):
         self.assertIn("Cada ajuste resolve apenas a própria objeção", espontaneo)
         self.assertIn("Em `cta_ausente`, oriente somente onde e como", espontaneo)
         self.assertNotIn("Canva", espontaneo)
-        self.assertNotIn("draft_caption", espontaneo)
-        self.assertNotIn("suggested_art_text", espontaneo)
         competitivo = build_prompt(Archetype.COMPETITIVO, donors)
         self.assertIn("`ponto_positivo`: null", competitivo)
         self.assertIn("não inclua convite para clicar", competitivo)

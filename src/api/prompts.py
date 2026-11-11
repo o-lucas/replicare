@@ -1,4 +1,5 @@
 """Prompt templates for the three Eisenberg archetypes."""
+
 from __future__ import annotations
 
 import copy
@@ -11,7 +12,6 @@ from .taxonomy import (
     OBJECTION_DESCRIPTIONS,
     OBJECTION_MEI_TITLES,
 )
-
 
 ARCHETYPE_INSTRUCTIONS: dict[Archetype, str] = {
     Archetype.METODICO: (
@@ -136,7 +136,7 @@ def _contexto_oferta_block(contexto_oferta: str | None) -> str:
         )
     return (
         "CONTEXTO DA OFERTA (informado pelo usuário; use para interpretar a oferta):\n"
-        f"\"\"\"\n{text}\n\"\"\"\n"
+        f'"""\n{text}\n"""\n'
         "Use este contexto para saber se há venda de ingresso, evento gratuito, produto, "
         "serviço etc. Não presuma informações que não estejam na arte ou neste contexto."
     )
@@ -145,13 +145,10 @@ def _contexto_oferta_block(contexto_oferta: str | None) -> str:
 def _legenda_block(legenda: str | None) -> str:
     text = (legenda or "").strip()
     if not text:
-        return (
-            "LEGENDA DO POST: não enviada.\n"
-            "Avalie apenas a arte; não presuma texto que não aparece na imagem."
-        )
+        return "LEGENDA DO POST: não enviada.\nAvalie apenas a arte; não presuma texto que não aparece na imagem."
     return (
         "LEGENDA DO POST (contexto opcional escrito pelo anunciante):\n"
-        f"\"\"\"\n{text}\n\"\"\"\n"
+        f'"""\n{text}\n"""\n'
         "Use a legenda apenas como contexto da oferta e do tom. Ela não substitui a arte: "
         "não presuma elementos visuais que só existem no texto e não invente dados."
     )
@@ -159,8 +156,18 @@ def _legenda_block(legenda: str | None) -> str:
 
 def _donor_block(donor: dict[str, Any]) -> str:
     fields = (
-        "persona_id", "sexo", "idade", "renda_sm", "escolaridade",
-        "regiao_tic", "f1", "f2", "f3", "f4", "f5", "f6",
+        "persona_id",
+        "sexo",
+        "idade",
+        "renda_sm",
+        "escolaridade",
+        "regiao_tic",
+        "f1",
+        "f2",
+        "f3",
+        "f4",
+        "f5",
+        "f6",
     )
     payload = {k: donor.get(k) for k in fields if k in donor}
     faixa = RENDA_FAIXAS.get(str(donor.get("renda_sm", "")))
@@ -182,8 +189,7 @@ def build_prompt(
         raise ValueError("O prompt de lote exige exatamente 12 doadores.")
     allowed_items = ARCHETYPE_OBJECTIONS[archetype.value]
     taxonomy = "\n".join(
-        f"- {item.value}: {OBJECTION_DESCRIPTIONS[item]} "
-        f"(no relatório: {OBJECTION_MEI_TITLES[item]})"
+        f"- {item.value}: {OBJECTION_DESCRIPTIONS[item]} (no relatório: {OBJECTION_MEI_TITLES[item]})"
         for item in allowed_items
     )
     allowed = ", ".join(item.value for item in allowed_items)
@@ -256,10 +262,7 @@ def build_single_prompt(
     """Prompt for a 1:1 medoid audit call."""
     archetype = Archetype(archetype)
     allowed_items = ARCHETYPE_OBJECTIONS[archetype.value]
-    taxonomy = "\n".join(
-        f"- {item.value}: {OBJECTION_DESCRIPTIONS[item]}"
-        for item in allowed_items
-    )
+    taxonomy = "\n".join(f"- {item.value}: {OBJECTION_DESCRIPTIONS[item]}" for item in allowed_items)
     allowed = ", ".join(item.value for item in allowed_items)
     schema = json.dumps(_schema_for_archetype(PersonaResult, archetype), ensure_ascii=False)
     context_text = json.dumps(context or {}, ensure_ascii=False, sort_keys=True)

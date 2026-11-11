@@ -15,11 +15,11 @@ Premissas:
 - 9/99 usam o rotulo exato do layout/dicionario; quando a flag tem 9 sem
   rotulo explicito, usa-se "Nao aplicavel"
 """
+
 from __future__ import annotations
 
 import argparse
 import csv
-import json
 import re
 import zipfile
 from pathlib import Path
@@ -27,7 +27,7 @@ from xml.etree import ElementTree as ET
 
 import duckdb
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw" / "IBGE"
 STAGE = ROOT / "data" / "stage" / "IBGE"
 LAYOUTS = ROOT / "data" / "layouts" / "IBGE"
@@ -48,78 +48,172 @@ REGISTROS = {
 # Nomes amigaveis em portugues. A chave e a variavel original.
 NOMES = {
     # Domicilios
-    "D0010": "regiao", "D0020": "uf", "D0100": "id_domicilio", "D0110": "peso_amostral",
-    "D0120": "situacao_setor", "D0130": "especie_unidade_visitada", "D0140": "situacao_domicilio",
-    "D0150": "numero_moradores", "D0160": "numero_criancas_0_9", "D0170": "sexo_responsavel",
-    "D0180": "faixa_etaria_responsavel", "D0190": "condicao_ocupacao", "D0200": "tipo_domicilio",
-    "D0210": "material_paredes", "D0220": "numero_comodos", "D0230": "numero_comodos_dormitorio",
-    "D0240": "moradores_por_comodo_dormitorio", "D0250": "esgotamento_sanitario",
-    "D0260": "abastecimento_agua", "D0270": "banheiros_uso_exclusivo", "D0280": "banheiros_chuveiro_vaso",
-    "D0290": "acesso_rede_agua", "D0300": "agua_canalizada", "D0310": "destino_lixo",
-    "D0320": "maquina_lavar_roupa", "D0330": "acesso_internet", "D0340": "ocorrencia_obito_morador",
-    "D0350": "rendimento_domiciliar", "D0360": "rendimento_domiciliar_per_capita",
-    "D0370": "total_homens_domicilio", "D0380": "total_mulheres_domicilio",
-    "D0390": "total_moradores_deficiencia", "D0400": "total_adultos_deficiencia",
+    "D0010": "regiao",
+    "D0020": "uf",
+    "D0100": "id_domicilio",
+    "D0110": "peso_amostral",
+    "D0120": "situacao_setor",
+    "D0130": "especie_unidade_visitada",
+    "D0140": "situacao_domicilio",
+    "D0150": "numero_moradores",
+    "D0160": "numero_criancas_0_9",
+    "D0170": "sexo_responsavel",
+    "D0180": "faixa_etaria_responsavel",
+    "D0190": "condicao_ocupacao",
+    "D0200": "tipo_domicilio",
+    "D0210": "material_paredes",
+    "D0220": "numero_comodos",
+    "D0230": "numero_comodos_dormitorio",
+    "D0240": "moradores_por_comodo_dormitorio",
+    "D0250": "esgotamento_sanitario",
+    "D0260": "abastecimento_agua",
+    "D0270": "banheiros_uso_exclusivo",
+    "D0280": "banheiros_chuveiro_vaso",
+    "D0290": "acesso_rede_agua",
+    "D0300": "agua_canalizada",
+    "D0310": "destino_lixo",
+    "D0320": "maquina_lavar_roupa",
+    "D0330": "acesso_internet",
+    "D0340": "ocorrencia_obito_morador",
+    "D0350": "rendimento_domiciliar",
+    "D0370": "total_homens_domicilio",
+    "D0380": "total_mulheres_domicilio",
+    "D0390": "total_moradores_deficiencia",
+    "D0400": "total_adultos_deficiencia",
     "D0410": "total_criancas_deficiencia",
     # Pessoas
-    "P0010": "regiao", "P0020": "uf", "P0100": "id_domicilio", "P0101": "numero_ordem_morador",
-    "P0110": "peso_amostral", "P0115": "numero_ordem_familia", "P0120": "situacao_setor",
-    "P0130": "especie_unidade_visitada", "P0140": "situacao_domicilio", "P0150": "sexo",
-    "P0170": "condicao_no_domicilio", "P0180": "faixa_etaria", "P0200": "forma_declaracao_idade",
-    "P0210": "cor_raca", "P0220": "pessoa_indigena", "P0230": "fala_portugues_domicilio",
-    "P0240": "status_declaracao_etnia", "P0250": "status_declaracao_lingua_indigena",
-    "P0260": "pessoa_quilombola", "P0270": "registro_nascimento", "P0280": "convivencia_conjuge",
-    "P0290": "natureza_uniao", "P0300": "mae_mora_domicilio", "P0310": "pai_mora_domicilio",
-    "P0320": "filhos_homens_nascidos_vivos", "P0330": "filhas_mulheres_nascidas_vivas",
-    "P0340": "filhos_nascidos_vivos", "P0350": "filhos_homens_vivos", "P0360": "filhas_mulheres_vivas",
-    "P0370": "filhos_vivos", "P0380": "faixa_etaria_ultimo_filho",
-    "P0390": "forma_declaracao_idade_ultimo_filho", "P0400": "filho_nascido_12_meses",
-    "P0410": "religiao", "P0420": "deficiencia_visual", "P0430": "deficiencia_auditiva",
-    "P0440": "deficiencia_motora", "P0450": "dificuldade_pegar_objetos",
-    "P0460": "deficiencia_mental_intelectual", "P0470": "indicador_deficiencia",
-    "P0480": "local_nascimento", "P0490": "uf_nascimento", "P0520": "nacionalidade",
-    "P0530": "morou_outro_municipio_pais", "P0540": "ano_fixacao_residencia",
-    "P0550": "tempo_moradia_municipio", "P0560": "local_moradia_anterior",
-    "P0570": "uf_moradia_anterior", "P0600": "local_moradia_5_anos", "P0610": "uf_moradia_5_anos",
-    "P0640": "alfabetizacao", "P0650": "frequencia_escolar", "P0660": "curso_frequentado",
-    "P0670": "ano_curso_frequentado", "P0680": "serie_curso_frequentado",
-    "P0690": "concluiu_outro_superior", "P0700": "curso_mais_elevado",
-    "P0710": "duracao_curso_fundamental", "P0720": "ultimo_ano_concluido",
-    "P0730": "ultima_serie_concluida", "P0740": "concluiu_curso_anterior",
-    "P0760": "nivel_instrucao", "P0770": "nivel_instrucao_2010",
-    "P0780": "frequencia_escolar_adequada_idade", "P0790": "anos_estudo", "P0800": "local_estudo",
-    "P0810": "uf_estudo", "P0840": "trabalho_remunerado_dinheiro",
-    "P0850": "trabalho_remunerado_produtos", "P0860": "bico_atividade_ocasional",
-    "P0870": "trabalho_nao_remunerado_ajuda", "P0880": "afastamento_temporario_trabalho",
-    "P0890": "trabalho_producao_alimentacao", "P0900": "quantidade_trabalhos",
-    "P0910": "pessoa_10_anos_ou_mais", "P0920": "pessoa_14_anos_ou_mais",
-    "P0930": "pessoa_14_anos_forca_trabalho", "P0940": "contribuinte_previdencia",
-    "P0950": "pessoa_14_anos_ocupada", "P0960": "pessoa_10_anos_ocupada",
-    "P0990": "posicao_ocupacao", "P1000": "carteira_trabalho_assinada",
-    "P1010": "registro_cnpj", "P1020": "posicao_ocupacao_detalhada",
-    "P1050": "providencia_conseguir_trabalho", "P1060": "disponibilidade_trabalhar",
-    "P1070": "tipo_rendimento", "P1080": "rendimento_trabalho",
-    "P1090": "recebe_outros_rendimentos", "P1100": "rendimento_outras_fontes",
-    "P1110": "rendimento_total", "P1120": "local_trabalho", "P1130": "uf_trabalho",
-    "P1160": "retorna_trabalho_casa", "P1170": "meio_transporte_trabalho",
-    "P1180": "tempo_deslocamento_trabalho", "P1190": "tempo_deslocamento_minutos",
-    "P1200": "diagnostico_autismo", "P1210": "quem_prestou_informacoes",
+    "P0010": "regiao",
+    "P0020": "uf",
+    "P0100": "id_domicilio",
+    "P0101": "numero_ordem_morador",
+    "P0110": "peso_amostral",
+    "P0115": "numero_ordem_familia",
+    "P0120": "situacao_setor",
+    "P0130": "especie_unidade_visitada",
+    "P0140": "situacao_domicilio",
+    "P0150": "sexo",
+    "P0170": "condicao_no_domicilio",
+    "P0180": "faixa_etaria",
+    "P0200": "forma_declaracao_idade",
+    "P0210": "cor_raca",
+    "P0220": "pessoa_indigena",
+    "P0230": "fala_portugues_domicilio",
+    "P0240": "status_declaracao_etnia",
+    "P0250": "status_declaracao_lingua_indigena",
+    "P0260": "pessoa_quilombola",
+    "P0270": "registro_nascimento",
+    "P0280": "convivencia_conjuge",
+    "P0290": "natureza_uniao",
+    "P0300": "mae_mora_domicilio",
+    "P0310": "pai_mora_domicilio",
+    "P0320": "filhos_homens_nascidos_vivos",
+    "P0330": "filhas_mulheres_nascidas_vivas",
+    "P0340": "filhos_nascidos_vivos",
+    "P0350": "filhos_homens_vivos",
+    "P0360": "filhas_mulheres_vivas",
+    "P0370": "filhos_vivos",
+    "P0380": "faixa_etaria_ultimo_filho",
+    "P0390": "forma_declaracao_idade_ultimo_filho",
+    "P0400": "filho_nascido_12_meses",
+    "P0410": "religiao",
+    "P0420": "deficiencia_visual",
+    "P0430": "deficiencia_auditiva",
+    "P0440": "deficiencia_motora",
+    "P0450": "dificuldade_pegar_objetos",
+    "P0460": "deficiencia_mental_intelectual",
+    "P0470": "indicador_deficiencia",
+    "P0480": "local_nascimento",
+    "P0490": "uf_nascimento",
+    "P0520": "nacionalidade",
+    "P0530": "morou_outro_municipio_pais",
+    "P0540": "ano_fixacao_residencia",
+    "P0550": "tempo_moradia_municipio",
+    "P0560": "local_moradia_anterior",
+    "P0570": "uf_moradia_anterior",
+    "P0600": "local_moradia_5_anos",
+    "P0610": "uf_moradia_5_anos",
+    "P0640": "alfabetizacao",
+    "P0650": "frequencia_escolar",
+    "P0660": "curso_frequentado",
+    "P0670": "ano_curso_frequentado",
+    "P0680": "serie_curso_frequentado",
+    "P0690": "concluiu_outro_superior",
+    "P0700": "curso_mais_elevado",
+    "P0710": "duracao_curso_fundamental",
+    "P0720": "ultimo_ano_concluido",
+    "P0730": "ultima_serie_concluida",
+    "P0740": "concluiu_curso_anterior",
+    "P0760": "nivel_instrucao",
+    "P0770": "nivel_instrucao_2010",
+    "P0780": "frequencia_escolar_adequada_idade",
+    "P0790": "anos_estudo",
+    "P0800": "local_estudo",
+    "P0810": "uf_estudo",
+    "P0840": "trabalho_remunerado_dinheiro",
+    "P0850": "trabalho_remunerado_produtos",
+    "P0860": "bico_atividade_ocasional",
+    "P0870": "trabalho_nao_remunerado_ajuda",
+    "P0880": "afastamento_temporario_trabalho",
+    "P0890": "trabalho_producao_alimentacao",
+    "P0900": "quantidade_trabalhos",
+    "P0910": "pessoa_10_anos_ou_mais",
+    "P0920": "pessoa_14_anos_ou_mais",
+    "P0930": "pessoa_14_anos_forca_trabalho",
+    "P0940": "contribuinte_previdencia",
+    "P0950": "pessoa_14_anos_ocupada",
+    "P0960": "pessoa_10_anos_ocupada",
+    "P0990": "posicao_ocupacao",
+    "P1000": "carteira_trabalho_assinada",
+    "P1010": "registro_cnpj",
+    "P1020": "posicao_ocupacao_detalhada",
+    "P1050": "providencia_conseguir_trabalho",
+    "P1060": "disponibilidade_trabalhar",
+    "P1070": "tipo_rendimento",
+    "P1080": "rendimento_trabalho",
+    "P1090": "recebe_outros_rendimentos",
+    "P1100": "rendimento_outras_fontes",
+    "P1110": "rendimento_total",
+    "P1120": "local_trabalho",
+    "P1130": "uf_trabalho",
+    "P1160": "retorna_trabalho_casa",
+    "P1170": "meio_transporte_trabalho",
+    "P1180": "tempo_deslocamento_trabalho",
+    "P1190": "tempo_deslocamento_minutos",
+    "P1200": "diagnostico_autismo",
+    "P1210": "quem_prestou_informacoes",
     "P1220": "numero_ordem_informante",
     # Familia
-    "F0010": "regiao", "F0020": "uf", "F0100": "id_domicilio", "F0101": "numero_ordem_familia",
-    "F0110": "peso_amostral", "F0120": "situacao_setor", "F0130": "especie_unidade_visitada",
-    "F0140": "situacao_domicilio", "F0150": "identificacao_familia",
-    "F0160": "numero_pessoas_familia", "F0170": "sexo_responsavel_familia",
-    "F0180": "faixa_etaria_responsavel_familia", "F0190": "nivel_instrucao_responsavel_familia",
-    "F0200": "cor_raca_responsavel_familia", "F0210": "tipologia_familia_principal",
+    "F0010": "regiao",
+    "F0020": "uf",
+    "F0100": "id_domicilio",
+    "F0101": "numero_ordem_familia",
+    "F0110": "peso_amostral",
+    "F0120": "situacao_setor",
+    "F0130": "especie_unidade_visitada",
+    "F0140": "situacao_domicilio",
+    "F0150": "identificacao_familia",
+    "F0160": "numero_pessoas_familia",
+    "F0170": "sexo_responsavel_familia",
+    "F0180": "faixa_etaria_responsavel_familia",
+    "F0190": "nivel_instrucao_responsavel_familia",
+    "F0200": "cor_raca_responsavel_familia",
+    "F0210": "tipologia_familia_principal",
     "F0220": "tipologia_familia_secundaria",
-    "F0230": "filhos_menores_10_nao_economicamente_ativos", "F0240": "total_homens_familia",
-    "F0250": "total_mulheres_familia", "F0260": "rendimento_familiar_per_capita",
+    "F0230": "filhos_menores_10_nao_economicamente_ativos",
+    "F0240": "total_homens_familia",
+    "F0250": "total_mulheres_familia",
     "F0270": "participacao_renda_familiar",
     # Mortalidade
-    "M0010": "regiao", "M0020": "uf", "M0100": "id_domicilio", "M0101": "numero_ordem_falecido",
-    "M0110": "peso_amostral", "M0120": "situacao_setor", "M0130": "especie_unidade_visitada",
-    "M0140": "situacao_domicilio", "M0150": "ano_obito", "M0160": "sexo_falecido",
+    "M0010": "regiao",
+    "M0020": "uf",
+    "M0100": "id_domicilio",
+    "M0101": "numero_ordem_falecido",
+    "M0110": "peso_amostral",
+    "M0120": "situacao_setor",
+    "M0130": "especie_unidade_visitada",
+    "M0140": "situacao_domicilio",
+    "M0150": "ano_obito",
+    "M0160": "sexo_falecido",
     "M0170": "faixa_etaria_falecido",
     # Flag sem variavel base no CSV publico
     "MP0411": "flag_imputacao_religiao_detalhada",
@@ -128,13 +222,33 @@ NOMES = {
 UF_VARS = ["P0490", "P0570", "P0610", "P0810", "P1130"]
 UF_EXTRA = {"88": "Não sabe UF", "99": "Ignorado"}
 UF_LABELS = {
-    "11": "Rondônia", "12": "Acre", "13": "Amazonas", "14": "Roraima", "15": "Pará",
-    "16": "Amapá", "17": "Tocantins", "21": "Maranhão", "22": "Piauí", "23": "Ceará",
-    "24": "Rio Grande do Norte", "25": "Paraíba", "26": "Pernambuco", "27": "Alagoas",
-    "28": "Sergipe", "29": "Bahia", "31": "Minas Gerais", "32": "Espírito Santo",
-    "33": "Rio de Janeiro", "35": "São Paulo", "41": "Paraná", "42": "Santa Catarina",
-    "43": "Rio Grande do Sul", "50": "Mato Grosso do Sul", "51": "Mato Grosso",
-    "52": "Goiás", "53": "Distrito Federal",
+    "11": "Rondônia",
+    "12": "Acre",
+    "13": "Amazonas",
+    "14": "Roraima",
+    "15": "Pará",
+    "16": "Amapá",
+    "17": "Tocantins",
+    "21": "Maranhão",
+    "22": "Piauí",
+    "23": "Ceará",
+    "24": "Rio Grande do Norte",
+    "25": "Paraíba",
+    "26": "Pernambuco",
+    "27": "Alagoas",
+    "28": "Sergipe",
+    "29": "Bahia",
+    "31": "Minas Gerais",
+    "32": "Espírito Santo",
+    "33": "Rio de Janeiro",
+    "35": "São Paulo",
+    "41": "Paraná",
+    "42": "Santa Catarina",
+    "43": "Rio Grande do Sul",
+    "50": "Mato Grosso do Sul",
+    "51": "Mato Grosso",
+    "52": "Goiás",
+    "53": "Distrito Federal",
     **UF_EXTRA,
 }
 F0220_EXTRA = {"5": "Código 5 (sem rótulo no layout)"}
@@ -254,9 +368,11 @@ def build_mapping() -> tuple[list[dict[str, str]], list[dict[str, str]]]:
             if not row or not row[0]:
                 continue
             var = row[0]
+            is_flag = var.startswith(("MD", "MP", "MF", "MM"))
+            if var not in NOMES and not (is_flag and var[1:] in NOMES):
+                continue
             nome_oficial = re.sub(r"\s+", " ", row[1].replace("\n", " ")).strip()
             tipo_layout = (row[6] or "").strip()
-            is_flag = var.startswith(("MD", "MP", "MF", "MM"))
             labels = all_codes.get(var, {})
             if is_flag:
                 nome = NOMES.get(var) or ("flag_imputacao_" + NOMES[var[1:]])
@@ -283,34 +399,38 @@ def build_mapping() -> tuple[list[dict[str, str]], list[dict[str, str]]]:
                 codigo = "5" if var == "F0220" else "11"
                 observacao = f"Código {codigo} presente nos dados, mas ausente no layout/dicionário; mantido como 'Código {codigo} (sem rótulo no layout)'."
             elif is_flag and "9" in labels and valores_origem.get(var, {}).get("9") == "inferido":
-                observacao = "Código 9 mapeado como 'Não aplicável' (ausente no layout, consistente com as demais flags)."
+                observacao = (
+                    "Código 9 mapeado como 'Não aplicável' (ausente no layout, consistente com as demais flags)."
+                )
             elif var in UF_VARS:
                 observacao = "Rótulos de UF preenchidos a partir do dicionário oficial; o layout público não os repete nesta variável."
 
-            colunas.append({
-                "registro": registro,
-                "ordem": str(ordem),
-                "var_original": var,
-                "nome_amigavel": nome,
-                "coluna_codigo": col_codigo,
-                "coluna_texto": col_texto,
-                "tipo_layout": tipo_layout,
-                "tipo_parquet": tipo_parquet,
-                "tem_rotulos": "sim" if labels else "nao",
-                "flag_imputacao": "sim" if is_flag else "nao",
-                "nome_oficial": nome_oficial,
-                "observacao": observacao,
-            })
-            for code, label in sorted(
-                labels.items(), key=lambda kv: (int(kv[0]) if kv[0].isdigit() else 0, kv[0])
-            ):
-                valores.append({
+            colunas.append(
+                {
                     "registro": registro,
+                    "ordem": str(ordem),
                     "var_original": var,
-                    "codigo": code,
-                    "rotulo": label,
-                    "origem": valores_origem.get(var, {}).get(code, "layout"),
-                })
+                    "nome_amigavel": nome,
+                    "coluna_codigo": col_codigo,
+                    "coluna_texto": col_texto,
+                    "tipo_layout": tipo_layout,
+                    "tipo_parquet": tipo_parquet,
+                    "tem_rotulos": "sim" if labels else "nao",
+                    "flag_imputacao": "sim" if is_flag else "nao",
+                    "nome_oficial": nome_oficial,
+                    "observacao": observacao,
+                }
+            )
+            for code, label in sorted(labels.items(), key=lambda kv: (int(kv[0]) if kv[0].isdigit() else 0, kv[0])):
+                valores.append(
+                    {
+                        "registro": registro,
+                        "var_original": var,
+                        "codigo": code,
+                        "rotulo": label,
+                        "origem": valores_origem.get(var, {}).get(code, "layout"),
+                    }
+                )
 
     # Sanidade: nomes de saida unicos por tabela.
     for registro in {c["registro"] for c in colunas}:
@@ -333,11 +453,11 @@ def write_mapping(colunas: list[dict[str, str]], valores: list[dict[str, str]]) 
     campos_col = list(colunas[0].keys())
     campos_val = list(valores[0].keys())
     with (LAYOUTS / "mapeamento_colunas.csv").open("w", newline="", encoding="utf-8-sig") as f:
-        w = csv.DictWriter(f, fieldnames=campos_col, delimiter=";")
+        w = csv.DictWriter(f, fieldnames=campos_col, delimiter=";", lineterminator="\n")
         w.writeheader()
         w.writerows(colunas)
     with (LAYOUTS / "mapeamento_valores.csv").open("w", newline="", encoding="utf-8-sig") as f:
-        w = csv.DictWriter(f, fieldnames=campos_val, delimiter=";")
+        w = csv.DictWriter(f, fieldnames=campos_val, delimiter=";", lineterminator="\n")
         w.writeheader()
         w.writerows(valores)
 
@@ -415,7 +535,7 @@ def convert(colunas: list[dict[str, str]], valores: list[dict[str, str]], only: 
     con.execute("SET memory_limit = '8GB'")
     con.execute("SET preserve_insertion_order = false")
 
-    for sheet, (registro, prefixo) in REGISTROS.items():
+    for _sheet, (registro, prefixo) in REGISTROS.items():
         if only and registro not in only:
             continue
         cols = [c for c in colunas if c["registro"] == registro]
@@ -428,16 +548,14 @@ def convert(colunas: list[dict[str, str]], valores: list[dict[str, str]], only: 
                 select_parts.append(f"NULLIF({quote(var)}, '') AS {quote(cod)}")
                 select_parts.append(f"{build_text_case(var, labels_by_var.get(var, {}))} AS {quote(txt)}")
             elif c["tipo_parquet"] in ("BIGINT", "DOUBLE"):
-                select_parts.append(
-                    f"TRY_CAST(NULLIF({quote(var)}, '') AS {c['tipo_parquet']}) AS {quote(cod)}"
-                )
+                select_parts.append(f"TRY_CAST(NULLIF({quote(var)}, '') AS {c['tipo_parquet']}) AS {quote(cod)}")
             else:
                 select_parts.append(f"NULLIF({quote(var)}, '') AS {quote(cod)}")
 
         glob = str(RAW / f"{prefixo}_*_publico.csv")
         sql = f"""
         COPY (
-            SELECT {', '.join(select_parts)}
+            SELECT {", ".join(select_parts)}
             FROM read_csv(
                 {sql_literal(glob)},
                 delim = ';',
@@ -445,7 +563,7 @@ def convert(colunas: list[dict[str, str]], valores: list[dict[str, str]], only: 
                 all_varchar = true,
                 union_by_name = true
             )
-        ) TO {sql_literal(str(OUT / (registro + '.parquet')))} (
+        ) TO {sql_literal(str(OUT / (registro + ".parquet")))} (
             FORMAT PARQUET,
             COMPRESSION ZSTD
         )
@@ -461,7 +579,11 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--mapping-only", action="store_true")
     parser.add_argument("--convert", action="store_true")
-    parser.add_argument("--only", default="", help="lista separada por virgula: domicilios,pessoas,familia,mortalidade")
+    parser.add_argument(
+        "--only",
+        default="",
+        help="lista separada por virgula: domicilios,pessoas,familia,mortalidade",
+    )
     args = parser.parse_args()
     if not args.mapping_only and not args.convert:
         args.mapping_only = True

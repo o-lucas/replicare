@@ -58,4 +58,4 @@ python src/etl/censo2022.py --mapping-only
 python src/etl/censo2022.py --convert
 ```
 
-O ETL lê `data/raw/IBGE/`, usa os layouts de `data/layouts/IBGE/` e grava o stage em `data/stage/IBGE/`.
+O ETL lê `data/raw/IBGE/`, usa os layouts de `data/layouts/IBGE/` e grava o stage em `data/stage/IBGE/`. As variáveis de renda domiciliar per capita (`D0360` e `F0260`) são excluídas do stage da v0.2.

@@ -5,6 +5,7 @@ endpoint (``deepseek-flash``).  It uses only the standard library so the
 MVP can be wired before adding an HTTP client dependency.  The rest of the
 application depends on ``VisionProvider``, not on DeepSeek.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -61,15 +62,8 @@ class DeepSeekVisionProvider:
         model: str | None = None,
         timeout: float | None = None,
     ) -> None:
-        self.api_key = (
-            api_key
-            or os.getenv("LLM_API_KEY")
-            or os.getenv("DEEPSEEK_API_KEY", "")
-        )
-        self.base_url = (
-            base_url
-            or os.getenv("LLM_BASE_URL", "https://api.deepseek.com")
-        ).rstrip("/")
+        self.api_key = api_key or os.getenv("LLM_API_KEY") or os.getenv("DEEPSEEK_API_KEY", "")
+        self.base_url = (base_url or os.getenv("LLM_BASE_URL", "https://api.deepseek.com")).rstrip("/")
         self.model = model or os.getenv("LLM_MODEL", "deepseek-flash")
         self.timeout = timeout or float(os.getenv("LLM_TIMEOUT", "90"))
 
@@ -103,9 +97,7 @@ class DeepSeekVisionProvider:
             raise ValueError("Resposta do LLM sem choices/message/content.") from exc
         if isinstance(content, list):
             # Some compatible endpoints return typed content blocks.
-            content = "".join(
-                part.get("text", "") for part in content if isinstance(part, dict)
-            )
+            content = "".join(part.get("text", "") for part in content if isinstance(part, dict))
         return _extract_json(str(content))
 
     async def analyze(self, request: VisionRequest) -> dict[str, Any]:
@@ -171,8 +163,7 @@ class FakeVisionProvider:
                 f"“{OBJECTION_MEI_TITLES[item].lower()}” aparece pequeno e sem destaque."
             ),
             "adjustment_instruction": (
-                "Aumente esse texto, coloque sobre uma faixa de cor sólida e "
-                "deixe a informação principal no topo."
+                "Aumente esse texto, coloque sobre uma faixa de cor sólida e deixe a informação principal no topo."
             ),
         }
 
@@ -183,10 +174,7 @@ class FakeVisionProvider:
         return {
             "persona_id": persona_id,
             "score": score,
-            "objections": [
-                cls._objection(archetype, i)
-                for i in range(len(ARCHETYPE_OBJECTIONS[archetype]))
-            ],
+            "objections": [cls._objection(archetype, i) for i in range(len(ARCHETYPE_OBJECTIONS[archetype]))],
             "summary": "Resposta sintética de demonstração. Ligue o provedor real para avaliar a arte.",
             "ponto_positivo": "Achei a composição visual chamativa e fácil de reconhecer.",
             "ponto_negativo": "Senti falta de uma informação mais clara para decidir.",
@@ -198,17 +186,11 @@ class FakeVisionProvider:
         if "MODO: MEDOIDE 1:1" in prompt:
             return cls._persona("P01", archetype, 0, 1)
         round_number = cls._round(prompt)
-        fixes = [
-            cls._fix(archetype, i)
-            for i in range(min(4, len(ARCHETYPE_OBJECTIONS[archetype])))
-        ]
+        fixes = [cls._fix(archetype, i) for i in range(min(4, len(ARCHETYPE_OBJECTIONS[archetype])))]
         return {
             "arquetipo": archetype,
             "rodada": round_number,
-            "personas": [
-                cls._persona(f"P{i:02d}", archetype, i, round_number)
-                for i in range(1, 13)
-            ],
+            "personas": [cls._persona(f"P{i:02d}", archetype, i, round_number) for i in range(1, 13)],
             "top_fixes": fixes,
         }
 

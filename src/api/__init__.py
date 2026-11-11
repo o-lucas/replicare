@@ -1,4 +1,5 @@
 """Replicare application CLI."""
+
 from __future__ import annotations
 
 import argparse
@@ -40,7 +41,7 @@ def main(argv: list[str] | None = None) -> None:
     p_est.add_argument(
         "--indicador",
         required=True,
-        choices=INDICADORES_BINARIOS + (INDICADOR_HABILIDADES,),
+        choices=(*INDICADORES_BINARIOS, INDICADOR_HABILIDADES),
     )
 
     p_don = sub.add_parser("donors", help="seleciona os doadores do recorte")

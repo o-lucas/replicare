@@ -7,6 +7,7 @@ Only two query-ready tables are materialized:
 Pools, fallback, posteriors and metadata are computed at runtime by the
 application from these tables.
 """
+
 from __future__ import annotations
 
 import json
@@ -42,9 +43,7 @@ def _lit(value: str | Path) -> str:
 
 
 def _copy(con: duckdb.DuckDBPyConnection, sql: str, path: Path) -> None:
-    con.execute(
-        f"COPY ({sql}) TO {_lit(path)} (FORMAT PARQUET, COMPRESSION ZSTD)"
-    )
+    con.execute(f"COPY ({sql}) TO {_lit(path)} (FORMAT PARQUET, COMPRESSION ZSTD)")
 
 
 def build_censo_cells(paths: DataPaths) -> Path:
@@ -181,7 +180,6 @@ def build_tic_cells(paths: DataPaths) -> Path:
     _copy(con := duckdb.connect(), sql, out)
     con.close()
     return out
-
 
 
 def build_tic_donors(paths: DataPaths) -> Path:

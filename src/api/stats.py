@@ -4,6 +4,7 @@ Only the Python standard library is used here.  The Beta quantile is
 implemented from the regularized incomplete Beta function so the engine
 does not need SciPy/NumPy just to compute credible intervals.
 """
+
 from __future__ import annotations
 
 import math
@@ -61,13 +62,7 @@ def beta_cdf(x: float, a: float, b: float) -> float:
     if x >= 1.0:
         return 1.0
 
-    log_bt = (
-        math.lgamma(a + b)
-        - math.lgamma(a)
-        - math.lgamma(b)
-        + a * math.log(x)
-        + b * math.log1p(-x)
-    )
+    log_bt = math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log1p(-x)
     bt = math.exp(log_bt)
 
     if x < (a + 1.0) / (a + b + 2.0):

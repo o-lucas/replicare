@@ -1,4 +1,5 @@
 """Exact weighted PAM over the finite f1..f6 profile space."""
+
 from __future__ import annotations
 
 from collections import defaultdict
@@ -15,20 +16,24 @@ def profile_key(donor: dict) -> tuple[int, int, int, int, int, int]:
         int(donor["f3"]),
         int(donor["f4"]),
         int(donor["f5"]),
-        int(round(float(donor["f6"]) * 12)),
+        round(float(donor["f6"]) * 12),
     )
 
 
 def profile_dict(key: tuple[int, int, int, int, int, int]) -> dict[str, float | int]:
     return {
-        "f1": key[0], "f2": key[1], "f3": key[2],
-        "f4": key[3], "f5": key[4], "f6": key[5] / 12.0,
+        "f1": key[0],
+        "f2": key[1],
+        "f3": key[2],
+        "f4": key[3],
+        "f5": key[4],
+        "f6": key[5] / 12.0,
     }
 
 
 def manhattan(a: tuple[int, ...], b: tuple[int, ...]) -> float:
     # f1..f5 are 0/1 and f6 is already 0..1 in steps of 1/12.
-    return sum(abs(x - y) for x, y in zip(a[:5], b[:5])) + abs(a[5] - b[5]) / 12.0
+    return sum(abs(x - y) for x, y in zip(a[:5], b[:5], strict=False)) + abs(a[5] - b[5]) / 12.0
 
 
 def _distance_matrix(profiles: list[dict]) -> list[list[float]]:
@@ -55,14 +60,17 @@ def pam(profiles: list[dict], k: int = 4) -> list[int]:
     # BUILD: first medoid minimizes weighted total distance; add greedily.
     first = min(
         range(n),
-        key=lambda j: (sum(p["weight"] * distances[i][j] for i, p in enumerate(profiles)), profiles[j]["key"]),
+        key=lambda j: (
+            sum(p["weight"] * distances[i][j] for i, p in enumerate(profiles)),
+            profiles[j]["key"],
+        ),
     )
     medoids = [first]
     while len(medoids) < k:
         candidates = [j for j in range(n) if j not in medoids]
         chosen = min(
             candidates,
-            key=lambda j: (_cost(medoids + [j], profiles, distances), profiles[j]["key"]),
+            key=lambda j: (_cost([*medoids, j], profiles, distances), profiles[j]["key"]),
         )
         medoids.append(chosen)
 
@@ -145,12 +153,14 @@ def select_medoids(
             profile["donors"],
             key=lambda d: (float(d["peso_amostral"]), -int(d["doador_id"])),
         )
-        medoids.append({
-            "medoid_id": f"M{i:02d}",
-            "profile": profile_dict(profile["key"]),
-            "weight": profile["weight"],
-            "doador": representative,
-        })
+        medoids.append(
+            {
+                "medoid_id": f"M{i:02d}",
+                "profile": profile_dict(profile["key"]),
+                "weight": profile["weight"],
+                "doador": representative,
+            }
+        )
     return {
         "medoids": medoids,
         "n_profiles": len(profiles),

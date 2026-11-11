@@ -1,10 +1,11 @@
 """Fixed taxonomy for LLM objections."""
+
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 
-class ObjectionId(str, Enum):
+class ObjectionId(StrEnum):
     # Competitivo
     PRECO_PERCEBIDO = "preco_percebido"
     PRECO_AUSENTE = "preco_ausente"
@@ -95,15 +96,3 @@ ARCHETYPE_OBJECTIONS: dict[str, tuple[ObjectionId, ...]] = {
         ObjectionId.ADEQUACAO_PUBLICO,
     ),
 }
-
-
-def taxonomy_lines() -> list[str]:
-    return [f"- {item.value}: {OBJECTION_DESCRIPTIONS[item]}" for item in ObjectionId]
-
-
-def mei_title(objection_id: ObjectionId | str) -> str:
-    """Rótulo de apresentação; devolve o ID se não houver tradução."""
-    try:
-        return OBJECTION_MEI_TITLES[ObjectionId(objection_id)]
-    except (ValueError, KeyError):
-        return str(objection_id)

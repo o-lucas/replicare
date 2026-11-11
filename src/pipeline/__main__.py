@@ -1,4 +1,5 @@
 """CLI for the data pipeline: build artifacts and run the gate."""
+
 from __future__ import annotations
 
 import argparse

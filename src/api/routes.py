@@ -1,10 +1,11 @@
 """API routes.  Domain names are in Portuguese; code names are in English."""
+
 from __future__ import annotations
 
 import asyncio
 import uuid
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import (
     APIRouter,
@@ -20,11 +21,7 @@ from fastapi import (
 from fastapi.responses import FileResponse
 
 from .artifacts import (
-    ESCOLARIDADES,
-    IDADES,
     INDICADORES_BINARIOS,
-    RENDAS,
-    SEXOS,
     estimate,
     metadata,
 )
@@ -119,21 +116,28 @@ def segmento_previa(
     }
     try:
         meta = metadata(
-            art, uf=uf, idade=idade, renda=renda_sm,
-            escolaridade=escolaridade, sexo=sexo,
+            art,
+            uf=uf,
+            idade=idade,
+            renda=renda_sm,
+            escolaridade=escolaridade,
+            sexo=sexo,
         )
         perfil = {
             indicador: estimate(
-                art, uf=uf, indicador=indicador, idade=idade,
-                renda=renda_sm, escolaridade=escolaridade, sexo=sexo,
+                art,
+                uf=uf,
+                indicador=indicador,
+                idade=idade,
+                renda=renda_sm,
+                escolaridade=escolaridade,
+                sexo=sexo,
             )
             for indicador in INDICADORES_BINARIOS
         }
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
-    return SegmentoPreviaResponse(
-        uf=uf, filtros=filtros, amostra_metadata=meta, perfil=perfil
-    )
+    return SegmentoPreviaResponse(uf=uf, filtros=filtros, amostra_metadata=meta, perfil=perfil)
 
 
 @router.post(
@@ -144,7 +148,7 @@ def segmento_previa(
 async def criar_simulacao(
     request: Request,
     background_tasks: BackgroundTasks,
-    imagem: UploadFile = File(..., description="JPEG, PNG, WebP ou GIF"),
+    imagem: Annotated[UploadFile, File(..., description="JPEG, PNG, WebP ou GIF")],
     uf: str = Form(""),
     idade: Literal["18-29", "30-44", "45-59", "60+"] | None = Form(None),
     renda_sm: Literal["ate_1", "1_3", "mais_3"] | None = Form(None),
@@ -167,17 +171,13 @@ async def criar_simulacao(
     data = await imagem.read(settings.max_upload_bytes + 1)
     await imagem.close()
     try:
-        mime, extension, digest = validate_image(
-            imagem.filename, imagem.content_type, data, settings.max_upload_bytes
-        )
+        mime, extension, digest = validate_image(imagem.filename, imagem.content_type, data, settings.max_upload_bytes)
     except ImagemMuitoGrande as exc:
         raise HTTPException(status_code=413, detail=str(exc)) from exc
     except ImagemInvalida as exc:
         raise HTTPException(status_code=415, detail=str(exc)) from exc
 
-    path = await asyncio.to_thread(
-        save_original, data, digest, extension, settings.uploads_dir
-    )
+    path = await asyncio.to_thread(save_original, data, digest, extension, settings.uploads_dir)
     simulacao_id = uuid.uuid4().hex
     chosen_seed = (seed or "").strip() or simulacao_id
     db = _db(request)
@@ -215,9 +215,7 @@ async def obter_imagem(request: Request, simulacao_id: str) -> FileResponse:
     path = Path(row["imagem_path"])
     if not path.exists():
         raise HTTPException(status_code=404, detail="Imagem não encontrada.")
-    return FileResponse(
-        path, media_type=row["imagem_mime"], content_disposition_type="inline"
-    )
+    return FileResponse(path, media_type=row["imagem_mime"], content_disposition_type="inline")
 
 
 @router.get("/simulacoes/{simulacao_id}", response_model=SimulacaoResposta)

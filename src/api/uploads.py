@@ -1,4 +1,5 @@
 """Image upload validation and original-file persistence."""
+
 from __future__ import annotations
 
 import hashlib
@@ -45,9 +46,7 @@ def validate_image(
     if not data:
         raise ImagemInvalida("Arquivo de imagem vazio.")
     if len(data) > max_bytes:
-        raise ImagemMuitoGrande(
-            f"Imagem maior que o limite de {max_bytes} bytes."
-        )
+        raise ImagemMuitoGrande(f"Imagem maior que o limite de {max_bytes} bytes.")
 
     mime = normalize_mime(content_type)
     suffix = Path(filename or "").suffix.lower()
@@ -55,9 +54,7 @@ def validate_image(
         suffix = ".jpg"
 
     if mime not in ALLOWED_MIME:
-        raise ImagemInvalida(
-            "Formato não aceito. Envie JPEG, PNG, WebP ou GIF."
-        )
+        raise ImagemInvalida("Formato não aceito. Envie JPEG, PNG, WebP ou GIF.")
     expected_suffix = ALLOWED_MIME[mime]
     if suffix:
         if suffix not in EXTENSION_MIME:

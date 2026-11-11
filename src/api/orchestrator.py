@@ -1,7 +1,9 @@
 """LLM batch orchestration and aggregation for a simulation."""
+
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import random
 import time
 from collections import Counter
@@ -19,7 +21,6 @@ from .taxonomy import (
     OBJECTION_MEI_TITLES,
     ObjectionId,
 )
-
 
 ARCHETYPES = (Archetype.METODICO, Archetype.COMPETITIVO, Archetype.ESPONTANEO)
 
@@ -40,12 +41,33 @@ REGIAO_LABELS = {
     "S": "Sul",
 }
 UF_PREPOSITION = {
-    "AC": "do", "AL": "de", "AP": "do", "AM": "do", "BA": "da",
-    "CE": "do", "DF": "do", "ES": "do", "GO": "de", "MA": "do",
-    "MT": "do", "MS": "do", "MG": "de", "PA": "do", "PB": "da",
-    "PR": "do", "PE": "de", "PI": "do", "RJ": "do", "RN": "do",
-    "RS": "do", "RO": "de", "RR": "de", "SC": "de", "SP": "de",
-    "SE": "de", "TO": "do",
+    "AC": "do",
+    "AL": "de",
+    "AP": "do",
+    "AM": "do",
+    "BA": "da",
+    "CE": "do",
+    "DF": "do",
+    "ES": "do",
+    "GO": "de",
+    "MA": "do",
+    "MT": "do",
+    "MS": "do",
+    "MG": "de",
+    "PA": "do",
+    "PB": "da",
+    "PR": "do",
+    "PE": "de",
+    "PI": "do",
+    "RJ": "do",
+    "RN": "do",
+    "RS": "do",
+    "RO": "de",
+    "RR": "de",
+    "SC": "de",
+    "SP": "de",
+    "SE": "de",
+    "TO": "do",
 }
 
 
@@ -102,19 +124,14 @@ def _persona_signature(item: dict, uf: str | None = None) -> str:
     )
     cabeca = pessoa
     if idade is not None:
-        try:
+        with contextlib.suppress(TypeError, ValueError):
             cabeca = f"{pessoa}, {int(idade)} anos"
-        except (TypeError, ValueError):
-            pass
     return f"{cabeca} · Renda {renda} · {_persona_location(item, uf)}"
 
 
 def _top_fixes_index(outcomes: list[CallOutcome]) -> dict[str, dict]:
     index: dict[str, dict] = {}
-    valid = [
-        outcome for outcome in outcomes
-        if outcome.status == "ok" and outcome.lote
-    ]
+    valid = [outcome for outcome in outcomes if outcome.status == "ok" and outcome.lote]
     for outcome in sorted(valid, key=lambda item: (item.rodada, item.arquetipo)):
         for fix in outcome.lote.get("top_fixes", []):
             objection_id = str(fix.get("objection_id") or "")
@@ -155,17 +172,19 @@ def _permuted_donors(donors: list[dict], round_number: int, seed: str) -> list[d
 
 def _context(model: Model, metadata: dict, donors: list[dict]) -> dict:
     keys = (
-        "n_cells_total", "n_eff_pond", "n_eff_min", "fallback_pop_rate",
-        "confianca_global", "llm_coverage_mass",
+        "n_cells_total",
+        "n_eff_pond",
+        "n_eff_min",
+        "fallback_pop_rate",
+        "confianca_global",
+        "llm_coverage_mass",
     )
     pool_ids = sorted({d["pool_id"] for d in donors})
     pool_rates = {}
     for pool_id in pool_ids:
         row = model.pool_index[pool_id]
         pool_rates[pool_id] = {
-            key: row[key]
-            for key in row
-            if key.startswith("p_") or key.startswith("post_") or key in {"n", "n_eff"}
+            key: row[key] for key in row if key.startswith("p_") or key.startswith("post_") or key in {"n", "n_eff"}
         }
     return {
         "amostra_metadata": {key: metadata.get(key) for key in keys},
@@ -216,14 +235,12 @@ async def _run_call(
 
 
 def _round_score(lote: dict, donors: list[dict]) -> float | None:
-    persona_by_id = {p["persona_id"]: p for p in lote.get("personas", [])}
+    {p["persona_id"]: p for p in lote.get("personas", [])}
     weights = {d["persona_id"]: float(d.get("peso_persona", 0.0)) for d in donors}
     total = sum(weights.get(p["persona_id"], 0.0) for p in lote.get("personas", []))
     if total <= 0:
         return None
-    return sum(
-        weights.get(p["persona_id"], 0.0) * float(p["score"]) for p in lote["personas"]
-    ) / total
+    return sum(weights.get(p["persona_id"], 0.0) * float(p["score"]) for p in lote["personas"]) / total
 
 
 def _objections(lote: dict, donors: list[dict]) -> dict[str, dict]:
@@ -243,9 +260,7 @@ def _objections(lote: dict, donors: list[dict]) -> dict[str, dict]:
         # A frequência é uma proporção e nunca pode passar de 1,0.
         # O clamp evita ruído de ponto flutuante em somas de pesos.
         item["frequencia"] = min(1.0, item["frequencia"] / total)
-        item["severidade"] = (
-            min(3.0, max(0.0, item["severidade"] / total)) if total else 0.0
-        )
+        item["severidade"] = min(3.0, max(0.0, item["severidade"] / total)) if total else 0.0
         oid = ObjectionId(key)
         item["descricao"] = OBJECTION_DESCRIPTIONS.get(oid, "")
         item["titulo"] = OBJECTION_MEI_TITLES.get(oid, key)
@@ -253,10 +268,7 @@ def _objections(lote: dict, donors: list[dict]) -> dict[str, dict]:
 
 
 def _top3(obj_map: dict[str, dict]) -> list[dict]:
-    items = [
-        {"objection_id": key, **value}
-        for key, value in obj_map.items()
-    ]
+    items = [{"objection_id": key, **value} for key, value in obj_map.items()]
     items.sort(key=lambda x: (-x["frequencia"], -x["severidade"], x["objection_id"]))
     return items[:3]
 
@@ -275,14 +287,10 @@ def _overlap(a: list[dict], b: list[dict]) -> float:
 def _validate_persona_for_archetype(persona: PersonaResult, archetype: Archetype) -> None:
     allowed = {item.value for item in ARCHETYPE_OBJECTIONS[archetype.value]}
     invalid = [
-        objection.objection_id.value
-        for objection in persona.objections
-        if objection.objection_id.value not in allowed
+        objection.objection_id.value for objection in persona.objections if objection.objection_id.value not in allowed
     ]
     if invalid:
-        raise ValueError(
-            f"objection_id fora do arquétipo {archetype.value}: {', '.join(invalid)}"
-        )
+        raise ValueError(f"objection_id fora do arquétipo {archetype.value}: {', '.join(invalid)}")
 
 
 def _representative_evidence(
@@ -304,18 +312,20 @@ def _representative_evidence(
                 if not text:
                     continue
                 donor = donors_by_persona.get(persona["persona_id"], {})
-                candidates.append({
-                    "texto": text,
-                    "persona_id": persona["persona_id"],
-                    "arquetipo": outcome.arquetipo,
-                    "rodada": outcome.rodada,
-                    "score": float(persona["score"]),
-                    "severity": int(objection.get("severity", 0)),
-                    "sexo": donor.get("sexo"),
-                    "idade": donor.get("idade"),
-                    "renda_sm": donor.get("renda_sm"),
-                    "regiao_tic": donor.get("regiao_tic"),
-                })
+                candidates.append(
+                    {
+                        "texto": text,
+                        "persona_id": persona["persona_id"],
+                        "arquetipo": outcome.arquetipo,
+                        "rodada": outcome.rodada,
+                        "score": float(persona["score"]),
+                        "severity": int(objection.get("severity", 0)),
+                        "sexo": donor.get("sexo"),
+                        "idade": donor.get("idade"),
+                        "renda_sm": donor.get("renda_sm"),
+                        "regiao_tic": donor.get("regiao_tic"),
+                    }
+                )
     if not candidates:
         return None
     target = target_score if target_score is not None else candidates[0]["score"]
@@ -382,10 +392,7 @@ def _aggregate(
             r2 = _top3(obj_maps.get(2, {}))
             delta = abs(scores[1] - scores[2])
             overlap = _overlap(r1, r2)
-            passa = (
-                delta <= STABILITY_DELTA_MAX + _EPS
-                and overlap >= STABILITY_OVERLAP_MIN - _EPS
-            )
+            passa = delta <= STABILITY_DELTA_MAX + _EPS and overlap >= STABILITY_OVERLAP_MIN - _EPS
             stability = {
                 "delta_nota": delta,
                 "overlap_top3": overlap,
@@ -414,19 +421,21 @@ def _aggregate(
                 if not text:
                     continue
                 donor = donors_by_persona.get(persona["persona_id"], {})
-                positive_candidates.append({
-                    "persona_id": persona["persona_id"],
-                    "arquetipo": archetype.value,
-                    "rodada": call.rodada,
-                    "score": float(persona["score"]),
-                    "sexo": donor.get("sexo"),
-                    "idade": donor.get("idade"),
-                    "faixa_idade": donor.get("faixa_idade"),
-                    "renda_sm": donor.get("renda_sm"),
-                    "escolaridade": donor.get("escolaridade"),
-                    "regiao_tic": donor.get("regiao_tic"),
-                    "texto": text,
-                })
+                positive_candidates.append(
+                    {
+                        "persona_id": persona["persona_id"],
+                        "arquetipo": archetype.value,
+                        "rodada": call.rodada,
+                        "score": float(persona["score"]),
+                        "sexo": donor.get("sexo"),
+                        "idade": donor.get("idade"),
+                        "faixa_idade": donor.get("faixa_idade"),
+                        "renda_sm": donor.get("renda_sm"),
+                        "escolaridade": donor.get("escolaridade"),
+                        "regiao_tic": donor.get("regiao_tic"),
+                        "texto": text,
+                    }
+                )
         positive_candidates_by_archetype[archetype.value] = positive_candidates
 
         per_archetype[archetype.value] = {
@@ -455,20 +464,22 @@ def _aggregate(
                 if not positivo or not negativo:
                     continue
                 donor = donors_by_persona.get(persona["persona_id"], {})
-                evaluations.append({
-                    "persona_id": persona["persona_id"],
-                    "arquetipo": outcome.arquetipo,
-                    "rodada": outcome.rodada,
-                    "score": float(persona["score"]),
-                    "sexo": donor.get("sexo"),
-                    "idade": donor.get("idade"),
-                    "faixa_idade": donor.get("faixa_idade"),
-                    "renda_sm": donor.get("renda_sm"),
-                    "escolaridade": donor.get("escolaridade"),
-                    "regiao_tic": donor.get("regiao_tic"),
-                    "ponto_positivo": positivo,
-                    "ponto_negativo": negativo,
-                })
+                evaluations.append(
+                    {
+                        "persona_id": persona["persona_id"],
+                        "arquetipo": outcome.arquetipo,
+                        "rodada": outcome.rodada,
+                        "score": float(persona["score"]),
+                        "sexo": donor.get("sexo"),
+                        "idade": donor.get("idade"),
+                        "faixa_idade": donor.get("faixa_idade"),
+                        "renda_sm": donor.get("renda_sm"),
+                        "escolaridade": donor.get("escolaridade"),
+                        "regiao_tic": donor.get("regiao_tic"),
+                        "ponto_positivo": positivo,
+                        "ponto_negativo": negativo,
+                    }
+                )
         if evaluations:
             positive = min(
                 evaluations,
@@ -480,24 +491,15 @@ def _aggregate(
                     item["rodada"],
                 ),
             )
-            negative_candidates = [
-                item for item in evaluations
-                if item["persona_id"] != positive["persona_id"]
-            ]
+            negative_candidates = [item for item in evaluations if item["persona_id"] != positive["persona_id"]]
             if not filtros.get("sexo"):
                 sexes = {item.get("sexo") for item in evaluations if item.get("sexo")}
                 if len(sexes) > 1:
-                    other_sex = [
-                        item for item in negative_candidates
-                        if item.get("sexo") != positive.get("sexo")
-                    ]
+                    other_sex = [item for item in negative_candidates if item.get("sexo") != positive.get("sexo")]
                     if other_sex:
                         negative_candidates = other_sex
             if not filtros.get("renda"):
-                other_renda = [
-                    item for item in negative_candidates
-                    if item.get("renda_sm") != positive.get("renda_sm")
-                ]
+                other_renda = [item for item in negative_candidates if item.get("renda_sm") != positive.get("renda_sm")]
                 if other_renda:
                     negative_candidates = other_renda
             negative = None
@@ -538,22 +540,21 @@ def _aggregate(
         if not candidates:
             positives_by_archetype[archetype.value] = None
             continue
-        available = [
-            item for item in candidates
-            if item["persona_id"] not in used_personas
-        ] or candidates
+        available = [item for item in candidates if item["persona_id"] not in used_personas] or candidates
         if not filtros.get("renda"):
-            preferred = [
-                item for item in available
-                if renda_counts.get(item.get("renda_sm"), 0) < 2
-            ]
+            preferred = [item for item in available if renda_counts.get(item.get("renda_sm"), 0) < 2]
             if preferred:
                 available = preferred
         target = per_archetype[archetype.value]["nota"]
         if target is None:
             target = available[0]["score"]
 
-        def candidate_key(item: dict):
+        def candidate_key(
+            item: dict,
+            last_sex: str | None = last_sex,
+            last_renda: str | None = last_renda,
+            target: float = target,
+        ) -> tuple[float, float, float, str, int]:
             renda = item.get("renda_sm")
             repeated = renda_counts.get(renda, 0)
             penalty = 0.45 * max(0, repeated - 1)
@@ -561,9 +562,8 @@ def _aggregate(
                 penalty += 0.30 * sexo_counts.get(item.get("sexo"), 0)
                 if last_sex and item.get("sexo") == last_sex:
                     penalty += 0.35
-            if not filtros.get("renda"):
-                if last_renda and renda == last_renda:
-                    penalty += 0.35
+            if not filtros.get("renda") and last_renda and renda == last_renda:
+                penalty += 0.35
             return (
                 abs(item["score"] - target) + penalty,
                 abs(item["score"] - target),
@@ -604,9 +604,7 @@ def _aggregate(
     top_overall = _top3(overall)
     fixes_by_objection = _top_fixes_index(outcomes)
     for item in top_overall:
-        item["evidencia"] = _representative_evidence(
-            item["objection_id"], outcomes, final_score, donors_by_persona, uf
-        )
+        item["evidencia"] = _representative_evidence(item["objection_id"], outcomes, final_score, donors_by_persona, uf)
         fix = fixes_by_objection.get(item["objection_id"], {})
         item["visual_problem"] = fix.get("visual_problem")
         item["adjustment_instruction"] = fix.get("adjustment_instruction")
@@ -619,9 +617,7 @@ def _aggregate(
             "delta_nota": stability.get("delta_nota"),
             "overlap_top3": stability.get("overlap_top3"),
         }
-    gate5_pass = all(
-        item["status"] == "pass" for item in gate5_por_arquetipo.values()
-    )
+    gate5_pass = all(item["status"] == "pass" for item in gate5_por_arquetipo.values())
     gate_5 = {
         "status": "pass" if gate5_pass else "fail",
         "thresholds": {
@@ -727,9 +723,7 @@ async def run_medoid_audit(
     k: int = 4,
 ) -> dict:
     metadata = model.metadata(uf, idade, renda, escolaridade, sexo)
-    selected = select_medoids(
-        model, uf, idade, renda, escolaridade, sexo, k=k
-    )
+    selected = select_medoids(model, uf, idade, renda, escolaridade, sexo, k=k)
     medoids = selected["medoids"]
     if not medoids:
         return {"medoids": [], "chamadas": [], "scores": [], "top3": [], "status": "sem_medoides"}
@@ -738,24 +732,32 @@ async def run_medoid_audit(
     tasks = []
     for medoid in medoids:
         for archetype in ARCHETYPES:
-            prompt = build_single_prompt(
-                archetype, medoid["doador"], context, legenda, contexto_oferta
+            prompt = build_single_prompt(archetype, medoid["doador"], context, legenda, contexto_oferta)
+            tasks.append(
+                _run_medoid_call(
+                    provider,
+                    image,
+                    mime,
+                    prompt,
+                    medoid["medoid_id"],
+                    archetype,
+                    timeout,
+                    semaphore,
+                )
             )
-            tasks.append(_run_medoid_call(
-                provider, image, mime, prompt, medoid["medoid_id"],
-                archetype, timeout, semaphore,
-            ))
     calls = await asyncio.gather(*tasks)
     scores = []
     for call in calls:
         if call.status == "ok" and call.persona:
             medoid = next(m for m in medoids if m["medoid_id"] == call.medoid_id)
-            scores.append({
-                "medoid_id": call.medoid_id,
-                "arquetipo": call.arquetipo,
-                "score": float(call.persona["score"]),
-                "weight": float(medoid["weight"]),
-            })
+            scores.append(
+                {
+                    "medoid_id": call.medoid_id,
+                    "arquetipo": call.arquetipo,
+                    "score": float(call.persona["score"]),
+                    "weight": float(medoid["weight"]),
+                }
+            )
     top = _top3(_medoid_objections(calls, medoids))
     return {
         "medoids": medoids,
@@ -772,19 +774,18 @@ def evaluate_contamination(batch: dict, audit: dict) -> dict:
     batch_top = batch.get("agregacao", {}).get("top3_geral", [])
     medoid_top = audit.get("top3", [])
     batch_scores = []
-    weights = {
-        d["persona_id"]: float(d.get("peso_persona", 0.0))
-        for d in batch.get("selecao", {}).get("doadores", [])
-    }
+    weights = {d["persona_id"]: float(d.get("peso_persona", 0.0)) for d in batch.get("selecao", {}).get("doadores", [])}
     for call in batch.get("chamadas", []):
         if call.get("status") != "ok" or not call.get("lote"):
             continue
         for persona in call["lote"]["personas"]:
             batch_scores.append((weights.get(persona["persona_id"], 0.0), float(persona["score"])))
     medoid_scores = [(s["weight"], s["score"]) for s in audit.get("scores", [])]
+
     def mean_weighted(items):
         total = sum(w for w, _ in items)
         return sum(w * s for w, s in items) / total if total else None
+
     bmean = mean_weighted(batch_scores)
     mmean = mean_weighted(medoid_scores)
     delta = abs(bmean - mmean) if bmean is not None and mmean is not None else None
@@ -819,13 +820,9 @@ async def run_simulation(
     audit_medoids: bool = False,
 ) -> dict:
     metadata = model.metadata(uf, idade, renda, escolaridade, sexo)
-    selection = model.select_donors(
-        uf, idade, renda, escolaridade, sexo, seed=seed, total=total
-    )
+    selection = model.select_donors(uf, idade, renda, escolaridade, sexo, seed=seed, total=total)
     donors = selection["donors"]
-    expansao = model.expand_personas(
-        uf, idade, renda, escolaridade, sexo, seed=seed
-    )
+    expansao = model.expand_personas(uf, idade, renda, escolaridade, sexo, seed=seed)
     digital_tips = gerar_dicas_tic(expansao.get("digital"))
     expansao["digital_tips"] = digital_tips
     expansao["digital_cards"] = [
@@ -837,8 +834,10 @@ async def run_simulation(
         for key in ("comprou_online", "usou_pix", "exclusivo_celular")
     ]
     filtros = {
-        "idade": idade, "renda": renda,
-        "escolaridade": escolaridade, "sexo": sexo,
+        "idade": idade,
+        "renda": renda,
+        "escolaridade": escolaridade,
+        "sexo": sexo,
     }
     base = {
         "uf": uf,
@@ -887,13 +886,17 @@ async def run_simulation(
     for archetype in ARCHETYPES:
         for round_number in (1, 2):
             ordered = _permuted_donors(donors, round_number, seed)
-            prompt = build_prompt(
-                archetype, ordered, context, round_number, legenda, contexto_oferta
-            )
+            prompt = build_prompt(archetype, ordered, context, round_number, legenda, contexto_oferta)
             tasks.append(
                 _run_call(
-                    provider, image, mime, prompt,
-                    archetype, round_number, timeout, semaphore,
+                    provider,
+                    image,
+                    mime,
+                    prompt,
+                    archetype,
+                    round_number,
+                    timeout,
+                    semaphore,
                 )
             )
     outcomes = await asyncio.gather(*tasks)
@@ -902,16 +905,29 @@ async def run_simulation(
         "status": "ok" if all(o.status == "ok" for o in outcomes) else "parcial",
         "chamadas": [asdict(o) for o in outcomes],
         "agregacao": _aggregate(
-            outcomes, donors, selection["coverage_mass"],
-            uf=uf, filtros=filtros,
+            outcomes,
+            donors,
+            selection["coverage_mass"],
+            uf=uf,
+            filtros=filtros,
         ),
         "seed": seed,
     }
     if audit_medoids:
         audit = await run_medoid_audit(
-            model, provider, image, mime, uf, idade, renda,
-            escolaridade, sexo, legenda=legenda,
-            contexto_oferta=contexto_oferta, seed=seed, timeout=timeout,
+            model,
+            provider,
+            image,
+            mime,
+            uf,
+            idade,
+            renda,
+            escolaridade,
+            sexo,
+            legenda=legenda,
+            contexto_oferta=contexto_oferta,
+            seed=seed,
+            timeout=timeout,
         )
         result["auditoria_medoides"] = audit
         result["contaminacao"] = evaluate_contamination(result, audit)

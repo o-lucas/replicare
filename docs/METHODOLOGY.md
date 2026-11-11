@@ -165,7 +165,7 @@ O resultado não é uma pessoa real nem uma previsão individual. É uma **perso
 
 **Dicionários:** `data/layouts/TIC/tic_domicilios_2025_domicilios_dicionario_de_variaveis_v1.0.ods` e `data/layouts/TIC/tic_domicilios_2025_individuos_dicionario_de_variaveis_v1.0.ods`. De-para completo em `data/layouts/TIC/DE_PARA.md`.
 
-**FGV:** fora da v0.2. Não entra no matching, no schema nem na UI. A TIC também não calcula classe FGV (`CLASSE_2015` é Critério Brasil 2015). A v0.2 usa apenas faixas de renda familiar total.
+**FGV:** fora da v0.2. Não entra no matching, no schema, na UI nem no stage. A TIC também não calcula classe FGV (`CLASSE_2015` é Critério Brasil 2015). A v0.2 usa apenas faixas de renda familiar total.
 
 ### 3. Universo, unidades e pesos
 

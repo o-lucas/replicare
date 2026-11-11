@@ -27,7 +27,6 @@ domicilios;25;D0320;maquina_lavar_roupa;cod_maquina_lavar_roupa;maquina_lavar_ro
 domicilios;26;D0330;acesso_internet;cod_acesso_internet;acesso_internet;C;VARCHAR;sim;nao;Acesso à internet, existência 1 - Sim 2 - Não Branco;
 domicilios;27;D0340;ocorrencia_obito_morador;cod_ocorrencia_obito_morador;ocorrencia_obito_morador;C;VARCHAR;sim;nao;Ocorrência de óbito de morador do domicílio (de janeiro de 2019 a julho de 2022), categoria 1 - Sim 2 - Não 9 - Ignorado Branco;
 domicilios;28;D0350;rendimento_domiciliar;rendimento_domiciliar;;N;BIGINT;nao;nao;Rendimento domiciliar;
-domicilios;29;D0360;rendimento_domiciliar_per_capita;rendimento_domiciliar_per_capita;;N;DOUBLE;nao;nao;Rendimento domiciliar per capita;
 domicilios;30;D0370;total_homens_domicilio;total_homens_domicilio;;N;BIGINT;nao;nao;Total de homens no domicílio;
 domicilios;31;D0380;total_mulheres_domicilio;total_mulheres_domicilio;;N;BIGINT;nao;nao;Total de mulheres no domicílio;
 domicilios;32;D0390;total_moradores_deficiencia;total_moradores_deficiencia;;N;BIGINT;nao;nao;Total de moradores com deficiência no domicílio;
@@ -256,7 +255,6 @@ familia;16;F0220;tipologia_familia_secundaria;cod_tipologia_familia_secundaria;t
 familia;17;F0230;filhos_menores_10_nao_economicamente_ativos;filhos_menores_10_nao_economicamente_ativos;;N;BIGINT;nao;nao;Filhos menores de 10 anos ou não economicamente ativos das Famílias únicas e conviventes principais, número [Para as famílias conviventes secundárias a variável ficará em branco];
 familia;18;F0240;total_homens_familia;total_homens_familia;;N;BIGINT;nao;nao;Integrantes da família, homens, número;
 familia;19;F0250;total_mulheres_familia;total_mulheres_familia;;N;BIGINT;nao;nao;Integrantes da família, mulheres, número;
-familia;20;F0260;rendimento_familiar_per_capita;rendimento_familiar_per_capita;;N;DOUBLE;nao;nao;Rendimento familiar per capita;
 familia;21;F0270;participacao_renda_familiar;cod_participacao_renda_familiar;participacao_renda_familiar;N;VARCHAR;sim;nao;Rendimento familiar, participação 1 - Ambos com rendimento 2 - Responsável com rendimento e cônjuge ou companheiro(a) sem rendimento 3 - Responsável sem rendimento e cônjuge ou companheiro(a) com rendimento 4 - Ambos sem rendimento;
 familia;22;MF0190;flag_imputacao_nivel_instrucao_responsavel_familia;cod_flag_imputacao_nivel_instrucao_responsavel_familia;flag_imputacao_nivel_instrucao_responsavel_familia;C;VARCHAR;sim;sim;MARCA DE IMPUTAÇÃO NA F019 0 - Não Imputado 1 - Imputado;Código 9 mapeado como 'Não aplicável' (ausente no layout, consistente com as demais flags).
 familia;23;MF0200;flag_imputacao_cor_raca_responsavel_familia;cod_flag_imputacao_cor_raca_responsavel_familia;flag_imputacao_cor_raca_responsavel_familia;C;VARCHAR;sim;sim;MARCA DE IMPUTAÇÃO NA F0200 0 - Não Imputado 1 - Imputado;Código 9 mapeado como 'Não aplicável' (ausente no layout, consistente com as demais flags).

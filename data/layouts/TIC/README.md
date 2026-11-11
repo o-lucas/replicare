@@ -67,7 +67,7 @@ Microdados baixados do CETIC.br:
 - A TIC não tem município; a granularidade máxima é UF/região/área.
 - A TIC individual tem **um morador selecionado por domicílio**, não um roster.
 - A TIC individual não tem tamanho do domicílio; não calcula renda per capita.
-- A `CLASSE_2015` é Critério Brasil 2015, não classe FGV.
+- A `CLASSE_2015` é Critério Brasil 2015, não classe FGV, e não é incluída no stage da v0.2.
 - A `RENDA_FAMILIAR` é renda familiar, não per capita.
 - A raça da TIC diverge do Censo; calibrar antes de usar.
 - O split urbano/rural por UF não coincide com o Censo.

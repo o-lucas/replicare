@@ -1,4 +1,5 @@
 """Application settings (flat, no new dependency required)."""
+
 from __future__ import annotations
 
 import os
@@ -25,7 +26,7 @@ def _load_dotenv(path: Path) -> None:
         if not line or line.startswith("#"):
             continue
         if line.startswith("export "):
-            line = line[len("export "):].strip()
+            line = line[len("export ") :].strip()
         if "=" not in line:
             continue
         key, _, value = line.partition("=")
@@ -45,15 +46,9 @@ class Settings:
     app_name: str = "Replicare API"
     version: str = "0.2.0"
     api_prefix: str = "/api/v1"
-    artifacts_dir: Path = Path(
-        os.getenv("REPLICARE_ARTIFACTS_DIR", str(discover_artifacts_dir()))
-    )
-    storage_dir: Path = Path(
-        os.getenv("REPLICARE_STORAGE_DIR", str(ROOT / "storage"))
-    )
-    max_upload_bytes: int = int(
-        os.getenv("REPLICARE_MAX_UPLOAD_BYTES", str(10 * 1024 * 1024))
-    )
+    artifacts_dir: Path = Path(os.getenv("REPLICARE_ARTIFACTS_DIR", str(discover_artifacts_dir())))
+    storage_dir: Path = Path(os.getenv("REPLICARE_STORAGE_DIR", str(ROOT / "storage")))
+    max_upload_bytes: int = int(os.getenv("REPLICARE_MAX_UPLOAD_BYTES", str(10 * 1024 * 1024)))
     llm_timeout: float = float(os.getenv("LLM_TIMEOUT", "90"))
 
     @property

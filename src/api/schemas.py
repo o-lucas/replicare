@@ -1,12 +1,30 @@
 """Pydantic contracts for the API and the LLM batch."""
+
 from __future__ import annotations
 
-from enum import Enum
+import re
+from enum import StrEnum
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from .taxonomy import ARCHETYPE_OBJECTIONS, ObjectionId
+
+FORBIDDEN_WORDS = re.compile(r"\b(?:cta|cro|assets)\b", re.IGNORECASE)
+FORBIDDEN_PHRASES = (
+    "conversão",
+    "retenção de scroll",
+    "hierarquia tipográfica",
+    "fricção",
+)
+
+
+def _reject_jargon(value: str) -> str:
+    text = " ".join(value.split())
+    normalized = text.casefold()
+    if FORBIDDEN_WORDS.search(normalized) or any(term in normalized for term in FORBIDDEN_PHRASES):
+        raise ValueError("texto contém jargão proibido")
+    return text
 
 
 class SegmentoPreviaResponse(BaseModel):
@@ -16,7 +34,7 @@ class SegmentoPreviaResponse(BaseModel):
     perfil: dict[str, dict]
 
 
-class Archetype(str, Enum):
+class Archetype(StrEnum):
     METODICO = "Metodico"
     COMPETITIVO = "Competitivo"
     ESPONTANEO = "Espontaneo"
@@ -26,6 +44,11 @@ class Objection(BaseModel):
     objection_id: ObjectionId
     severity: int = Field(ge=1, le=3)
     evidence: str = Field(min_length=1, max_length=500)
+
+    @field_validator("evidence")
+    @classmethod
+    def no_jargon(cls, value: str) -> str:
+        return _reject_jargon(value)
 
 
 class PersonaResult(BaseModel):
@@ -37,6 +60,11 @@ class PersonaResult(BaseModel):
     # arquétipo. Mantemos o nome histórico para não quebrar relatórios salvos.
     ponto_positivo: str | None = Field(default=None, max_length=240)
     ponto_negativo: str | None = Field(default=None, max_length=240)
+
+    @field_validator("summary", "ponto_positivo", "ponto_negativo")
+    @classmethod
+    def no_jargon(cls, value: str | None) -> str | None:
+        return None if value is None else _reject_jargon(value)
 
     @model_validator(mode="after")
     def no_duplicate_objections(self):
@@ -59,16 +87,14 @@ class PracticalFix(BaseModel):
         value = " ".join(str(value).split())
         if not value:
             raise ValueError("texto não pode ser vazio")
-        return value
+        return _reject_jargon(value)
 
     @model_validator(mode="after")
     def problem_differs_from_instruction(self):
         problem = " ".join(self.visual_problem.split()).casefold()
         instruction = " ".join(self.adjustment_instruction.split()).casefold()
         if problem == instruction:
-            raise ValueError(
-                "visual_problem e adjustment_instruction não podem ser idênticos"
-            )
+            raise ValueError("visual_problem e adjustment_instruction não podem ser idênticos")
         return self
 
 
@@ -109,6 +135,9 @@ class LoteLLM(BaseModel):
         ids = [fix.objection_id for fix in self.top_fixes]
         if len(ids) != len(set(ids)):
             raise ValueError("objection_id duplicado em top_fixes")
+        instructions = [" ".join(fix.adjustment_instruction.casefold().split()) for fix in self.top_fixes]
+        if len(instructions) != len(set(instructions)):
+            raise ValueError("ajustes repetidos em top_fixes")
         return self
 
 

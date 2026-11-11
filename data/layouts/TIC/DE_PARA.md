@@ -25,7 +25,7 @@ data/
 - Sentinela numérica (`99` ou `999999999`) vira `NULL` nas variáveis de contagem.
 - Nenhuma coluna derivada nova é criada; variáveis derivadas da TIC são preservadas como vieram.
 
-Total: 745 variáveis originais; 333 categóricas (código + texto) e 412 numéricas; 1712 rótulos (16 inferidos). Colunas no Parquet: 1078.
+Total: 743 variáveis originais; 331 categóricas (código + texto) e 412 numéricas; 1704 rótulos (16 inferidos). Colunas no Parquet: 1074.
 
 ## Universos e pesos
 

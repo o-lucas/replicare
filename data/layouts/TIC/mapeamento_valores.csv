@@ -4,10 +4,6 @@ individuos;COD_REGIAO_2;2;Nordeste;dicionario
 individuos;COD_REGIAO_2;3;Sul;dicionario
 individuos;COD_REGIAO_2;4;Norte;dicionario
 individuos;COD_REGIAO_2;5;Centro-Oeste;dicionario
-individuos;CLASSE_2015;1;A;dicionario
-individuos;CLASSE_2015;2;B;dicionario
-individuos;CLASSE_2015;3;C;dicionario
-individuos;CLASSE_2015;4;DE;dicionario
 individuos;AREA;1;Urbana;dicionario
 individuos;AREA;2;Rural;dicionario
 individuos;RENDA_FAMILIAR;1;Até R$ 1.518,00;dicionario
@@ -1343,10 +1339,6 @@ individuos;TIPO_RM_NUM;9;RM do Rio de Janeiro (RJ);dicionario
 individuos;TIPO_RM_NUM;10;RM de Manaus (AM);dicionario
 individuos;TIPO_RM_NUM;11;RIDE do Distrito Federal e Entorno;dicionario
 individuos;TIPO_RM_NUM;12;Outras áreas;dicionario
-domicilios;CLASSE_2015;1;A;dicionario
-domicilios;CLASSE_2015;2;B;dicionario
-domicilios;CLASSE_2015;3;C;dicionario
-domicilios;CLASSE_2015;4;DE;dicionario
 domicilios;AREA;1;Urbana;dicionario
 domicilios;AREA;2;Rural;dicionario
 domicilios;RENDA_FAMILIAR;1;Até R$ 1.518,00;dicionario

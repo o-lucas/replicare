@@ -4,6 +4,7 @@
 O código de verdade fica em ``src/pipeline``; este script só ajusta o
 PYTHONPATH e chama o pipeline.
 """
+
 from __future__ import annotations
 
 import json

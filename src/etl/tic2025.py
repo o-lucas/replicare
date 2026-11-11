@@ -21,6 +21,7 @@ Premissas:
 - Variaveis numericas de contagem com sentinela (99/999999999) sao mantidas
   numericas e o sentinela vira NULL.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -32,7 +33,7 @@ from xml.etree import ElementTree as ET
 
 import duckdb
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw" / "TIC"
 LAYOUTS = ROOT / "data" / "layouts" / "TIC"
 OUT = ROOT / "data" / "stage" / "TIC"
@@ -75,7 +76,6 @@ NOMES = {
     "APOSENT": "aposentado",
     "RENDA_FAMILIAR": "renda_familiar",
     "RENDA_FAMILIAR_2": "renda_familiar_2",
-    "CLASSE_2015": "classe_2015",
     "TIPO_RM_NUM": "tipo_rm",
     # Domicílios
     "A4": "acesso_internet",
@@ -176,10 +176,7 @@ def read_ods_rows(path: Path, sheet_name: str) -> list[list[str]]:
         for cell in row.findall("table:table-cell", ODS_NS):
             rep = int(cell.get(TABLE + "number-columns-repeated", "1"))
             rep = min(rep, 100)
-            paras = [
-                "".join(p.itertext())
-                for p in cell.findall(".//text:p", ODS_NS)
-            ]
+            paras = ["".join(p.itertext()) for p in cell.findall(".//text:p", ODS_NS)]
             vals.extend(["\n".join(paras)] * rep)
         while vals and not vals[-1].strip():
             vals.pop()
@@ -208,16 +205,14 @@ def build_mapping() -> tuple[list[dict[str, str]], list[dict[str, str]]]:
 
     for registro, meta in REGISTROS.items():
         rows = read_ods_rows(meta["dict"], meta["sheet"])
-        header_i = next(
-            i
-            for i, row in enumerate(rows)
-            if any("ID_variável" in cell for cell in row)
-        )
+        header_i = next(i for i, row in enumerate(rows) if any("ID_variável" in cell for cell in row))
         ordem = 0
         for row in rows[header_i + 1 :]:
             if len(row) < 4 or not row[1].strip():
                 continue
             var = row[1].strip()
+            if re.fullmatch(r"CLASSE_\d{4}", var):
+                continue
             nome_oficial = re.sub(r"\s+", " ", row[2].strip())
             tipo_original = row[3].strip()
             labels = parse_labels(row[4] if len(row) > 4 else "")
@@ -261,11 +256,7 @@ def build_mapping() -> tuple[list[dict[str, str]], list[dict[str, str]]]:
                 else:
                     tipo_parquet = NUMERIC_VARS.get(var, "BIGINT")
                 tem_rotulos = "parcial" if labels else "nao"
-                observacao = (
-                    "Variável numérica; rótulos de sentinela mantidos apenas no de-para."
-                    if labels
-                    else ""
-                )
+                observacao = "Variável numérica; rótulos de sentinela mantidos apenas no de-para." if labels else ""
             else:
                 col_codigo = "cod_" + base
                 col_texto = base
@@ -327,16 +318,12 @@ def build_mapping() -> tuple[list[dict[str, str]], list[dict[str, str]]]:
 
 def write_mapping(colunas: list[dict[str, str]], valores: list[dict[str, str]]) -> None:
     LAYOUTS.mkdir(parents=True, exist_ok=True)
-    with (LAYOUTS / "mapeamento_colunas.csv").open(
-        "w", newline="", encoding="utf-8-sig"
-    ) as f:
-        w = csv.DictWriter(f, fieldnames=list(colunas[0].keys()), delimiter=";")
+    with (LAYOUTS / "mapeamento_colunas.csv").open("w", newline="", encoding="utf-8-sig") as f:
+        w = csv.DictWriter(f, fieldnames=list(colunas[0].keys()), delimiter=";", lineterminator="\n")
         w.writeheader()
         w.writerows(colunas)
-    with (LAYOUTS / "mapeamento_valores.csv").open(
-        "w", newline="", encoding="utf-8-sig"
-    ) as f:
-        w = csv.DictWriter(f, fieldnames=list(valores[0].keys()), delimiter=";")
+    with (LAYOUTS / "mapeamento_valores.csv").open("w", newline="", encoding="utf-8-sig") as f:
+        w = csv.DictWriter(f, fieldnames=list(valores[0].keys()), delimiter=";", lineterminator="\n")
         w.writeheader()
         w.writerows(valores)
 
@@ -452,13 +439,9 @@ def convert(
             txt = c["coluna_texto"]
             if c["coluna_texto"]:
                 select_parts.append(f"NULLIF({q(var)}, '') AS {q(cod)}")
-                select_parts.append(
-                    f"{build_text_case(var, labels_by_var.get(var, {}))} AS {q(txt)}"
-                )
+                select_parts.append(f"{build_text_case(var, labels_by_var.get(var, {}))} AS {q(txt)}")
             elif c["tipo_parquet"] == "DOUBLE":
-                select_parts.append(
-                    f"TRY_CAST(REPLACE(NULLIF({q(var)}, ''), ',', '.') AS DOUBLE) AS {q(cod)}"
-                )
+                select_parts.append(f"TRY_CAST(REPLACE(NULLIF({q(var)}, ''), ',', '.') AS DOUBLE) AS {q(cod)}")
             elif c["tipo_parquet"] == "BIGINT":
                 expr = f"TRY_CAST(NULLIF({q(var)}, '') AS BIGINT)"
                 sentinel = SENTINELA_INT.get(var)
@@ -486,14 +469,8 @@ def convert(
         """
         print(f"[{registro}] convertendo {meta['csv']} -> {out_path}", flush=True)
         con.execute(sql)
-        n = con.execute(
-            f"SELECT count(*) FROM {sql_literal(str(out_path))}"
-        ).fetchone()[0]
-        ncols = len(
-            con.execute(
-                f"DESCRIBE SELECT * FROM {sql_literal(str(out_path))}"
-            ).fetchall()
-        )
+        n = con.execute(f"SELECT count(*) FROM {sql_literal(str(out_path))}").fetchone()[0]
+        ncols = len(con.execute(f"DESCRIBE SELECT * FROM {sql_literal(str(out_path))}").fetchall())
         print(f"[{registro}] ok: {n:,} linhas, {ncols} colunas", flush=True)
     con.close()
 
