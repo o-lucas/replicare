@@ -38,7 +38,7 @@ OBJECTION_MEI_TITLES: dict[ObjectionId, str] = {
     ObjectionId.PARCELAMENTO: "Falta dizer se dá para parcelar",
     ObjectionId.PIX_DESCONTO: "O Pix não mostra vantagem",
     # Metódico
-    ObjectionId.CONFIANCA_INSTITUCIONAL: "Falta sinal de que a loja é confiável",
+    ObjectionId.CONFIANCA_INSTITUCIONAL: "Falta sinal de que quem anuncia é confiável",
     ObjectionId.IDENTIDADE_LEGAL: "Falta mostrar quem está vendendo",
     ObjectionId.GARANTIA: "Falta dizer se tem troca ou reembolso",
     ObjectionId.PROVA_SOCIAL: "Falta mostrar clientes ou avaliações",
@@ -59,7 +59,7 @@ OBJECTION_DESCRIPTIONS: dict[ObjectionId, str] = {
     ObjectionId.PRAZO_ENTREGA: "Prazo de entrega incerto ou longo.",
     ObjectionId.PARCELAMENTO: "Falta parcelamento ou a condição não está clara.",
     ObjectionId.PIX_DESCONTO: "Pix mencionado sem vantagem percebida.",
-    ObjectionId.CONFIANCA_INSTITUCIONAL: "Selos, reputação e sinais de segurança da loja.",
+    ObjectionId.CONFIANCA_INSTITUCIONAL: "Selos, reputação e sinais de segurança de quem anuncia.",
     ObjectionId.IDENTIDADE_LEGAL: "CNPJ, razão social, endereço e sinais de existência legal.",
     ObjectionId.GARANTIA: "Falta garantia, troca ou política de reembolso.",
     ObjectionId.PROVA_SOCIAL: "Faltam avaliações, clientes, prints ou outras provas sociais.",

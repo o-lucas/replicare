@@ -17,7 +17,7 @@ A taxonomia é **fechada e separada por barreira de compra**: cada barreira só 
 
 | ID | Leitura técnica | Título no relatório (linguagem ME/MEI) |
 |---|---|---|
-| `confianca_institucional` | Selos, reputação e sinais de segurança da loja. | Falta sinal de que a loja é confiável |
+| `confianca_institucional` | Selos, reputação e sinais de segurança de quem anuncia. | Falta sinal de que quem anuncia é confiável |
 | `identidade_legal` | CNPJ, razão social, endereço e sinais de existência legal. | Falta mostrar quem está vendendo |
 | `garantia` | Falta garantia, troca ou reembolso. | Falta dizer se tem troca ou reembolso |
 | `prova_social` | Faltam avaliações, clientes, prints ou provas sociais. | Falta mostrar clientes ou avaliações |

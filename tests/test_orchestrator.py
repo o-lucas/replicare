@@ -9,6 +9,7 @@ from api.model import discover_model_dir, load_model
 from api.orchestrator import (
     CallOutcome,
     _aggregate,
+    _art_badge_texts,
     _overlap,
     gerar_dicas_tic,
     run_simulation,
@@ -138,10 +139,8 @@ class OrchestratorTest(unittest.TestCase):
             self.assertTrue(item["suggested_art_text"])
             self.assertTrue(item["evidencia"]["assinatura"])
         ready = result["agregacao"]["ready_to_use_copy"]
-        self.assertEqual(
-            ready["art_badge_text"],
-            result["agregacao"]["top3_geral"][0]["suggested_art_text"],
-        )
+        self.assertIn(ready["art_badge_text"], ready["art_badge_texts"])
+        self.assertLessEqual(len(ready["art_badge_texts"]), 2)
         self.assertIn("[data/horário]", ready["post_caption"])
         self.assertEqual(
             set(result["expansao"]["digital_tips"]),
@@ -152,6 +151,30 @@ class OrchestratorTest(unittest.TestCase):
         self.assertTrue(all(card["action_tip"] for card in cards))
         self.assertIn("RODADA: 1", provider.calls[0])
         self.assertTrue(any("RODADA: 2" in p for p in provider.calls))
+
+    def test_art_badge_prefers_action_and_price(self):
+        texts = _art_badge_texts([
+            {
+                "objection_id": "clareza_oferta",
+                "suggested_art_text": "[Nome do artista]",
+            },
+            {
+                "objection_id": "preco_ausente",
+                "suggested_art_text": "Ingressos a partir de R$ [valor]",
+            },
+            {
+                "objection_id": "cta_ausente",
+                "suggested_art_text": "Garanta seu ingresso",
+            },
+        ])
+        self.assertEqual(texts, ["Garanta seu ingresso", "Ingressos a partir de R$ [valor]"])
+        self.assertEqual(
+            _art_badge_texts([{
+                "objection_id": "clareza_oferta",
+                "suggested_art_text": "[Nome do artista]",
+            }]),
+            ["[Nome do artista]"],
+        )
 
     def test_tic_tips_use_thresholds(self):
         tips = gerar_dicas_tic({

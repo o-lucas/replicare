@@ -34,7 +34,7 @@ const MEI_LABELS = {
   prazo_entrega: 'Não dá para saber quando chega',
   parcelamento: 'Falta dizer se dá para parcelar',
   pix_desconto: 'O Pix não mostra vantagem',
-  confianca_institucional: 'Falta sinal de que a loja é confiável',
+  confianca_institucional: 'Falta sinal de que quem anuncia é confiável',
   identidade_legal: 'Falta mostrar quem está vendendo',
   garantia: 'Falta dizer se tem troca ou reembolso',
   prova_social: 'Falta mostrar clientes ou avaliações',
@@ -345,20 +345,27 @@ function renderReadyToUse(agg) {
   if (!box || !body) return;
   const ready = agg.ready_to_use_copy || {};
   const top = (agg.top3_geral || [])[0] || {};
-  const badge = String(ready.art_badge_text || top.suggested_art_text || '').trim();
+  const badgeTexts = [];
+  const rawBadges = Array.isArray(ready.art_badge_texts)
+    ? ready.art_badge_texts
+    : [ready.art_badge_text];
+  for (const value of rawBadges) {
+    const text = String(value || '').trim();
+    if (text && !badgeTexts.includes(text)) badgeTexts.push(text);
+  }
+  if (!badgeTexts.length && top.suggested_art_text) {
+    badgeTexts.push(String(top.suggested_art_text).trim());
+  }
   const caption = String(ready.post_caption || '').trim();
   body.replaceChildren();
-  if (!badge && !caption) {
+  if (!badgeTexts.length && !caption) {
     box.classList.add('hidden');
     return;
   }
   box.classList.remove('hidden');
 
-  const addBlock = (title, text, buttonLabel, kind) => {
-    const block = el('div', `ready-copy-block ${kind}`);
-    block.appendChild(el('span', 'ready-copy-label', title));
-    block.appendChild(el('p', 'ready-copy-text', text));
-    const button = el('button', 'copy-btn', buttonLabel);
+  const copyButton = (text, label) => {
+    const button = el('button', 'copy-btn', label);
     button.type = 'button';
     button.addEventListener('click', async (event) => {
       event.preventDefault();
@@ -369,11 +376,30 @@ function renderReadyToUse(agg) {
         flashCopyButton(button, 'Falha ao copiar', 'is-failed');
       }
     });
-    block.appendChild(button);
+    return button;
+  };
+
+  const addBlock = (title, text, buttonLabel, kind) => {
+    const block = el('div', `ready-copy-block ${kind}`);
+    block.appendChild(el('span', 'ready-copy-label', title));
+    block.appendChild(el('p', 'ready-copy-text', text));
+    block.appendChild(copyButton(text, buttonLabel));
     body.appendChild(block);
   };
 
-  if (badge) addBlock('Sugestão de texto para colar na imagem', badge, 'Copiar texto', 'badge');
+  if (badgeTexts.length) {
+    const block = el('div', 'ready-copy-block badge');
+    block.appendChild(el('span', 'ready-copy-label', 'Sugestão de texto para colar na imagem'));
+    const pills = el('div', 'ready-copy-pills');
+    for (const text of badgeTexts.slice(0, 2)) {
+      const pill = el('div', 'ready-copy-pill');
+      pill.appendChild(el('span', 'ready-copy-pill-text', text));
+      pill.appendChild(copyButton(text, 'Copiar'));
+      pills.appendChild(pill);
+    }
+    block.appendChild(pills);
+    body.appendChild(block);
+  }
   if (caption) addBlock('Sugestão de legenda para o post', caption, 'Copiar legenda', 'caption');
 }
 
