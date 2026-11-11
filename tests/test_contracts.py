@@ -6,7 +6,7 @@ from pydantic import ValidationError
 
 from api.prompts import build_prompt
 from api.schemas import Archetype, LLMBatch, PracticalFix
-from api.taxonomy import OBJECTION_MEI_TITLES, ObjectionId
+from api.taxonomy import OBJECTION_DESCRIPTIONS, OBJECTION_MEI_TITLES, ObjectionId
 
 
 def persona(i: int, objection: ObjectionId | None = None) -> dict:
@@ -317,6 +317,12 @@ class ContractTest(unittest.TestCase):
             items["parcelamento"],
             "Falta informar opções de parcelamento ou condições de pagamento",
         )
+
+    def test_identity_legal_description_uses_commercial_signals(self):
+        description = OBJECTION_DESCRIPTIONS[ObjectionId.IDENTIDADE_LEGAL].casefold()
+        self.assertNotIn("cnpj", description)
+        self.assertNotIn("razão social", description)
+        self.assertIn("perfil oficial", description)
 
     def test_prompt_has_anti_jargon_and_neutral_adjustment_rules(self):
         donors = [

@@ -62,7 +62,9 @@ OBJECTION_DESCRIPTIONS: dict[ObjectionId, str] = {
     ObjectionId.PARCELAMENTO: "Faltam clareza e opções nas condições de pagamento.",
     ObjectionId.PIX_DESCONTO: "Pix mencionado sem vantagem percebida.",
     ObjectionId.CONFIANCA_INSTITUCIONAL: "Selos, reputação e sinais de segurança de quem anuncia.",
-    ObjectionId.IDENTIDADE_LEGAL: "CNPJ, razão social, endereço e sinais de existência legal.",
+    ObjectionId.IDENTIDADE_LEGAL: (
+        "Identificação humana e comercial de quem anuncia: perfil oficial, contato, produtora ou ponto de venda."
+    ),
     ObjectionId.GARANTIA: "Falta garantia, troca ou política de reembolso.",
     ObjectionId.PROVA_SOCIAL: "Faltam avaliações, clientes, prints ou outras provas sociais.",
     ObjectionId.ATENDIMENTO: "Canais de atendimento não estão claros.",

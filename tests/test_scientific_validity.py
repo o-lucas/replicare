@@ -8,9 +8,18 @@ from typing import Any
 
 from api.llm import VisionRequest
 from api.model import discover_model_dir, load_model
-from api.orchestrator import ARCHETYPES, CallOutcome, _aggregate, _score_std, _score_std_label, run_simulation
+from api.orchestrator import (
+    ARCHETYPES,
+    CallOutcome,
+    _aggregate,
+    _sanitize_identity_fix,
+    _sanitize_launch_fix,
+    _score_std,
+    _score_std_label,
+    run_simulation,
+)
 from api.prompts import _donor_block, build_prompt
-from api.schemas import PersonaResult
+from api.schemas import Archetype, PersonaResult
 from api.taxonomy import ARCHETYPE_OBJECTIONS
 
 
@@ -121,6 +130,40 @@ class ScientificValidityTest(unittest.TestCase):
         keys = list(payload)
         self.assertEqual(keys[:6], ["persona_id", "renda_sm", "renda_faixa", "idade", "faixa_idade", "usa_so_celular"])
         self.assertEqual(payload["renda_faixa"], ">1–3 salários mínimos (faixa intermediária)")
+
+    def test_prompt_prohibits_cnpj_and_adds_launch_and_visual_focus(self):
+        donors = [_donor(f"P{i:02d}") for i in range(1, 13)]
+        competitive = build_prompt(
+            Archetype.COMPETITIVO,
+            donors,
+            caption="O Guaraviton tá de cara nova, com novas embalagens e uma nova fase.",
+        )
+        self.assertIn("NUNCA peça CNPJ, razão social ou endereço na arte", competitive)
+        self.assertIn("CONTEXTO DE LANÇAMENTO/INSTITUCIONAL", competitive)
+        self.assertIn("volume/ml", competitive)
+        spontaneous = build_prompt(Archetype.ESPONTANEO, donors)
+        self.assertIn("Não derrube a nota para a faixa 4.5", spontaneous)
+
+    def test_identity_fix_sanitizer_removes_bureaucratic_terms(self):
+        fix = {
+            "objection_id": "identidade_legal",
+            "visual_problem": "O rodapé não mostra CNPJ nem razão social.",
+            "adjustment_instruction": "Inclua CNPJ e razão social no rodapé.",
+        }
+        sanitized = _sanitize_identity_fix(fix)
+        self.assertNotIn("CNPJ", sanitized["visual_problem"])
+        self.assertNotIn("razão social", sanitized["adjustment_instruction"])
+        self.assertIn("perfil oficial", sanitized["adjustment_instruction"])
+
+    def test_launch_fix_sanitizer_replaces_retail_price_with_specification(self):
+        fix = {
+            "objection_id": "preco_ausente",
+            "visual_problem": "Não há preço nem valor na arte.",
+            "adjustment_instruction": "Coloque o preço de cada garrafa abaixo da embalagem.",
+        }
+        sanitized = _sanitize_launch_fix(fix, "O Guaraviton tá de cara nova, com novas embalagens.", None)
+        self.assertNotIn("coloque o preço", sanitized["adjustment_instruction"].casefold())
+        self.assertIn("volume", sanitized["adjustment_instruction"].casefold())
 
     def test_sigma_metrics_and_consensus_labels(self):
         self.assertEqual(_score_std([8.0, 8.0, 8.0]), 0.0)

@@ -204,7 +204,7 @@ O valor percebido é alto, mas o risco de um marcador errado também é alto. Po
 
 **Não localizáveis, porque descrevem ausência:**
 
-- falta de CNPJ;
+- falta de identificação oficial/comercial;
 - falta de garantia/reembolso;
 - falta de prova social;
 - falta de preço;

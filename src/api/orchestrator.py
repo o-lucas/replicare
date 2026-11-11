@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import random
+import re
 import statistics
 import time
 from collections import Counter
@@ -14,7 +15,7 @@ from typing import Any
 from .llm import VisionProvider, VisionRequest
 from .medoids import select_medoids
 from .model import Model
-from .prompts import build_prompt, build_single_prompt
+from .prompts import build_prompt, build_single_prompt, is_launch_context
 from .schemas import Archetype, LLMBatch, PersonaResult
 from .taxonomy import (
     ARCHETYPE_OBJECTIONS,
@@ -156,6 +157,43 @@ def _negative_evidence(persona: dict) -> str:
         key=lambda item: (int(item.get("severity", 0)), len(str(item.get("evidence") or ""))),
     )
     return str(strongest.get("evidence") or "").strip()
+
+
+_IDENTITY_BUREAUCRACY = re.compile(r"\bcnpj\b|raz[aã]o social", re.IGNORECASE)
+
+
+def _sanitize_identity_fix(fix: dict) -> dict:
+    if fix.get("objection_id") != ObjectionId.IDENTIDADE_LEGAL.value:
+        return fix
+    text = f"{fix.get('visual_problem', '')} {fix.get('adjustment_instruction', '')}"
+    if not _IDENTITY_BUREAUCRACY.search(text):
+        return fix
+    return {
+        **fix,
+        "visual_problem": "A arte não mostra o perfil oficial, um contato ou onde encontrar a oferta.",
+        "adjustment_instruction": "Inclua o @ do perfil oficial, um contato ou onde encontrar/comprar a oferta.",
+    }
+
+
+_PRICE_BUREAUCRACY = re.compile(r"\bpre[çc]o\b|\bvalor\b|faixa de pre[çc]o|r\$", re.IGNORECASE)
+
+
+def _sanitize_launch_fix(fix: dict, caption: str | None, offer_context: str | None) -> dict:
+    if not is_launch_context(caption, offer_context):
+        return fix
+    if fix.get("objection_id") != ObjectionId.PRECO_AUSENTE.value:
+        return fix
+    text = f"{fix.get('visual_problem', '')} {fix.get('adjustment_instruction', '')}"
+    if not _PRICE_BUREAUCRACY.search(text):
+        return fix
+    return {
+        **fix,
+        "visual_problem": "A arte não informa volume/ml, tamanho ou benefício principal da novidade.",
+        "adjustment_instruction": (
+            "Destaque o volume (ml), o tamanho ou o benefício principal perto das "
+            "embalagens; se a marca não define o valor de venda, não invente."
+        ),
+    }
 
 
 def _top_fixes_index(outcomes: list[CallOutcome]) -> dict[str, dict]:
@@ -406,6 +444,8 @@ def _aggregate(
     coverage_mass: float,
     uf: str | None = None,
     filters: dict[str, Any] | None = None,
+    caption: str | None = None,
+    offer_context: str | None = None,
 ) -> dict:
     filters = filters or {}
     by_arch: dict[str, list[CallOutcome]] = {a.value: [] for a in ARCHETYPES}
@@ -668,7 +708,8 @@ def _aggregate(
     fixes_by_objection = _top_fixes_index(outcomes)
     for item in top_overall:
         item["evidencia"] = _representative_evidence(item["objection_id"], outcomes, final_score, donors_by_persona, uf)
-        fix = fixes_by_objection.get(item["objection_id"], {})
+        fix = _sanitize_identity_fix(fixes_by_objection.get(item["objection_id"], {}))
+        fix = _sanitize_launch_fix(fix, caption, offer_context)
         item["visual_problem"] = fix.get("visual_problem")
         item["adjustment_instruction"] = fix.get("adjustment_instruction")
 
@@ -990,6 +1031,8 @@ async def run_simulation(
             selection["coverage_mass"],
             uf=uf,
             filters=filters,
+            caption=caption,
+            offer_context=offer_context,
         ),
         "seed": seed,
     }

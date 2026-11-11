@@ -54,7 +54,7 @@ const ACTIONS = {
   parcelamento: 'Deixe claro: “Em até Xx de R$ Y” ou “Pagamento à vista no Pix”.',
   pix_desconto: 'Inclua: “Pague no Pix e ganhe X%” — se a vantagem existir.',
   confianca_institucional: 'Adicione logo, avaliações e canal oficial de atendimento.',
-  identidade_legal: 'Inclua no rodapé: “CNPJ/razão social: [dado]”.',
+  identidade_legal: 'Inclua o @ do perfil oficial, um contato ou onde encontrar o produto.',
   garantia: 'Inclua: “Troca e reembolso conforme [regra]”.',
   prova_social: 'Adicione: “Mais de X clientes” ou um print de avaliação.',
   atendimento: 'Inclua: “Dúvidas? WhatsApp [número]”.',
@@ -85,12 +85,24 @@ const EVENT_ACTIONS = {
   clareza_oferta: 'Troque “ARTIST NAME” pelo nome do artista e adicione “Show ao vivo · [data] · [local]”.',
 };
 
+const LAUNCH_ACTIONS = {
+  preco_ausente:
+    'Destaque o volume (ml), o tamanho ou o benefício principal perto das embalagens; se a marca não define o valor de venda, não invente.',
+};
+
 function isEventContext(text) {
   return /evento|show|música|musica|ingresso|festival|turnê|turne/i.test(text || '');
 }
 
+function isLaunchContext(text) {
+  return /lançamento|novidade|nova embalagem|novas embalagens|nova fórmula|nova formula|chegando|em breve|nova fase|de cara nova|novo produto|relançamento/i.test(
+    text || ''
+  );
+}
+
 function actionFor(id, context) {
   if (isEventContext(context) && EVENT_ACTIONS[id]) return EVENT_ACTIONS[id];
+  if (isLaunchContext(context) && LAUNCH_ACTIONS[id]) return LAUNCH_ACTIONS[id];
   return ACTIONS[id];
 }
 
@@ -601,7 +613,8 @@ function render(data) {
   $('score').textContent = scoreText(agg.nota_final);
   renderPillarScores(agg.por_arquetipo || {});
 
-  renderTopThree(agg.top3_geral || [], data.contexto_oferta);
+  const offerContext = [data.contexto_oferta, data.legenda].filter(Boolean).join(' ');
+  renderTopThree(agg.top3_geral || [], offerContext);
   renderCriteriaTable(
     agg.por_arquetipo || {},
     agg.positivos || {},

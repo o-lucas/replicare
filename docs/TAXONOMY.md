@@ -18,7 +18,7 @@ A taxonomia é **fechada e separada por barreira de compra**: cada barreira só 
 | ID | Leitura técnica | Título no relatório (linguagem ME/MEI) |
 |---|---|---|
 | `confianca_institucional` | Selos, reputação e sinais de segurança de quem anuncia. | Falta sinal de que quem anuncia é confiável |
-| `identidade_legal` | CNPJ, razão social, endereço e sinais de existência legal. | Falta mostrar quem está vendendo |
+| `identidade_legal` | Perfil oficial, contato, produtora ou ponto de venda; identificação humana e comercial. | Falta mostrar quem está vendendo |
 | `garantia` | Falta garantia, troca ou reembolso. | Falta dizer se tem troca ou reembolso |
 | `prova_social` | Faltam avaliações, clientes, prints ou provas sociais. | Falta mostrar clientes ou avaliações |
 | `atendimento` | Canais de atendimento não estão claros. | Falta dizer como falar com você |
@@ -56,4 +56,5 @@ A taxonomia é **fechada e separada por barreira de compra**: cada barreira só 
 - A chamada de lote pode retornar até 4 `top_fixes` na raiz, um por `objection_id`, com `visual_problem` e `adjustment_instruction`. Os ajustes ficam fora das 12 personas para não inflar o lote.
 - `adjustment_instruction` é agnóstica de ferramenta e de canal: descreve design e comunicação visual da oferta, sem citar Canva, Instagram, WhatsApp ou anúncio pago.
 - Cada ajuste resolve apenas a própria objeção: preço/lote/condição não inclui convite para clicar ou comprar; `cta_ausente` não repete preço ou condição.
+- Nunca peça CNPJ, razão social ou endereço na arte; use @ oficial, contato, produtora ou ponto de venda.
 - O lote não inclui legenda pronta nem texto para colar na imagem.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 from typing import Any
 
 from .schemas import Archetype, LLMBatch, PersonaResult
@@ -16,8 +17,8 @@ from .taxonomy import (
 ARCHETYPE_INSTRUCTIONS: dict[Archetype, str] = {
     Archetype.METODICO: (
         "Você é o Auditor de Segurança e Garantia. Priorize risco, idoneidade, "
-        "CNPJ, sinais de negócio real, garantia, atendimento e prova social. "
-        "Desconfie de promessas sem comprovação."
+        "perfil oficial, contato, produtora ou ponto de venda, garantia, "
+        "atendimento e prova social. Desconfie de promessas sem comprovação."
     ),
     Archetype.COMPETITIVO: (
         "Você é o Caçador de Custo-Benefício. Avalie preço total, frete, "
@@ -82,6 +83,50 @@ def _praise_rule(archetype: Archetype) -> str:
         "(preço, desconto, gratuidade, lote ou condição de pagamento), retorne "
         "`praise`: null. Não elogie estética, energia da foto ou beleza da arte "
         "neste campo."
+    )
+
+
+def is_launch_context(caption: str | None, offer_context: str | None) -> bool:
+    text = f"{caption or ''} {offer_context or ''}".casefold()
+    return bool(
+        re.search(
+            r"lançamento|novidade|nova embalagem|novas embalagens|nova fórmula|nova formula|"
+            r"chegando|em breve|nova fase|de cara nova|novo produto|relançamento",
+            text,
+        )
+    )
+
+
+def _identity_rule() -> str:
+    return (
+        "- IDENTIDADE LEGAL: NUNCA peça CNPJ, razão social ou endereço na arte. "
+        "Para `identidade_legal`, oriente sinais humanos e comerciais de confiança: "
+        "@ do perfil oficial, telefone/WhatsApp, produtora/casa de shows ou onde "
+        "encontrar/comprar o produto."
+    )
+
+
+def _launch_rule(archetype: Archetype, caption: str | None, offer_context: str | None) -> str:
+    if archetype != Archetype.COMPETITIVO or not is_launch_context(caption, offer_context):
+        return ""
+    return (
+        "- CONTEXTO DE LANÇAMENTO/INSTITUCIONAL detectado: não exija preço de varejo "
+        "nem invente valor; a marca pode não definir o preço na ponta. Em vez disso, "
+        "cobre especificação de volume/ml, tamanho, fórmula/benefício, disponibilidade "
+        '("já à venda") e onde encontrar. Se usar `preco_ausente`, a instrução deve '
+        "focar volume, tamanho ou benefício, não preço de varejo."
+    )
+
+
+def _score_focus_rule(archetype: Archetype) -> str:
+    if archetype != Archetype.ESPONTANEO:
+        return ""
+    return (
+        "- No Espontâneo, a nota reflete primeiro qualidade visual, contraste, "
+        "hierarquia, legibilidade e entendimento do produto. `cta_ausente` é uma "
+        "objeção separada: se a arte é visualmente clara e legível, a nota pode "
+        "ficar em 6.5–8.0 mesmo com CTA/link ausente. Não derrube a nota para a "
+        "faixa 4.5 só por falta de botão."
     )
 
 
@@ -227,6 +272,9 @@ def build_prompt(
     fix_list = _fix_list_rule(archetype)
     praise_rule = _praise_rule(archetype)
     text_first = _text_first_rule()
+    identity_rule = _identity_rule()
+    launch_rule = _launch_rule(archetype, caption, offer_context)
+    score_focus_rule = _score_focus_rule(archetype)
     return f"""{ARCHETYPE_INSTRUCTIONS[archetype]}
 
 Você avalia uma arte publicitária estática para um pequeno negócio brasileiro.
@@ -255,6 +303,9 @@ REGRAS:
 - Use os `persona_id` P01 a P12 exatamente como fornecidos.
 {text_first}
 {praise_rule}
+{identity_rule}
+{launch_rule}
+{score_focus_rule}
 - `severity` vai de 1 a 3.
 - Cada `objection_id` deve vir da taxonomia DESTE arquétipo; não use IDs de outro arquétipo.
 - `evidence` deve citar o que na arte justifica a objeção, em primeira pessoa e de forma curta.
@@ -293,6 +344,9 @@ def build_single_prompt(
     anti_jargon = _anti_jargon_rule()
     praise_rule = _praise_rule(archetype)
     text_first = _text_first_rule()
+    identity_rule = _identity_rule()
+    launch_rule = _launch_rule(archetype, caption, offer_context)
+    score_focus_rule = _score_focus_rule(archetype)
     return f"""MODO: MEDOIDE 1:1
 {ARCHETYPE_INSTRUCTIONS[archetype]}
 
@@ -322,6 +376,9 @@ REGRAS:
 - Use `persona_id = "P01"`.
 {text_first}
 {praise_rule}
+{identity_rule}
+{launch_rule}
+{score_focus_rule}
 - `severity` vai de 1 a 3.
 - Cada `objection_id` deve vir da taxonomia DESTE arquétipo; não use IDs de outro arquétipo.
 - `evidence` deve citar o que na arte justifica a objeção, em primeira pessoa e de forma curta.

@@ -578,7 +578,7 @@ Pesos iguais porque as barreiras são **lentes de estresse**, não fatias popula
 
 **Ajustes práticos:** a chamada de lote pode trazer até 4 `top_fixes` na raiz, cada um com `visual_problem` e `adjustment_instruction`. O agregador pareia esses ajustes com o Top-3 global. A instrução de ajuste é agnóstica de ferramenta e de canal: descreve design e comunicação visual da oferta, sem citar Canva, Instagram, WhatsApp ou anúncio pago. Cada ajuste resolve apenas a própria objeção: preço/lote/condição não inclui convite para clicar ou comprar, e `cta_ausente` não repete preço ou condição.
 
-**Adaptação ao contexto:** as objeções de identidade legal, garantia e atendimento são interpretadas conforme o contexto da oferta. Para evento/show, a cobrança é produtora, casa de shows e tiqueteira oficial; não CNPJ nem política de troca de produto.
+**Adaptação ao contexto:** as objeções de identidade legal, garantia e atendimento são interpretadas conforme o contexto da oferta. Para evento/show, a cobrança é produtora, casa de shows e tiqueteira oficial. A identidade legal nunca pede CNPJ, razão social ou endereço na arte: pede perfil oficial, contato, produtora ou ponto de venda. Em contexto de lançamento/novidade institucional, o pilar Valor e custo cobra volume/ml, tamanho, fórmula/benefício e disponibilidade em vez de preço de varejo. No Espontâneo, a nota prioriza qualidade visual, hierarquia e legibilidade; `cta_ausente` é uma objeção separada e não apaga o mérito de uma arte visualmente clara.
 
 **Objeções:** cada persona deve retornar `objection_id` do bloco do seu arquétipo (taxonomia fixa e exclusiva por arquétipo) e `severity` (1–3). A frequência ponderada é:
 
