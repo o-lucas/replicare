@@ -80,8 +80,10 @@ Decisão de produto já validada e **aplicada no MVP**: **Opção B**.
 
 Adicionar dois campos curtos por persona:
 
-- `ponto_positivo`;
-- `ponto_negativo`.
+- `free_reaction` (reação espontânea em primeira pessoa);
+- `praise` (ponto forte do domínio, ou `null`).
+
+A fala negativa do destaque é derivada da evidência da objeção mais severa.
 
 Regras:
 
@@ -110,8 +112,8 @@ Campos novos, sujeitos a validação:
 
 ```text
 persona.segmento
-persona.ponto_positivo
-persona.ponto_negativo
+persona.free_reaction
+persona.praise
 
 agregacao.por_segmento[segmento].nota
 agregacao.por_segmento[segmento].peso_populacional

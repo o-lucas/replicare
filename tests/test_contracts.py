@@ -12,7 +12,8 @@ from api.taxonomy import OBJECTION_MEI_TITLES, ObjectionId
 def persona(i: int, objection: ObjectionId | None = None) -> dict:
     return {
         "persona_id": f"P{i:02d}",
-        "score": 7.0,
+        "free_reaction": "Achei a arte clara, mas senti falta de informação para decidir.",
+        "praise": "Achei a arte clara.",
         "objections": []
         if objection is None
         else [
@@ -22,9 +23,7 @@ def persona(i: int, objection: ObjectionId | None = None) -> dict:
                 "evidence": "A arte não mostra o dado.",
             }
         ],
-        "summary": "Leitura sintética.",
-        "ponto_positivo": "Achei a arte clara.",
-        "ponto_negativo": "Senti falta de informação.",
+        "score": 7.0,
     }
 
 
@@ -75,11 +74,11 @@ class ContractTest(unittest.TestCase):
         with self.assertRaises(ValidationError):
             LoteLLM.model_validate(data)
 
-    def test_persona_allows_missing_positive_and_negative_messages(self):
+    def test_persona_allows_missing_praise(self):
         data = batch()
-        del data["personas"][0]["ponto_positivo"]
+        del data["personas"][0]["praise"]
         value = LoteLLM.model_validate(data)
-        self.assertIsNone(value.personas[0].ponto_positivo)
+        self.assertIsNone(value.personas[0].praise)
 
     def test_practical_fix_rejects_identical_problem_and_instruction(self):
         with self.assertRaises(ValidationError):
@@ -141,7 +140,7 @@ class ContractTest(unittest.TestCase):
         with self.assertRaises(ValidationError):
             LoteLLM.model_validate(data)
         data = batch()
-        data["personas"][0]["ponto_positivo"] = "Boa hierarquia tipográfica."
+        data["personas"][0]["praise"] = "Boa hierarquia tipográfica."
         with self.assertRaises(ValidationError):
             LoteLLM.model_validate(data)
         with self.assertRaises(ValidationError):
@@ -346,7 +345,7 @@ class ContractTest(unittest.TestCase):
         self.assertIn("Em `cta_ausente`, oriente somente onde e como", espontaneo)
         self.assertNotIn("Canva", espontaneo)
         competitivo = build_prompt(Archetype.COMPETITIVO, donors)
-        self.assertIn("`ponto_positivo`: null", competitivo)
+        self.assertIn("`praise`: null", competitivo)
         self.assertIn("não inclua convite para clicar", competitivo)
 
 

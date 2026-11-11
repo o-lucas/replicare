@@ -33,7 +33,8 @@ class FakeProvider:
         if "MODO: MEDOIDE 1:1" in request.prompt:
             return {
                 "persona_id": "P01",
-                "score": 8.0,
+                "free_reaction": "Achei a arte chamativa, mas falta informação para decidir.",
+                "praise": "Achei a arte chamativa.",
                 "objections": [
                     {
                         "objection_id": objection,
@@ -41,9 +42,7 @@ class FakeProvider:
                         "evidence": "A arte não mostra o sinal esperado.",
                     }
                 ],
-                "summary": "Leitura simulada do medoide.",
-                "ponto_positivo": "Achei a arte chamativa.",
-                "ponto_negativo": "Senti falta de informação.",
+                "score": 8.0,
             }
         round_number = int(re.search(r"RODADA: (\d+)", request.prompt).group(1))
         top_fixes = [
@@ -60,7 +59,8 @@ class FakeProvider:
             "personas": [
                 {
                     "persona_id": f"P{i:02d}",
-                    "score": 8.0,
+                    "free_reaction": "Achei a arte chamativa, mas falta informação para decidir.",
+                    "praise": "Achei a arte chamativa.",
                     "objections": [
                         {
                             "objection_id": objection,
@@ -68,9 +68,7 @@ class FakeProvider:
                             "evidence": "A arte não mostra o sinal esperado.",
                         }
                     ],
-                    "summary": "Leitura simulada.",
-                    "ponto_positivo": "Achei a arte chamativa.",
-                    "ponto_negativo": "Senti falta de informação.",
+                    "score": 8.0,
                 }
                 for i in range(1, 13)
             ],
@@ -206,11 +204,10 @@ class OrchestratorTest(unittest.TestCase):
                 personas.append(
                     {
                         "persona_id": f"P{i:02d}",
-                        "score": 8.0,
+                        "free_reaction": "Reação de teste com informações suficientes para decidir.",
+                        "praise": "Ponto positivo de teste.",
                         "objections": objections,
-                        "summary": "Teste.",
-                        "ponto_positivo": "Ponto positivo de teste.",
-                        "ponto_negativo": "Ponto negativo de teste.",
+                        "score": 8.0,
                     }
                 )
             return {"arquetipo": arquetipo, "rodada": rodada, "personas": personas}

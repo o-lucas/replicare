@@ -122,7 +122,8 @@ class SimulationApiTest(unittest.TestCase):
                 if "MODO: MEDOIDE 1:1" in request.prompt:
                     return {
                         "persona_id": "P01",
-                        "score": 8.0,
+                        "free_reaction": "Achei a arte chamativa, mas falta informação para decidir.",
+                        "praise": "Achei a arte chamativa.",
                         "objections": [
                             {
                                 "objection_id": objection,
@@ -130,9 +131,7 @@ class SimulationApiTest(unittest.TestCase):
                                 "evidence": "Leitura simulada.",
                             }
                         ],
-                        "summary": "Leitura simulada.",
-                        "ponto_positivo": "Achei a arte chamativa.",
-                        "ponto_negativo": "Senti falta de informação.",
+                        "score": 8.0,
                     }
                 round_number = int(re.search(r"RODADA: (\d+)", request.prompt).group(1))
                 return {
@@ -141,7 +140,8 @@ class SimulationApiTest(unittest.TestCase):
                     "personas": [
                         {
                             "persona_id": f"P{i:02d}",
-                            "score": 8.0,
+                            "free_reaction": "Achei a arte chamativa, mas falta informação para decidir.",
+                            "praise": "Achei a arte chamativa.",
                             "objections": [
                                 {
                                     "objection_id": objection,
@@ -149,9 +149,7 @@ class SimulationApiTest(unittest.TestCase):
                                     "evidence": "Leitura simulada.",
                                 }
                             ],
-                            "summary": "Leitura simulada.",
-                            "ponto_positivo": "Achei a arte chamativa.",
-                            "ponto_negativo": "Senti falta de informação.",
+                            "score": 8.0,
                         }
                         for i in range(1, 13)
                     ],

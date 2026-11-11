@@ -27,7 +27,9 @@ class VisionRequest:
     prompt: str
     model: str = ""
     detail: str = "original"
-    temperature: float = 0.0
+    # Text-First Elicitation pede riqueza vocabular sem perder estabilidade.
+    # 0.3–0.5 é a faixa do experimento; a média de 2 rodadas contém a variância.
+    temperature: float = 0.4
 
 
 class VisionProvider(Protocol):
@@ -173,11 +175,10 @@ class FakeVisionProvider:
         score = round(base + 0.1 * ((index + round_number) % 4), 1)
         return {
             "persona_id": persona_id,
-            "score": score,
+            "free_reaction": "Vi a arte rapidamente e entendi a oferta, mas ainda falta uma informação para decidir.",
+            "praise": "Achei a composição visual chamativa e fácil de reconhecer.",
             "objections": [cls._objection(archetype, i) for i in range(len(ARCHETYPE_OBJECTIONS[archetype]))],
-            "summary": "Resposta sintética de demonstração. Ligue o provedor real para avaliar a arte.",
-            "ponto_positivo": "Achei a composição visual chamativa e fácil de reconhecer.",
-            "ponto_negativo": "Senti falta de uma informação mais clara para decidir.",
+            "score": score,
         }
 
     @classmethod

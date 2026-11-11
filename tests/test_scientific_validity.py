@@ -1,0 +1,220 @@
+from __future__ import annotations
+
+import asyncio
+import json
+import re
+import unittest
+from typing import Any
+
+from api.llm import VisionRequest
+from api.model import discover_model_dir, load_model
+from api.orchestrator import ARCHETYPES, CallOutcome, _aggregate, _score_std, _score_std_label, run_simulation
+from api.prompts import _donor_block, build_prompt
+from api.schemas import PersonaResult
+from api.taxonomy import ARCHETYPE_OBJECTIONS
+
+
+def _donor(persona_id: str = "P01") -> dict[str, Any]:
+    return {
+        "persona_id": persona_id,
+        "sexo": "F",
+        "idade": 30,
+        "faixa_idade": "30-44",
+        "renda_sm": "1_3",
+        "escolaridade": "Media",
+        "regiao_tic": "NE",
+        "f1": 1,
+        "f2": 1,
+        "f3": 1,
+        "f4": 1,
+        "f5": 0,
+        "f6": 0.5,
+    }
+
+
+def _persona(persona_id: str, archetype: str, score: float) -> dict[str, Any]:
+    objection_id = ARCHETYPE_OBJECTIONS[archetype][0].value
+    return {
+        "persona_id": persona_id,
+        "free_reaction": "Vi a oferta e entendi o que era, mas ainda falta uma informação para decidir.",
+        "praise": "A informação principal aparece com clareza.",
+        "objections": [
+            {
+                "objection_id": objection_id,
+                "severity": 2,
+                "evidence": "Falta uma informação importante para eu decidir.",
+            }
+        ],
+        "score": score,
+    }
+
+
+def _lote(archetype: str, round_number: int, score: float) -> dict[str, Any]:
+    return {
+        "arquetipo": archetype,
+        "rodada": round_number,
+        "personas": [_persona(f"P{i:02d}", archetype, score) for i in range(1, 13)],
+    }
+
+
+class IncomeAwareProvider:
+    """Provider de teste que simula condicionamento por renda.
+
+    Não é uma prova do LLM real: é um teste do encanamento que compara coortes
+    e verifica se o motor consegue detectar monotonicidade quando o modelo
+    responde às restrições orçamentárias do prompt.
+    """
+
+    async def analyze(self, request: VisionRequest) -> dict[str, Any]:
+        prompt = request.prompt
+        archetype = re.search(r"ARQUÉTIPO: (\w+)", prompt).group(1)
+        round_number = int(re.search(r"RODADA: (\d+)", prompt).group(1))
+        if '"renda_sm": "mais_3"' in prompt:
+            base = 7.5
+        elif '"renda_sm": "ate_1"' in prompt:
+            base = 3.5
+        else:
+            base = 5.5
+        personas = [_persona(f"P{i:02d}", archetype, round(base + 0.1 * (i % 4), 2)) for i in range(1, 13)]
+        return {"arquetipo": archetype, "rodada": round_number, "personas": personas}
+
+
+class FlatProvider:
+    """Provider que ignora demografia e simula o viés de positividade."""
+
+    async def analyze(self, request: VisionRequest) -> dict[str, Any]:
+        archetype = re.search(r"ARQUÉTIPO: (\w+)", request.prompt).group(1)
+        round_number = int(re.search(r"RODADA: (\d+)", request.prompt).group(1))
+        return {
+            "arquetipo": archetype,
+            "rodada": round_number,
+            "personas": [_persona(f"P{i:02d}", archetype, 7.25) for i in range(1, 13)],
+        }
+
+
+class ScientificValidityTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.model = load_model(discover_model_dir())
+
+    def test_persona_schema_is_text_first_and_score_last(self):
+        fields = list(PersonaResult.model_fields)
+        self.assertEqual(
+            fields,
+            ["persona_id", "free_reaction", "praise", "objections", "score"],
+        )
+        self.assertEqual(fields[-1], "score")
+
+    def test_prompts_include_anchors_and_generation_order(self):
+        donors = [_donor(f"P{i:02d}") for i in range(1, 13)]
+        for archetype in ARCHETYPES:
+            prompt = build_prompt(archetype, donors)
+            self.assertIn("ORDEM OBRIGATÓRIA DENTRO DE CADA PERSONA", prompt)
+            self.assertIn("0.0–3.0", prompt)
+            self.assertIn("3.5–6.0", prompt)
+            self.assertIn("6.5–8.0", prompt)
+            self.assertIn("8.5–10.0", prompt)
+            self.assertIn("Não use 5.0 por padrão", prompt)
+
+    def test_donor_payload_prioritizes_income_and_age(self):
+        payload = json.loads(_donor_block(_donor()))
+        keys = list(payload)
+        self.assertEqual(keys[:6], ["persona_id", "renda_sm", "renda_faixa", "idade", "faixa_idade", "usa_so_celular"])
+        self.assertEqual(payload["renda_faixa"], ">1–3 salários mínimos (faixa intermediária)")
+
+    def test_sigma_metrics_and_consensus_labels(self):
+        self.assertEqual(_score_std([8.0, 8.0, 8.0]), 0.0)
+        self.assertIsNone(_score_std([8.0]))
+        self.assertEqual(_score_std_label(0.49), "Consenso alto entre perfis")
+        self.assertEqual(_score_std_label(1.5), "Variação moderada por perfil")
+        self.assertEqual(
+            _score_std_label(2.1),
+            "Opiniões fortemente divididas por faixa de renda/idade",
+        )
+
+    def test_low_variance_flag_only_with_open_filters(self):
+        donors = [
+            {
+                "persona_id": f"P{i:02d}",
+                "peso_persona": 1.0 / 12.0,
+                "sexo": "F",
+                "idade": 30,
+                "renda_sm": "1_3",
+                "regiao_tic": "NE",
+            }
+            for i in range(1, 13)
+        ]
+        outcomes = [
+            CallOutcome(
+                arquetipo=archetype.value,
+                rodada=rodada,
+                status="ok",
+                latencia_ms=1,
+                tentativas=1,
+                lote=_lote(archetype.value, rodada, 8.0),
+            )
+            for archetype in ARCHETYPES
+            for rodada in (1, 2)
+        ]
+        open_result = _aggregate(outcomes, donors, 1.0, uf="PE", filtros={})
+        closed_result = _aggregate(
+            outcomes,
+            donors,
+            1.0,
+            uf="PE",
+            filtros={"idade": "30-44", "renda": "1_3"},
+        )
+        self.assertEqual(open_result["score_std_global"], 0.0)
+        self.assertTrue(open_result["low_variance_warning"])
+        self.assertFalse(closed_result["low_variance_warning"])
+
+    def test_income_monotonicity_harness(self):
+        low = asyncio.run(
+            run_simulation(
+                self.model,
+                IncomeAwareProvider(),
+                image=b"\x89PNG\r\n\x1a\nfake",
+                mime="image/png",
+                uf="PE",
+                renda="ate_1",
+                seed="scientific-low",
+            )
+        )
+        high = asyncio.run(
+            run_simulation(
+                self.model,
+                IncomeAwareProvider(),
+                image=b"\x89PNG\r\n\x1a\nfake",
+                mime="image/png",
+                uf="PE",
+                renda="mais_3",
+                seed="scientific-high",
+            )
+        )
+        self.assertGreater(
+            high["agregacao"]["por_arquetipo"]["Competitivo"]["nota"],
+            low["agregacao"]["por_arquetipo"]["Competitivo"]["nota"],
+        )
+        self.assertEqual(
+            high["amostra_metadata"]["score_std"],
+            high["agregacao"]["score_std_global"],
+        )
+
+    def test_ablation_flat_provider_triggers_low_variance(self):
+        flat = asyncio.run(
+            run_simulation(
+                self.model,
+                FlatProvider(),
+                image=b"\x89PNG\r\n\x1a\nfake",
+                mime="image/png",
+                uf="PE",
+                seed="scientific-flat",
+            )
+        )
+        self.assertTrue(flat["agregacao"]["low_variance_warning"])
+        self.assertTrue(flat["amostra_metadata"]["low_variance_warning"])
+        self.assertLess(flat["agregacao"]["score_std_global"], 0.5)
+
+
+if __name__ == "__main__":
+    unittest.main()

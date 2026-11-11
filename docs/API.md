@@ -40,7 +40,9 @@ src/api/
     venda de ingresso, produto ou serviço.
 - `GET /api/v1/simulacoes/{id}` (polling; devolve `legenda`, `contexto_oferta`, `imagem.url`, `expansao` descritiva e o resultado).
   - `expansao.digital_cards` traz um card por indicador (`comprou_online`, `usou_pix`, `exclusivo_celular`) com `value` e `action_tip` determinístico; `expansao.digital_tips` mantém o mapa simples para compatibilidade.
+  - Cada persona do lote segue a ordem Text-First: `persona_id`, `free_reaction`, `praise`, `objections`, `score` (último campo).
   - `resultado.agregacao.top3_geral[*]` traz `titulo` em linguagem ME/MEI, `visual_problem` e `adjustment_instruction` quando houver ajuste correspondente. A instrução é agnóstica de ferramenta e de canal.
+  - `resultado.agregacao` traz `score_std_global`, `score_std_label` e `low_variance_warning`; `por_arquetipo[*].score_std` guarda a dispersão da barreira. Os mesmos campos aparecem em `amostra_metadata` para auditoria.
   - Citações de personas carregam `assinatura` no formato `Sexo, idade anos · Renda faixa · UF/região`.
 - `GET /api/v1/simulacoes/{id}/imagem` — serve a arte original enviada; usado pelo relatório.
 - Upload original com SHA-256; SQLite WAL com `simulacoes` e `chamadas_llm`.

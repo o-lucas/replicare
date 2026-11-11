@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import random
+import statistics
 import time
 from collections import Counter
 from dataclasses import asdict, dataclass
@@ -27,6 +28,22 @@ ARCHETYPES = (Archetype.METODICO, Archetype.COMPETITIVO, Archetype.ESPONTANEO)
 STABILITY_DELTA_MAX = 1.0
 STABILITY_OVERLAP_MIN = 2.0 / 3.0
 _EPS = 1e-12
+LOW_VARIANCE_THRESHOLD = 0.5
+
+
+def _score_std(scores: list[float]) -> float | None:
+    return statistics.stdev(scores) if len(scores) > 1 else None
+
+
+def _score_std_label(value: float | None) -> str | None:
+    if value is None:
+        return None
+    if value < 1.0:
+        return "Consenso alto entre perfis"
+    if value <= 2.0:
+        return "Variação moderada por perfil"
+    return "Opiniões fortemente divididas por faixa de renda/idade"
+
 
 RENDA_SM_LABELS = {
     "ate_1": "Até 1 SM",
@@ -129,6 +146,18 @@ def _persona_signature(item: dict, uf: str | None = None) -> str:
     return f"{cabeca} · Renda {renda} · {_persona_location(item, uf)}"
 
 
+def _negative_evidence(persona: dict) -> str:
+    """Usa a objeção mais severa como fala negativa da persona."""
+    objections = persona.get("objections") or []
+    if not objections:
+        return ""
+    strongest = max(
+        objections,
+        key=lambda item: (int(item.get("severity", 0)), len(str(item.get("evidence") or ""))),
+    )
+    return str(strongest.get("evidence") or "").strip()
+
+
 def _top_fixes_index(outcomes: list[CallOutcome]) -> dict[str, dict]:
     index: dict[str, dict] = {}
     valid = [outcome for outcome in outcomes if outcome.status == "ok" and outcome.lote]
@@ -149,6 +178,7 @@ class CallOutcome:
     tentativas: int
     lote: dict[str, Any] | None = None
     erro: str | None = None
+    score_std: float | None = None
 
 
 @dataclass
@@ -214,6 +244,7 @@ async def _run_call(
                     raise ValueError("Arquétipo devolvido diferente do solicitado.")
                 if lote.rodada != rodada:
                     raise ValueError("Rodada devolvida diferente da solicitada.")
+                scores = [float(persona.score) for persona in lote.personas]
                 return CallOutcome(
                     arquetipo=arquetipo.value,
                     rodada=rodada,
@@ -221,6 +252,7 @@ async def _run_call(
                     latencia_ms=int((time.perf_counter() - started) * 1000),
                     tentativas=attempt,
                     lote=lote.model_dump(mode="json"),
+                    score_std=_score_std(scores),
                 )
             except Exception as exc:  # retry whole call, as specified
                 last_error = f"{type(exc).__name__}: {exc}"
@@ -417,7 +449,7 @@ def _aggregate(
         positive_candidates = []
         for call in valid:
             for persona in call.lote.get("personas", []):
-                text = str(persona.get("ponto_positivo") or "").strip()
+                text = str(persona.get("praise") or "").strip()
                 if not text:
                     continue
                 donor = donors_by_persona.get(persona["persona_id"], {})
@@ -437,10 +469,12 @@ def _aggregate(
                     }
                 )
         positive_candidates_by_archetype[archetype.value] = positive_candidates
+        archetype_scores = [float(persona["score"]) for call in valid for persona in call.lote.get("personas", [])]
 
         per_archetype[archetype.value] = {
             "nota": score,
             "notas_rodada": scores,
+            "score_std": _score_std(archetype_scores),
             "top3": top,
             "estabilidade": stability,
             "chamadas_ok": len(valid),
@@ -459,8 +493,8 @@ def _aggregate(
             if outcome.status != "ok" or not outcome.lote:
                 continue
             for persona in outcome.lote.get("personas", []):
-                positivo = str(persona.get("ponto_positivo") or "").strip()
-                negativo = str(persona.get("ponto_negativo") or "").strip()
+                positivo = str(persona.get("praise") or "").strip()
+                negativo = _negative_evidence(persona)
                 if not positivo or not negativo:
                     continue
                 donor = donors_by_persona.get(persona["persona_id"], {})
@@ -476,8 +510,10 @@ def _aggregate(
                         "renda_sm": donor.get("renda_sm"),
                         "escolaridade": donor.get("escolaridade"),
                         "regiao_tic": donor.get("regiao_tic"),
+                        "praise": positivo,
                         "ponto_positivo": positivo,
                         "ponto_negativo": negativo,
+                        "free_reaction": str(persona.get("free_reaction") or "").strip(),
                     }
                 )
         if evaluations:
@@ -627,6 +663,17 @@ def _aggregate(
         "por_arquetipo": gate5_por_arquetipo,
     }
     publicavel = final_score is not None and gate5_pass
+    global_scores = [
+        float(persona["score"])
+        for outcome in outcomes
+        if outcome.status == "ok" and outcome.lote
+        for persona in outcome.lote.get("personas", [])
+    ]
+    score_std_global = _score_std(global_scores)
+    open_filters = not filtros.get("idade") and not filtros.get("renda")
+    low_variance_warning = bool(
+        open_filters and score_std_global is not None and score_std_global < LOW_VARIANCE_THRESHOLD
+    )
 
     return {
         "nota_final": final_score,
@@ -634,6 +681,9 @@ def _aggregate(
         "top3_geral": top_overall,
         "destaques": destaques,
         "positivos": positives_by_archetype,
+        "score_std_global": score_std_global,
+        "score_std_label": _score_std_label(score_std_global),
+        "low_variance_warning": low_variance_warning,
         "gate_5": gate_5,
         "publicavel": publicavel,
         "llm_coverage_mass": coverage_mass,
@@ -913,6 +963,13 @@ async def run_simulation(
         ),
         "seed": seed,
     }
+    result["amostra_metadata"].update(
+        {
+            "score_std": result["agregacao"].get("score_std_global"),
+            "score_std_label": result["agregacao"].get("score_std_label"),
+            "low_variance_warning": result["agregacao"].get("low_variance_warning"),
+        }
+    )
     if audit_medoids:
         audit = await run_medoid_audit(
             model,

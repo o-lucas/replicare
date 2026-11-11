@@ -516,6 +516,20 @@ function renderTechnical(meta, agg) {
   const coverage = pct(agg.llm_coverage_mass);
   const fallback = pct(meta.fallback_pop_rate);
   box.appendChild(el('p', null, `Cobertura da amostra no lote: ${coverage}. População em fallback: ${fallback}.`));
+  if (agg.score_std_global !== null && agg.score_std_global !== undefined) {
+    box.appendChild(
+      el(
+        'p',
+        null,
+        `Dispersão das notas (σ): ${Number(agg.score_std_global).toFixed(2)} · ${agg.score_std_label || '—'}.`
+      )
+    );
+  }
+  if (agg.low_variance_warning) {
+    box.appendChild(
+      el('p', null, 'Alerta técnico: baixa variância entre perfis com filtros abertos; possível regressão à média.')
+    );
+  }
   for (const [key, info] of Object.entries(agg.por_arquetipo || {})) {
     const e = info.estabilidade || {};
     let text;

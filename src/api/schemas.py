@@ -52,16 +52,16 @@ class Objection(BaseModel):
 
 
 class PersonaResult(BaseModel):
+    # A ordem dos campos é intencional: a reação textual e os pontos fortes
+    # vêm antes da nota. O modelo autoregressivo calibra o score depois de
+    # escrever a própria reação (Text-First Elicitation).
     persona_id: str = Field(pattern=r"^P(0[1-9]|1[0-2])$")
-    score: float = Field(ge=0.0, le=10.0)
+    free_reaction: str = Field(min_length=10, max_length=600)
+    praise: str | None = Field(default=None, max_length=240)
     objections: list[Objection] = Field(default_factory=list, max_length=8)
-    summary: str = Field(min_length=1, max_length=500)
-    # `ponto_positivo` é o campo de elogio (praise) restrito ao domínio do
-    # arquétipo. Mantemos o nome histórico para não quebrar relatórios salvos.
-    ponto_positivo: str | None = Field(default=None, max_length=240)
-    ponto_negativo: str | None = Field(default=None, max_length=240)
+    score: float = Field(ge=0.0, le=10.0)
 
-    @field_validator("summary", "ponto_positivo", "ponto_negativo")
+    @field_validator("free_reaction", "praise")
     @classmethod
     def no_jargon(cls, value: str | None) -> str | None:
         return None if value is None else _reject_jargon(value)

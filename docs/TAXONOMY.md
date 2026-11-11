@@ -46,12 +46,13 @@ A taxonomia é **fechada e separada por barreira de compra**: cada barreira só 
 ## Contrato
 
 - `personas` deve ter exatamente 12 itens, `P01`–`P12`.
-- `score` entre 0 e 10; maior = melhor.
+- Ordem Text-First em cada persona: `persona_id`, `free_reaction`, `praise`, `objections`, `score`. O `score` é o último campo e vai de 0 a 10; maior = melhor.
+- `free_reaction` é a reação espontânea em primeira pessoa; `praise` é o ponto forte do domínio do arquétipo ou `null`.
 - Cada `objection_id` precisa existir no bloco da barreira de compra da chamada.
 - Ausência de preço/condição comercial usa `preco_ausente`; `preco_percebido` só vale quando o preço aparece e é percebido como alto. Ausência de Pix não é `pix_desconto`.
 - Não pode repetir `objection_id` na mesma persona.
 - `evidence` deve citar o que na arte justifica a objeção, em primeira pessoa e de forma curta.
-- Cada persona também deve retornar `ponto_positivo` (elogio/praise restrito ao domínio do arquétipo) e `ponto_negativo`: frases curtas, em primeira pessoa, com no máximo 240 caracteres cada.
+- O agregador usa `praise` como fala positiva e a evidência da objeção mais severa como fala negativa nos destaques.
 - A chamada de lote pode retornar até 4 `top_fixes` na raiz, um por `objection_id`, com `visual_problem` e `adjustment_instruction`. Os ajustes ficam fora das 12 personas para não inflar o lote.
 - `adjustment_instruction` é agnóstica de ferramenta e de canal: descreve design e comunicação visual da oferta, sem citar Canva, Instagram, WhatsApp ou anúncio pago.
 - Cada ajuste resolve apenas a própria objeção: preço/lote/condição não inclui convite para clicar ou comprar; `cta_ausente` não repete preço ou condição.

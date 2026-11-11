@@ -53,10 +53,10 @@ def _schema_for_archetype(model, archetype: Archetype) -> dict[str, Any]:
 def _anti_jargon_rule() -> str:
     return (
         "- PROIBIDO usar os termos CTA, CRO, conversão, retenção de scroll, "
-        "hierarquia tipográfica, assets e fricção em `evidence`, "
-        "`ponto_positivo` (praise), `ponto_negativo`, `visual_problem` e "
-        "`adjustment_instruction`. Escreva como dono de negócio falando no balcão: "
-        "diga o que está errado e o que fazer, sem nome técnico de agência."
+        "hierarquia tipográfica, assets e fricção em `free_reaction`, `evidence`, "
+        "`praise`, `visual_problem` e `adjustment_instruction`. Escreva como dono "
+        "de negócio falando no balcão: diga o que está errado e o que fazer, sem "
+        "nome técnico de agência."
     )
 
 
@@ -80,8 +80,34 @@ def _praise_rule(archetype: Archetype) -> str:
     return (
         "- No Competitivo, se a imagem não apresentar nenhum atrativo comercial "
         "(preço, desconto, gratuidade, lote ou condição de pagamento), retorne "
-        "`ponto_positivo`: null. Não elogie estética, energia da foto ou beleza "
-        "da arte neste campo."
+        "`praise`: null. Não elogie estética, energia da foto ou beleza da arte "
+        "neste campo."
+    )
+
+
+def _text_first_rule() -> str:
+    return (
+        "- ORDEM OBRIGATÓRIA DENTRO DE CADA PERSONA: `persona_id`, "
+        "`free_reaction`, `praise`, `objections`, `score`. Escreva a reação "
+        "espontânea e as objeções ANTES de atribuir `score`; `score` é o último "
+        "campo do objeto.\n"
+        "- `free_reaction`: 1 a 3 frases em primeira pessoa, em português, "
+        "dizendo o que a pessoa pensou nos primeiros 3 segundos ao ver a imagem "
+        "e se compraria/participaria. Não resuma a arte em linguagem técnica.\n"
+        "- `praise`: ponto forte percebido dentro do domínio do arquétipo, em "
+        "primeira pessoa e com no máximo 240 caracteres; se não houver, retorne "
+        "`null`.\n"
+        "- Âncoras de `score` (0.0 a 10.0; maior = melhor):\n"
+        "  0.0–3.0: rejeição imediata; falha visual ou ausência de informação "
+        "impede totalmente a compra/ação.\n"
+        "  3.5–6.0: dúvida/atrito alto; a oferta interessa, mas falta uma "
+        "informação crítica para decidir.\n"
+        "  6.5–8.0: intenção provável com ressalvas leves; oferta clara, "
+        "confiável e com preço/ação visíveis.\n"
+        "  8.5–10.0: intenção alta; tudo o que este arquétipo exige está "
+        "explícito, legível e convincente na peça.\n"
+        "- Não use 5.0 por padrão. O score deve ser consequência da reação e "
+        "das objeções que a própria persona acabou de escrever."
     )
 
 
@@ -155,25 +181,24 @@ def _legenda_block(legenda: str | None) -> str:
 
 
 def _donor_block(donor: dict[str, Any]) -> str:
-    fields = (
-        "persona_id",
-        "sexo",
-        "idade",
-        "renda_sm",
-        "escolaridade",
-        "regiao_tic",
-        "f1",
-        "f2",
-        "f3",
-        "f4",
-        "f5",
-        "f6",
-    )
-    payload = {k: donor.get(k) for k in fields if k in donor}
     faixa = RENDA_FAIXAS.get(str(donor.get("renda_sm", "")))
-    if faixa:
-        payload["renda_faixa"] = faixa
-    return json.dumps(payload, ensure_ascii=False, sort_keys=True)
+    payload = {
+        "persona_id": donor.get("persona_id"),
+        "renda_sm": donor.get("renda_sm"),
+        "renda_faixa": faixa,
+        "idade": donor.get("idade"),
+        "faixa_idade": donor.get("faixa_idade"),
+        "usa_so_celular": float(donor.get("f5") or 0.0) >= 0.5,
+        "escolaridade": donor.get("escolaridade"),
+        "regiao_tic": donor.get("regiao_tic"),
+        "f1": donor.get("f1"),
+        "f2": donor.get("f2"),
+        "f3": donor.get("f3"),
+        "f4": donor.get("f4"),
+        "f5": donor.get("f5"),
+        "f6": donor.get("f6"),
+    }
+    return json.dumps(payload, ensure_ascii=False, sort_keys=False)
 
 
 def build_prompt(
@@ -201,6 +226,7 @@ def build_prompt(
     visual_fix = _visual_fix_rule()
     fix_list = _fix_list_rule(archetype)
     praise_rule = _praise_rule(archetype)
+    text_first = _text_first_rule()
     return f"""{ARCHETYPE_INSTRUCTIONS[archetype]}
 
 Você avalia uma arte publicitária estática para um pequeno negócio brasileiro.
@@ -227,14 +253,11 @@ REGRAS:
 - Retorne somente JSON válido, sem markdown.
 - `personas` deve ter exatamente 12 itens.
 - Use os `persona_id` P01 a P12 exatamente como fornecidos.
-- `score` vai de 0 a 10; maior = melhor.
+{text_first}
+{praise_rule}
 - `severity` vai de 1 a 3.
 - Cada `objection_id` deve vir da taxonomia DESTE arquétipo; não use IDs de outro arquétipo.
-- `evidence` deve citar o que na arte justifica a objeção.
-- Preencha `ponto_positivo` e `ponto_negativo` quando houver um ponto legítimo: frases curtas em primeira pessoa, em português, com no máximo 240 caracteres cada. Se não houver, retorne `null`.
-- `ponto_positivo` deve ser específico ao domínio do arquétipo: no Competitivo, só elogie preço, promoção, pagamento ou condição comercial; não elogie estética ou legibilidade. No Metódico, foque em confiança, garantia e atendimento; no Espontâneo, em clareza e atenção.
-{praise_rule}
-- `ponto_negativo` deve citar o que trava a decisão dentro do domínio do arquétipo. Não repita literalmente o `summary`.
+- `evidence` deve citar o que na arte justifica a objeção, em primeira pessoa e de forma curta.
 - Adapte identidade legal, garantia e atendimento ao contexto da oferta. Para evento/show, cobre produtora, casa de shows ou tiqueteira oficial; não exija CNPJ nem política de troca de produto.
 {price_rule}
 {anti_jargon}
@@ -269,6 +292,7 @@ def build_single_prompt(
     price_rule = _price_absence_rule(archetype)
     anti_jargon = _anti_jargon_rule()
     praise_rule = _praise_rule(archetype)
+    text_first = _text_first_rule()
     return f"""MODO: MEDOIDE 1:1
 {ARCHETYPE_INSTRUCTIONS[archetype]}
 
@@ -296,14 +320,11 @@ REGRAS:
 - Retorne somente JSON válido, sem markdown.
 - Retorne um único objeto de persona.
 - Use `persona_id = "P01"`.
-- `score` vai de 0 a 10; maior = melhor.
+{text_first}
+{praise_rule}
 - `severity` vai de 1 a 3.
 - Cada `objection_id` deve vir da taxonomia DESTE arquétipo; não use IDs de outro arquétipo.
-- `evidence` deve citar o que na arte justifica a objeção.
-- Preencha `ponto_positivo` e `ponto_negativo` quando houver um ponto legítimo: frases curtas em primeira pessoa, em português, com no máximo 240 caracteres cada. Se não houver, retorne `null`.
-- `ponto_positivo` deve ser específico ao domínio do arquétipo: no Competitivo, só elogie preço, promoção, pagamento ou condição comercial; não elogie estética ou legibilidade. No Metódico, foque em confiança, garantia e atendimento; no Espontâneo, em clareza e atenção.
-{praise_rule}
-- `ponto_negativo` deve citar o que trava a decisão dentro do domínio do arquétipo. Não repita literalmente o `summary`.
+- `evidence` deve citar o que na arte justifica a objeção, em primeira pessoa e de forma curta.
 - Adapte identidade legal, garantia e atendimento ao contexto da oferta. Para evento/show, cobre produtora, casa de shows ou tiqueteira oficial; não exija CNPJ nem política de troca de produto.
 {price_rule}
 {anti_jargon}
