@@ -47,3 +47,8 @@ storage/
 credentials*
 secrets*
 
+
+# Harness de avaliação: saídas e imagens geradas
+bench/out/
+bench/corpus/degraded/
+bench/manifest.degraded.json

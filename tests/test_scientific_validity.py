@@ -142,7 +142,9 @@ class ScientificValidityTest(unittest.TestCase):
         self.assertIn("NUNCA peça CNPJ, razão social ou endereço na arte", competitive)
         self.assertIn("CONTEXTO DE LANÇAMENTO/INSTITUCIONAL", competitive)
         self.assertIn("volume/ml", competitive)
-        self.assertIn("SENSIBILIDADE DE ORÇAMENTO", competitive)
+        self.assertIn("DIRETIVA DE JULGAMENTO DE VALOR E ORÇAMENTO", competitive)
+        self.assertIn("FLUXO DE CAIXA MENSAL", competitive)
+        self.assertIn("R$ 1.518", competitive)
         self.assertIn("estrategista de comunicação visual", competitive)
         self.assertIn("Não fragmente identificação, atendimento e chamada", competitive)
         self.assertIn("Passo 1 oferta/condição", competitive)
@@ -156,6 +158,8 @@ class ScientificValidityTest(unittest.TestCase):
         self.assertIn("NOTA INDEPENDENTE POR PILAR", with_link)
         spontaneous = build_prompt(Archetype.ESPONTANEO, donors)
         self.assertIn("Não derrube a nota para a faixa 4.5", spontaneous)
+        self.assertIn("RÉGUA OBJETIVA DE CLAREZA E ATENÇÃO", spontaneous)
+        self.assertIn("entre 7.5 e 9.5", spontaneous)
 
     def test_identity_fix_sanitizer_removes_bureaucratic_terms(self):
         fix = {

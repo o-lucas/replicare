@@ -41,6 +41,14 @@ def _load_dotenv(path: Path) -> None:
 _load_dotenv(ROOT / ".env")
 
 
+def _env_flag(name: str, default: bool) -> bool:
+    """Parse a boolean env var, failing closed on anything but an explicit no."""
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() not in {"0", "false", "no", "off"}
+
+
 @dataclass(frozen=True)
 class Settings:
     app_name: str = "Replicare API"
@@ -50,6 +58,9 @@ class Settings:
     storage_dir: Path = Path(os.getenv("REPLICARE_STORAGE_DIR", str(ROOT / "storage")))
     max_upload_bytes: int = int(os.getenv("REPLICARE_MAX_UPLOAD_BYTES", str(10 * 1024 * 1024)))
     llm_timeout: float = float(os.getenv("LLM_TIMEOUT", "90"))
+    auth_enabled: bool = _env_flag("REPLICARE_AUTH_ENABLED", True)
+    auth_user: str = os.getenv("REPLICARE_AUTH_USER", "demouser")
+    auth_password: str = os.getenv("REPLICARE_AUTH_PASSWORD", "hackbrasil")
 
     @property
     def uploads_dir(self) -> Path:

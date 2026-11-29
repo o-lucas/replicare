@@ -13,11 +13,15 @@ import base64
 import json
 import os
 import re
+import time
 import urllib.request
 from dataclasses import dataclass
 from typing import Any, Protocol
 
+from .capture import record
 from .taxonomy import ARCHETYPE_OBJECTIONS, OBJECTION_MEI_TITLES
+
+DEFAULT_TEMPERATURE = 0.4
 
 
 @dataclass(frozen=True)
@@ -29,7 +33,7 @@ class VisionRequest:
     detail: str = "original"
     # Text-First Elicitation pede riqueza vocabular sem perder estabilidade.
     # 0.3–0.5 é a faixa do experimento; a média de 2 rodadas contém a variância.
-    temperature: float = 0.4
+    temperature: float = DEFAULT_TEMPERATURE
 
 
 class VisionProvider(Protocol):
@@ -93,6 +97,12 @@ class DeepSeekVisionProvider:
         }
 
     def parse_response(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Return only the JSON content produced by the model.
+
+        The `model` field and the token usage live in the envelope, not in the
+        content; they are read by ``response_meta`` so the value is always the
+        one the provider actually returned, never the configured one.
+        """
         try:
             content = payload["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError) as exc:
@@ -101,6 +111,19 @@ class DeepSeekVisionProvider:
             # Some compatible endpoints return typed content blocks.
             content = "".join(part.get("text", "") for part in content if isinstance(part, dict))
         return _extract_json(str(content))
+
+    @staticmethod
+    def response_meta(payload: dict[str, Any]) -> dict[str, Any]:
+        """Envelope metadata: served model, token usage and finish reason."""
+        usage = payload.get("usage") or {}
+        choices = payload.get("choices") or []
+        first = choices[0] if choices and isinstance(choices[0], dict) else {}
+        return {
+            "modelo_retornado": payload.get("model"),
+            "tokens_entrada": usage.get("prompt_tokens"),
+            "tokens_saida": usage.get("completion_tokens"),
+            "finish_reason": first.get("finish_reason"),
+        }
 
     async def analyze(self, request: VisionRequest) -> dict[str, Any]:
         if not self.api_key:
@@ -118,9 +141,26 @@ class DeepSeekVisionProvider:
             },
             method="POST",
         )
-        with urllib.request.urlopen(http_request, timeout=self.timeout) as response:
-            payload = json.loads(response.read().decode("utf-8"))
-        return self.parse_response(payload)
+        started = time.perf_counter()
+        try:
+            with urllib.request.urlopen(http_request, timeout=self.timeout) as response:
+                text = response.read().decode("utf-8")
+        except Exception as exc:
+            record(
+                camada="provider",
+                erro=f"{type(exc).__name__}: {exc}",
+                latencia_ms=int((time.perf_counter() - started) * 1000),
+            )
+            raise
+        latency = int((time.perf_counter() - started) * 1000)
+        try:
+            payload = json.loads(text)
+            content = self.parse_response(payload)
+        except Exception as exc:
+            record(camada="provider", resposta_bruta=text, erro=f"{type(exc).__name__}: {exc}", latencia_ms=latency)
+            raise
+        record(camada="provider", resposta_bruta=text, erro=None, latencia_ms=latency, **self.response_meta(payload))
+        return content
 
 
 class FakeVisionProvider:
@@ -166,7 +206,8 @@ class FakeVisionProvider:
                 f"“{OBJECTION_MEI_TITLES[item].lower()}” aparece pequeno e sem destaque."
             ),
             "adjustment_instruction": (
-                "Aumente esse texto, coloque sobre uma faixa de cor sólida e deixe a informação principal no topo."
+                f"Ajuste {index + 1}: aumente esse texto, coloque sobre uma faixa de cor sólida "
+                "e deixe a informação principal no topo."
             ),
         }
 
@@ -195,6 +236,21 @@ class FakeVisionProvider:
             "personas": [cls._persona(f"P{i:02d}", archetype, i, round_number) for i in range(1, 13)],
             "top_fixes": fixes,
         }
+
+
+def configured_provider_name() -> str:
+    """Provider requested by the environment (before factory validation)."""
+    return (os.getenv("LLM_PROVIDER") or "deepseek").strip().lower()
+
+
+def configured_model() -> str | None:
+    """Model alias configured for the adapter.
+
+    This is the *requested* model, not the one served: the served model is read
+    from the response envelope (``response_meta``) and stored per call.
+    """
+    value = (os.getenv("LLM_MODEL") or "").strip()
+    return value or None
 
 
 def get_vision_provider(

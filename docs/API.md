@@ -1,72 +1,89 @@
-# Aplicação — Replicare
+# API — Replicare
 
-Aplicação FastAPI, com módulos **flat** na raiz de `src/api/`:
+Aplicação FastAPI com módulos flat em `src/api/`:
 
 ```text
 src/api/
-  main.py       # FastAPI app + lifespan
-  config.py     # configuração por env var
-  routes.py     # endpoints em português
-  schemas.py    # modelos Pydantic de resposta
-  model.py      # pools, fallback, posteriores, metadata, estimate e doadores
-  artifacts.py  # fachada de compatibilidade para o modelo runtime
-  stats.py      # Beta incompleta, quantis e intervalos
-  llm.py        # interface VisionProvider + adaptador DeepSeek
-  taxonomy.py   # 16 objection_id canônicos
-  prompts.py    # prompts das 3 barreiras de compra (arquétipos internos) + schema no prompt
-  orchestrator.py # 6 chamadas, retry, agregação, estabilidade e 5b
-  medoids.py    # PAM exato ponderado e seleção de medoides
-  uploads.py    # validação MIME/extensão/tamanho e imagem original
-  storage.py    # SQLite WAL: simulações e chamadas LLM
-  service.py    # job em background: rodar e persistir a simulação
-  __init__.py   # CLI de metadata/estimate/donors
+  main.py         # app FastAPI + lifespan
+  auth.py         # gate HTTP Basic do piloto
+  config.py       # configuração por ambiente
+  routes.py       # endpoints
+  schemas.py      # modelos Pydantic
+  model.py        # pools, fallback, posteriores e metadata
+  artifacts.py    # fachada de leitura das tabelas dvry
+  stats.py        # distribuições e intervalos
+  llm.py          # interface de visão + adaptador DeepSeek
+  taxonomy.py     # catálogo de objeções
+  prompts.py      # prompts das três barreiras
+  orchestrator.py # execução, agregação e estabilidade
+  progress.py     # etapas públicas da simulação
+  delivery.py     # entrega, ressalvas e rótulos
+  capture.py      # captura das respostas cruas
+  export.py       # exportação CSV do piloto
+  medoids.py      # seleção de medoides
+  uploads.py      # validação e armazenamento da imagem
+  storage.py      # SQLite (simulações e chamadas LLM)
+  service.py      # job em background
+  __init__.py     # CLI de metadata/estimate/donors
   __main__.py
 ```
 
-## Escopo atual
+## Endpoints
 
-- `GET /` — UI estática em `src/web/` (fora do pacote Python).
-- `GET /relatorio/{id}` — página de relatório (`report.html`); o ID é usado por `report.js` para buscar `GET /api/v1/simulacoes/{id}`.
-- `GET /health`
-- `GET /api/v1/segmentos/previa`
-  - query params: `uf`, `idade`, `renda_sm`, `escolaridade`, `sexo`
-  - devolve `amostra_metadata` + `perfil` descritivo com IC.
-- `POST /api/v1/simulacoes` (multipart, imagem + filtros + legenda/contexto opcionais).
-  - `uf`: sigla (`PE`), lista separada por vírgula (`PE,SP`) ou vazio (Brasil).
-  - `legenda`: texto do post, opcional, até 2.000 caracteres; é persistido e
-    enviado ao LLM como contexto (não substitui a leitura visual da arte).
-  - `contexto_oferta`: contexto da oferta, opcional, até 500 caracteres; é
-    persistido e enviado ao LLM para distinguir, por exemplo, evento gratuito,
-    venda de ingresso, produto ou serviço.
-- `GET /api/v1/simulacoes/{id}` (polling; devolve `legenda`, `contexto_oferta`, `imagem.url`, `expansao` descritiva e o resultado).
-  - `expansao.digital_cards` traz um card por indicador (`comprou_online`, `usou_pix`, `exclusivo_celular`) com `value` e `action_tip` determinístico; `expansao.digital_tips` mantém o mapa simples para compatibilidade.
-  - Cada persona do lote segue a ordem Text-First: `persona_id`, `free_reaction`, `praise`, `objections`, `score` (último campo).
-  - `resultado.agregacao.top3_geral[*]` traz `titulo` em linguagem ME/MEI, `axis`, `visual_problem` e `adjustment_instruction` quando houver ajuste correspondente. A instrução é agnóstica de ferramenta de design; em `channel`, pode citar WhatsApp, @, telefone ou local. O Top-3 global tem no máximo um item por eixo (`offer`, `visual`, `channel`); quando identidade, atendimento e CTA coexistem, eles são fundidos em um único item de canal com `family: "channel_identity"` e `merged_from`. Em contexto de saúde/estética médica, os títulos de `preco_ausente`, `preco_percebido` e `parcelamento` são normalizados para “Consulte condições de avaliação” ou “condições de pagamento permitidas”.
-  - `resultado.agregacao` traz `score_std`, `score_std_global`, `score_std_label`/`consensus_label` e `low_variance_warning`; `chamadas[*].score_std` é o desvio das 12 personas da chamada; `por_arquetipo[*].score_std` cobre as duas rodadas da barreira; `score_std_global` consolida todas as personas válidas do lote. Os mesmos campos aparecem em `amostra_metadata` para auditoria.
-  - Citações de personas carregam `assinatura` no formato `Sexo, idade anos · Renda faixa · UF/região`.
-- `GET /api/v1/simulacoes/{id}/imagem` — serve a arte original enviada; usado pelo relatório.
-- Upload original com SHA-256; SQLite WAL com `simulacoes` e `chamadas_llm`.
-- UI em `src/web/`: formulário + tapume de progresso + página de relatório; sem build.
-- Provedor `fake` determinístico para demo/UI sem chave (`LLM_PROVIDER=fake`).
-- CLI de `metadata`, `estimate` e `donors`.
-- Base do cliente LLM: `VisionProvider` + `DeepSeekVisionProvider`
-  (`deepseek-flash`, Chat Completions OpenAI-compatible, imagem base64).
+| Rota | Descrição |
+|---|---|
+| `GET /` | UI estática de `src/web/`. |
+| `GET /relatorio/{id}` | Página de relatório; o ID é usado pelo `report.js`. |
+| `GET /health` | Probe de saúde (única rota fora do gate). |
+| `GET /api/v1/segmentos/previa` | Prévia da amostra e do perfil do recorte. |
+| `POST /api/v1/simulacoes` | Inicia uma análise (`multipart/form-data`). |
+| `GET /api/v1/simulacoes/{id}` | Polling de status, progresso e resultado. |
+| `GET /api/v1/simulacoes/{id}/imagem` | Serve a imagem original enviada. |
+| `GET /docs`, `/redoc`, `/openapi.json` | Documentação interativa. |
 
-## O que ainda não está aqui
+### `GET /api/v1/segmentos/previa`
 
-- validação estatística formal do gate com amostra dedicada (a inferência real já foi exercitada em ambiente de teste com quatro peças);
-- validação final da UI em produção;
-- SSE (hoje o polling é por `GET /simulacoes/{id}`);
-- deploy.
+Query params: `uf`, `idade`, `renda_sm`, `escolaridade`, `sexo`. Devolve
+`amostra_metadata` (cobertura e confiança) e um perfil descritivo do recorte.
 
-**Fora do MVP:** autenticação. A API não deve ser exposta publicamente nesta fase.
+### `POST /api/v1/simulacoes`
 
-A transformação Censo/TIC e a geração de `censo_cells`/`tic_cells` ficam em `src/pipeline`. Pools, fallback, posteriores e metadata são calculados em runtime por `model.py`.
+Campos: `imagem` (JPEG, PNG, WebP ou GIF, até 10 MiB), filtros do recorte,
+`legenda` (opcional, até 2.000 caracteres) e `contexto_oferta` (opcional, até 500
+caracteres). `uf` aceita sigla, lista separada por vírgula ou vazio (Brasil).
 
-## Rodar a API
+Responde `202` e processa em background. A imagem é validada e guardada com
+SHA-256; nenhuma resposta crua do modelo é exposta pela API.
 
-`uvicorn` ainda não foi adicionado por decisão de escopo. Quando for aprovado:
+### `GET /api/v1/simulacoes/{id}`
+
+Devolve status, `progresso` e, quando concluída, `resultado` com a leitura por
+barreira, as personas-vozes, as objeções priorizadas, o Plano Prático e os
+metadados de cobertura.
+
+`progresso` segue o grafo da tela de carregamento: `recebido`, `territorio`,
+`amostra`, `leitura` e `sintese`, com números agregados da amostra.
+
+### Estados
+
+`status`: `processando`, `concluida` ou `erro`. `entrega`: `normal`,
+`com_ressalva` ou `retido`. As ressalvas são específicas por barreira.
+
+## Autenticação
+
+Todas as rotas, exceto `GET /health`, exigem HTTP Basic. A credencial de
+demonstração é `demouser` / `hackbrasil`, configurável por
+`REPLICARE_AUTH_USER` e `REPLICARE_AUTH_PASSWORD` (ou desligada com
+`REPLICARE_AUTH_ENABLED=0`). O gate não implementa usuários, sessão, rate limit
+nem autorização por recurso.
+
+## Rodar
 
 ```bash
-PYTHONPATH=src uvicorn api.main:app --workers 1
+uv sync
+LLM_PROVIDER=fake uv run uvicorn api.main:app
 ```
+
+A UI fica em `http://localhost:8000/`. Para detalhes de UI e fluxo, consulte
+[`docs/UI.md`](UI.md). O pipeline que gera as tabelas está em
+[`docs/PIPELINE.md`](PIPELINE.md).

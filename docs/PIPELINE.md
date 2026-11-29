@@ -1,33 +1,21 @@
 # Pipeline de dados — Replicare v0.2
 
-Este diretório contém o código que transforma as bases públicas em artefatos pequenos para a aplicação. Ele **não** é a aplicação.
+Código que transforma as bases públicas em artefatos pequenos para a aplicação.
+Ele não faz parte do runtime e não é chamado pela API.
 
-## O que fica aqui
-
-- `build.py`: prepara Censo e TIC e grava `censo_cells`, `tic_cells` e `tic_doadores_18m` em `data/dvry/`.
-- `gate.py`: validação de cobertura, fallback e proxy.
-- `__main__.py`: CLI `build` e `gate`.
-
-## Evolução da estrutura
-
-A estrutura desejada é:
+## Estrutura
 
 ```text
-raw/      CSV bruto
-stage/    Parquet tratado, com todas as colunas
-dvry/     Tabelas base prontas para consulta
-layouts/  dicionários, layouts e de-para
+data/
+  raw/      CSV bruto do IBGE e da TIC      (fora do Git)
+  stage/    Parquet tratado, todas as colunas (fora do Git)
+  dvry/     tabelas prontas para consulta    (versionado)
+  layouts/  dicionários, layouts e de-para
 ```
 
-Censo e TIC já têm `raw/` e `stage/`; `dvry/` tem `censo_cells`, `tic_cells` e `tic_doadores_18m`. Pools, fallback, posteriores e seleção de personas são calculados em runtime pela aplicação.
-
-## O que não fica aqui
-
-- leitura das tabelas base para o produto;
-- API e prompts/LLM;
-- UI.
-
-A API e o motor ficam em `src/api/`; a UI, em `src/web/`.
+- `build.py`: prepara Censo e TIC e grava as tabelas de `dvry/`.
+- `gate.py`: valida cobertura, fallback e proxies do recorte.
+- `__main__.py`: CLI `build` e `gate`.
 
 ## Comandos
 
@@ -35,21 +23,21 @@ A API e o motor ficam em `src/api/`; a UI, em `src/web/`.
 # gerar as tabelas base e de doadores
 .venv/bin/python src/build_engine.py
 
-# equivalem a:
+# equivalente
 PYTHONPATH=src .venv/bin/python -m pipeline build
 
-# rodar o gate (importa o modelo runtime da aplicação)
+# conferir cobertura e fallback
 PYTHONPATH=src .venv/bin/python -m pipeline gate
 ```
 
-## Saídas
-
-Os arquivos são gravados em `data/dvry/`:
-
-- `censo_cells.parquet`
-- `tic_cells.parquet`
-- `tic_doadores_18m.parquet`
-- `manifest.json`
-- `gate_report.json`
-
 O build usa DuckDB e não exige NumPy/SciPy.
+
+## Saídas em `data/dvry/`
+
+- `censo_cells.parquet` — pesos demográficos por UF.
+- `tic_cells.parquet` — agregados digitais por macrorregião.
+- `tic_doadores_18m.parquet` — doadores elegíveis com pesos e estratos.
+- `manifest.json` e `gate_report.json` — artefatos de build e validação.
+
+As tabelas são pequenas e ficam versionadas para que o app rode sem depender das
+bases brutas. `raw/` e `stage/` não vão para o Git.

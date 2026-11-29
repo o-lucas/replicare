@@ -11,6 +11,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from .artifacts import load_artifacts
+from .auth import require_basic_auth
 from .config import settings
 from .routes import router
 from .storage import Database
@@ -30,6 +31,25 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title=settings.app_name, version=settings.version, lifespan=lifespan)
 app.include_router(router)
+
+
+@app.middleware("http")
+async def revalidate_assets(request: Request, call_next):
+    """Força revalidação dos arquivos estáticos.
+
+    Sem ``Cache-Control``, o navegador aplica cache heurístico e pode servir um
+    ``app.js`` antigo por horas — o que já produziu formulário vazio após uma
+    mudança no front. ``no-cache`` mantém o ETag (304 barato) sem servir cópia
+    velha.
+    """
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
+# Registered after ``revalidate_assets`` so it wraps every response, including
+# 401s, and no route (static files included) escapes the gate.
+app.middleware("http")(require_basic_auth)
 
 
 @app.get("/health")

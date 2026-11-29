@@ -104,12 +104,13 @@ class AggregatorRegressionTest(unittest.TestCase):
         outcomes = [
             CallOutcome(
                 archetype="Metodico",
-                round_number=1,
+                round_number=round_number,
                 status="ok",
                 latency_ms=1,
                 attempts=1,
-                batch=lote,
+                batch={**lote, "rodada": round_number},
             )
+            for round_number in (1, 2)
         ]
         result = _aggregate(
             outcomes,
@@ -124,7 +125,7 @@ class AggregatorRegressionTest(unittest.TestCase):
         for forbidden in ("caixa de comentários", "depoimentos de clientes", "estrelas"):
             self.assertNotIn(forbidden, text)
         self.assertIn("últimos ingressos", text)
-        self.assertEqual(top["axis"], "visual")
+        self.assertEqual(top["axis"], "channel")
         self.assertEqual(ObjectionId.PROVA_SOCIAL.value, top["objection_id"])
 
 

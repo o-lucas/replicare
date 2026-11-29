@@ -127,12 +127,13 @@ class HealthContextTest(unittest.TestCase):
         outcomes = [
             CallOutcome(
                 archetype="Competitivo",
-                round_number=1,
+                round_number=round_number,
                 status="ok",
                 latency_ms=1,
                 attempts=1,
-                batch=batch,
+                batch={**batch, "rodada": round_number},
             )
+            for round_number in (1, 2)
         ]
         agg = _aggregate(
             outcomes,

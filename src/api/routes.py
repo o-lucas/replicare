@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import uuid
 from pathlib import Path
 from typing import Annotated, Literal
@@ -26,7 +27,10 @@ from .artifacts import (
     metadata,
 )
 from .config import settings
+from .llm import DEFAULT_TEMPERATURE, configured_model, configured_provider_name
 from .model import UF_SIGLA
+from .orchestrator import PRODUCTION_ROUNDS
+from .progress import initial_progress
 from .schemas import (
     SegmentPreviewResponse,
     SimulationCreated,
@@ -70,6 +74,18 @@ def _db(request: Request):
     return db
 
 
+def _run_metadata(request: Request) -> dict:
+    """Provider/model actually in force for this run, recorded with the row."""
+    provider = getattr(request.app.state, "vision_provider", None)
+    return {
+        "provider": getattr(provider, "name", None) or configured_provider_name(),
+        "modelo": getattr(provider, "model", None) or configured_model(),
+        "temperatura": DEFAULT_TEMPERATURE,
+        "engine_version": (os.getenv("REPLICARE_ENGINE_VERSION") or "").strip() or None,
+        "n_rodadas": PRODUCTION_ROUNDS,
+    }
+
+
 def _response(row: dict) -> SimulationResponse:
     return SimulationResponse(
         simulacao_id=row["id"],
@@ -89,6 +105,7 @@ def _response(row: dict) -> SimulationResponse:
             "mime": row["imagem_mime"],
             "bytes": row["imagem_bytes"],
         },
+        progresso=row.get("progresso"),
         resultado=row["resultado"],
         erro=row["erro"],
         criada_em=row["criada_em"],
@@ -197,6 +214,8 @@ async def create_simulation(
         imagem_sha256=digest,
         imagem_mime=mime,
         imagem_bytes=len(data),
+        progress=initial_progress(),
+        **_run_metadata(request),
     )
     background_tasks.add_task(execute_simulation, request.app.state, simulation_id)
     return SimulationCreated(

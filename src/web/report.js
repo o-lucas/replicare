@@ -197,14 +197,117 @@ function initConfidenceHelp() {
   });
 }
 
-function scoreText(value) {
-  return value === null || value === undefined ? 'Sem nota' : `${Number(value).toFixed(1)}/10`;
+// O número nunca aparece. O status do pilar é derivado do atrito medido e da
+// nota interna: Crítico > Atenção > Forte.
+// O badge olha a barreira: F_o é a fatia das personas **daquela** barreira.
+// Crítico exige as duas coisas — atrito forte e nota baixa — para não pintar
+// tudo de vermelho quando a nota ainda está no meio da escala.
+const F_ATRITO_ALTO = 0.35;
+const F_ATRITO_ELEGIVEL = 0.15;
+const SEVERIDADE_ALTA = 2.5;
+const PILLAR_STATUS = {
+  critico: { label: 'Crítico', className: 'status-critico' },
+  atencao: { label: 'Atenção', className: 'status-atencao' },
+  forte: { label: 'Forte', className: 'status-forte' },
+};
+const PILLAR_NAMES = {
+  Metodico: 'Confiança e segurança',
+  Competitivo: 'Valor e custo',
+  Espontaneo: 'Clareza e atenção',
+};
+
+function pillarMaxFrequency(info) {
+  return ((info && info.top3) || []).reduce(
+    (max, item) => Math.max(max, Number(item.frequencia) || 0),
+    0
+  );
 }
 
-function scoreClass(value) {
-  const number = Number(value);
-  if (!Number.isFinite(number)) return '';
-  return number >= 7 ? 'nota-alta' : (number >= 5 ? 'nota-media' : 'nota-baixa');
+function conditionalSeverity(item) {
+  const frequency = Number(item && item.frequencia) || 0;
+  if (frequency <= 0) return 0;
+  // `severidade` chega diluída pelo lote; a média entre quem citou é sev/F.
+  return (Number(item.severidade) || 0) / frequency;
+}
+
+function pillarMaxSeverity(info) {
+  return ((info && info.top3) || []).reduce(
+    (max, item) => Math.max(max, conditionalSeverity(item)),
+    0
+  );
+}
+
+function pillarStatus(info) {
+  const note = info && info.nota;
+  if (note === null || note === undefined || Number.isNaN(Number(note))) return null;
+  const value = Number(note);
+  const maxFrequency = pillarMaxFrequency(info);
+  const strong = maxFrequency >= F_ATRITO_ALTO || pillarMaxSeverity(info) >= SEVERIDADE_ALTA;
+  if (strong && value < 5.0) return 'critico';
+  if (maxFrequency >= F_ATRITO_ELEGIVEL || value < 7.0) return 'atencao';
+  return 'forte';
+}
+
+function pillarBadge(status) {
+  if (!status) return el('span', 'pillar-badge status-vazio', 'Sem leitura');
+  const info = PILLAR_STATUS[status];
+  return el('span', `pillar-badge ${info.className}`, info.label);
+}
+
+function principalObjection(info) {
+  return ((info && info.top3) || []).reduce(
+    (best, item) => (!best || Number(item.frequencia) > Number(best.frequencia) ? item : best),
+    null
+  );
+}
+
+function pillarConsensusText(info, agg) {
+  const principal = principalObjection(info);
+  if (!principal) return 'Sem travas relevantes neste pilar';
+  // O passo pode ser o cartão fundido de canal: aí a trava entra em merged_from.
+  const inPlan = ((agg && agg.top3_geral) || []).find(
+    (item) =>
+      item.objection_id === principal.objection_id ||
+      (item.merged_from || []).includes(principal.objection_id)
+  );
+  if (inPlan) {
+    const share = Number(inPlan.frequencia) || 0;
+    const profiles = Math.max(1, Math.round(share * 12));
+    return `Principal trava citada por ${pct(share)} do lote (cerca de ${profiles} de 12 perfis)`;
+  }
+  const share = Number(principal.frequencia) || 0;
+  if (share < F_ATRITO_ELEGIVEL) return 'Sem travas relevantes neste pilar';
+  // A trava não entrou no Plano (eixo sem consenso): o número é da barreira.
+  return `Principal trava citada por ${pct(share)} desta barreira`;
+}
+
+function planHeadline(steps, retido) {
+  if (retido) return 'Leitura não concluída';
+  if (!steps) return 'Pronta para rodar · nenhum gargalo crítico';
+  if (steps === 1) return '1 ajuste prioritário identificado';
+  return `${steps} ajustes prioritários identificados`;
+}
+
+function listNames(names) {
+  if (names.length <= 1) return names.join('');
+  return `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`;
+}
+
+function planSummary(map, steps, retido) {
+  if (retido) return 'O recorte não permitiu concluir a leitura; veja os detalhes abaixo.';
+  const entries = Object.entries(map || {});
+  const criticos = entries.filter(([, info]) => pillarStatus(info) === 'critico').map(([key]) => PILLAR_NAMES[key] || key);
+  const atencao = entries.filter(([, info]) => pillarStatus(info) === 'atencao').map(([key]) => PILLAR_NAMES[key] || key);
+  if (criticos.length && criticos.length === entries.length) {
+    return 'Os três pilares concentram atrito; o plano abaixo prioriza o que corrigir primeiro.';
+  }
+  if (criticos.length) {
+    return `${listNames(criticos)} concentra${criticos.length > 1 ? 'm' : ''} o atrito mais forte; os demais pilares aparecem abaixo.`;
+  }
+  if (atencao.length || steps) {
+    return 'A peça tem boa base, mas apresenta atritos específicos nos pilares marcados abaixo.';
+  }
+  return 'Nenhum atrito relevante nas 12 personas analisadas.';
 }
 
 function setHidden(id, hidden) {
@@ -342,13 +445,18 @@ function renderTopThree(items, context) {
     card.appendChild(el('div', 'fix-step-index', String(index + 1)));
 
     const frequency = Number(item.frequencia) || 0;
-    const conditional = frequency > 0 ? Number(item.severidade || 0) / frequency : 0;
+    const conditional = conditionalSeverity(item);
     const severity = conditional >= 2.5 ? 'alta' : (conditional >= 1.5 ? 'media' : 'baixa');
     const severityLabel = severity === 'alta' ? 'Alta' : (severity === 'media' ? 'Média' : 'Baixa');
     const title = itemTitle(item, context);
     const main = el('div', 'fix-step-main');
     main.appendChild(el('h4', 'fix-step-title', title));
-    main.appendChild(el('span', `severity ${severity}`, `${severityLabel} gravidade · Citado por ${pct(frequency)}`));
+    main.appendChild(el('span', `severity ${severity}`, `${severityLabel} gravidade · Citado por ${pct(frequency)} do lote`));
+    if (item.sinal_fraco) {
+      main.appendChild(
+        el('span', 'signal-weak', 'Sinal fraco: apareceu numa leitura só. Confirme antes de mexer.')
+      );
+    }
 
     const visualProblem = String(
       item.visual_problem
@@ -379,26 +487,31 @@ function renderTopThree(items, context) {
   });
 }
 
-function renderPillarScores(map) {
+function renderPillarScores(agg, result) {
   const box = $('score-pillars');
   if (!box) return;
   box.replaceChildren();
   const labels = { Metodico: 'Confiança', Competitivo: 'Valor', Espontaneo: 'Clareza' };
-  for (const [key, info] of Object.entries(map || {})) {
+  for (const [key, info] of Object.entries((agg && agg.por_arquetipo) || {})) {
     const row = el('div', 'score-pillar');
-    row.appendChild(el('span', 'score-pillar-label', labels[key] || ARCHETYPE_LABELS[key] || key));
-    const score = info && info.nota;
-    const value = el(
-      'strong',
-      `score-pillar-value ${score == null ? '' : scoreClass(score)}`.trim(),
-      score == null ? '—' : Number(score).toFixed(1)
-    );
-    row.appendChild(value);
+    const head = el('div', 'score-pillar-head');
+    head.appendChild(el('span', 'score-pillar-label', labels[key] || ARCHETYPE_LABELS[key] || key));
+    head.appendChild(pillarBadge(pillarStatus(info)));
+    row.appendChild(head);
+    row.appendChild(el('span', 'pillar-consensus', pillarConsensusText(info, agg)));
     box.appendChild(row);
   }
   if (!box.children.length) {
-    box.appendChild(el('p', 'muted', 'Sem notas por pilar.'));
+    box.appendChild(el('p', 'muted', 'Sem leitura por pilar.'));
   }
+}
+
+// O LLM às vezes devolve sugestão no campo de elogio ("Mostre...", "Inclua...").
+// Não é ponto forte: a coluna mostra o fallback em vez de instrução disfarçada.
+const SUGGESTION_START = /^(?:mostre|mostra|inclua|inclui|adicione|adiciona|coloque|coloca|use|usa|aumente|aumenta|troque|troca|destaque|deixa(?!-se)|deixe|evite|evita|remova|remove|escreva|escreve|explique|explica|informe|informa|cite|cita|repita|repete|aproxime|aproxima|reduza|reduz|organize|organiza|separe|separa|posicione|posiciona|garanta|garante|crie|cria|prepare|prepara|publique|publica|divulgue|divulga|valorize|valoriza|reforce|reforça|traga|traz|aponte|aponta|indique|indica)(?!-se)\b/i;
+
+function isSuggestion(text) {
+  return SUGGESTION_START.test(String(text || '').trim());
 }
 
 function renderCriteriaTable(map, positives, highlights, context) {
@@ -425,18 +538,10 @@ function renderCriteriaTable(map, positives, highlights, context) {
     const row = el('tr');
     row.appendChild(el('td', 'criterio-nome', ARCHETYPE_LABELS[key] || key));
 
-    const score = info && info.nota;
-    const noteCell = el('td', 'criterio-nota');
-    noteCell.dataset.label = 'Nota';
-    if (score === null || score === undefined || Number.isNaN(Number(score))) {
-      noteCell.textContent = 'Sem nota';
-    } else {
-      const value = Number(score);
-      noteCell.classList.add(scoreClass(value));
-      noteCell.appendChild(document.createTextNode(value.toFixed(1)));
-      noteCell.appendChild(el('span', null, '/10'));
-    }
-    row.appendChild(noteCell);
+    const statusCell = el('td', 'criterio-status');
+    statusCell.dataset.label = 'Status';
+    statusCell.appendChild(pillarBadge(pillarStatus(info)));
+    row.appendChild(statusCell);
 
     const badCell = el('td');
     badCell.dataset.label = 'O que trava';
@@ -458,7 +563,7 @@ function renderCriteriaTable(map, positives, highlights, context) {
     if (!positive && fallback && fallback.arquetipo === key) {
       positive = { ...fallback, texto: fallback.ponto_positivo };
     }
-    if (positive && positive.texto) {
+    if (positive && positive.texto && !isSuggestion(positive.texto)) {
       goodCell.appendChild(el('p', 'citacao-forte', `“${positive.texto}”`));
       goodCell.appendChild(el('span', 'citacao-autor', personaDescriptor(positive)));
     } else {
@@ -580,7 +685,7 @@ function renderTechnical(meta, agg) {
       text = 'nenhuma rodada válida';
     } else {
       const verdict = e.passa === true ? 'estável' : (e.passa === false ? 'instável' : '—');
-      text = `Δ ${Number(e.delta_nota).toFixed(1)} · Top-3 ${pct(e.overlap_top3)} · ${verdict}`;
+      text = `Relevantes ${pct(e.overlap_relevantes ?? e.overlap_top3)} · ${verdict}`;
     }
     box.appendChild(el('p', null, `${ARCHETYPE_LABELS[key] || key}: ${text}.`));
   }
@@ -610,18 +715,21 @@ function render(data) {
   badge.setAttribute('aria-expanded', 'false');
 
   const gate5 = agg.gate_5 || {};
-  const legacyUnstable = Object.values(agg.por_arquetipo || {}).some((info) => {
-    const e = info && info.estabilidade;
-    return e && typeof e.delta_nota === 'number' && e.delta_nota > 1.0;
-  });
-  const notPublicable = agg.publicavel === false || gate5.status === 'fail' || legacyUnstable;
+  // `entrega` é a decisão do motor: normal, com_ressalva ou retido.
+  const delivery = agg.entrega || (agg.publicavel === false || gate5.status === 'fail' ? 'com_ressalva' : 'normal');
+  const notPublicable = delivery !== 'normal';
   const notes = [];
   if (result.status === 'lote_insuficiente') {
     notes.push('Recorte insuficiente para 12 personas: não há nota final.');
   } else if (result.status === 'parcial') {
     notes.push('Resultado parcial: uma ou mais leituras falharam.');
   }
-  if (notPublicable) {
+  const caveats = Array.isArray(agg.ressalvas) ? agg.ressalvas : [];
+  for (const caveat of caveats) {
+    const barrier = ARCHETYPE_LABELS[caveat.barreira] || caveat.barreira;
+    notes.push(`${barrier}: ${caveat.texto}`);
+  }
+  if (notPublicable && !caveats.length) {
     const filters = data.filtros || {};
     const openFilters = [];
     if (!filters.idade) openFilters.push('idade');
@@ -646,8 +754,15 @@ function render(data) {
   renderInputs(data);
   renderImage(data);
   renderHighlights(agg.destaques);
-  $('score').textContent = scoreText(agg.nota_final);
-  renderPillarScores(agg.por_arquetipo || {});
+  const steps = (agg.top3_geral || []).length;
+  const retido = agg.entrega === 'retido';
+  $('score').textContent = planHeadline(steps, retido);
+  const reading = $('score-reading');
+  if (reading) {
+    reading.textContent = planSummary(agg.por_arquetipo || {}, steps, retido);
+    reading.classList.toggle('hidden', !reading.textContent);
+  }
+  renderPillarScores(agg, result);
 
   const offerContext = [data.contexto_oferta, data.legenda].filter(Boolean).join(' ');
   renderTopThree(agg.top3_geral || [], offerContext);
@@ -774,8 +889,24 @@ function initCopyJson() {
   });
 }
 
+function initRepeat() {
+  const button = $('repeat');
+  if (!button) return;
+  // No snapshot estático não existe API para buscar a arte: o botão seria um link morto.
+  if (document.body && document.body.dataset.modo === 'snapshot') {
+    button.classList.add('hidden');
+    return;
+  }
+  button.addEventListener('click', () => {
+    const id = simulationId();
+    if (!id) return;
+    window.location.assign(`/?repetir=${encodeURIComponent(id)}`);
+  });
+}
+
 function init() {
   checkDemo();
+  initRepeat();
   initCopyJson();
   initConfidenceHelp();
   const id = simulationId();

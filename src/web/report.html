@@ -70,12 +70,13 @@
 
       <div class="score-grid">
         <div class="score-card">
-          <span id="score-label" class="mini-label">Avaliação final</span>
+          <span id="score-label" class="mini-label">Diagnóstico geral</span>
           <strong id="score">—</strong>
+          <span id="score-reading" class="score-reading"></span>
         </div>
         <div class="score-card score-pillars">
-          <span class="mini-label">Notas por pilar</span>
-          <div id="score-pillars" class="score-pillar-list" aria-label="Notas por pilar"></div>
+          <span class="mini-label">Leitura por pilar</span>
+          <div id="score-pillars" class="score-pillar-list" aria-label="Leitura por pilar"></div>
         </div>
       </div>
 
@@ -91,7 +92,7 @@
 
       <section class="card priorities-card">
         <p class="kicker">Plano prático</p>
-        <h3>Passo a passo: 3 ajustes rápidos para fazer na arte agora</h3>
+        <h3>Passo a passo: até 3 ajustes rápidos para fazer na arte agora</h3>
         <div id="top3" class="objections"></div>
       </section>
 
@@ -103,7 +104,7 @@
             <thead>
               <tr>
                 <th class="col-criterio">Critério</th>
-                <th class="col-nota">Nota</th>
+                <th class="col-status">Status</th>
                 <th class="col-trava">Por que o cliente desistiria <span>(O que trava)</span></th>
                 <th class="col-forte">O que já chamou atenção <span>(Ponto forte)</span></th>
               </tr>
@@ -128,7 +129,10 @@
         <pre id="json"></pre>
       </details>
 
-      <p class="report-actions"><a class="secondary" href="/">Fazer nova análise</a></p>
+      <p class="report-actions">
+        <button id="repeat" class="secondary" type="button">Repetir análise</button>
+        <a class="secondary" href="/">Fazer nova análise</a>
+      </p>
     </section>
   </main>
 

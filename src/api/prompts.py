@@ -240,16 +240,31 @@ def _universal_art_direction_rule() -> str:
     )
 
 
-def _budget_rule(archetype: Archetype) -> str:
+def _competitive_value_rule(archetype: Archetype) -> str:
     if archetype != Archetype.COMPETITIVO:
         return ""
-    return (
-        "- SENSIBILIDADE DE ORÇAMENTO: calibre o atrito pelo contexto da persona. "
-        "Para `Até 1 SM`, valores como R$ 30–90 têm impacto considerável; a falta de "
-        "parcelamento, meia-entrada social ou detalhamento do benefício deve gerar "
-        "atrito. Para `+3 SM`, o valor direto pesa menos, mas a falta de clareza "
-        "sobre o que está incluso no pacote/lote deve ser apontada."
-    )
+    return """- DIRETIVA DE JULGAMENTO DE VALOR E ORÇAMENTO (COMPETITIVO):
+  1. PROIBIDO ESTIMAR PREÇOS DE MERCADO: nunca julgue se um produto está "caro" ou "barato" com base em preços históricos de mercado. Julgue o COMPROMETIMENTO DO FLUXO DE CAIXA MENSAL da persona (1 SM = R$ 1.518) e a TANGIBILIZAÇÃO DO VALOR na peça.
+  2. REGRA DE SEPARAÇÃO PREÇO AUSENTE vs. PREÇO PERCEBIDO: se o valor/preço NÃO aparece nem na imagem nem no texto do post (exceto serviços médicos/odontológicos regulados ou lançamentos institucionais de indústria), acione `preco_ausente`. Se o valor aparece na imagem OU no texto do post, é PROIBIDO acionar `preco_ausente`; avalie obrigatoriamente o impacto no bolso da persona (`preco_percebido`, `parcelamento`, `frete`, `prazo_entrega` ou `pix_desconto`, conforme o caso).
+  3. IMPACTO NO FLUXO DE CAIXA MENSAL POR HORIZONTE DE CONSUMO:
+     - Consumo imediato / Lazer / Impulso (alimentação, shows, eventos, estética simples): o gasto ocorre no ato. Para personas `Até 1 SM`, qualquer desembolso individual acima de R$ 40–50 pesa no orçamento do mês e EXIGE redutores de atrito visíveis (meia-entrada, lote promocional, combo compartilhável, desconto Pix). Sem esses redutores, a nota de `Até 1 SM` não pode ultrapassar 5.5. Para personas `+3 SM`, valores nessa faixa têm impacto orçamentário baixo; avalie apenas se o benefício/lote está claro.
+     - Bens duráveis / Serviços de alto tíquete (eletrônicos, móveis, cursos, tratamentos): avalie pela VIABILIDADE DA PARCELA MENSAL, nunca pelo preço cheio à vista isolado. Se o valor total comprometer mais de 10% da renda mensal da persona e a peça não explicitar parcelamento ou condições de pagamento, penalize severamente personas de `Até 1 SM` e `1–3 SM` (`parcelamento`), mantendo nota mais alta para `+3 SM` se o diferencial técnico/garantia estiver claro.
+  4. EQUAÇÃO DE VALOR (TANGIBILIZAÇÃO): penalize peças que exibem um preço solto sem especificar o que o cliente recebe em troca (volume/ml, porção/quantas pessoas serve, itens inclusos, duração) e recompense redutores claros de risco financeiro (Pix, parcelamento, frete/entrega). Para troca/reembolso, use `garantia`.
+  - Esta diretiva prevalece sobre as âncoras genéricas de score para o Competitivo."""
+
+
+def _spontaneous_clarity_rule(archetype: Archetype) -> str:
+    if archetype != Archetype.ESPONTANEO:
+        return ""
+    return """- RÉGUA OBJETIVA DE CLAREZA E ATENÇÃO (ESPONTANEO):
+  Antes de atribuir o `score`, verifique 3 elementos visuais na imagem:
+  (A) O produto/evento/serviço principal é identificável em menos de 2 segundos?
+  (B) O título principal e o gancho central são legíveis na tela do celular sem dar zoom?
+  (C) Os textos secundários essenciais (data, local, validade ou chamada) têm contraste e tamanho legíveis, sem estarem espremidos ou rotacionados em fonte minúscula?
+  - Se (A), (B) e (C) forem atendidos: o `score` deve ficar obrigatoriamente entre 7.5 e 9.5.
+  - Se (A) e (B) forem atendidos, mas (C) falhar (por exemplo, rodapé pequeno ou texto lateral difícil de ler no celular, especialmente para doadores com `usa_so_celular = true` ou `60+`): o `score` deve ficar estritamente entre 5.5 e 7.0.
+  - O `score` só pode cair abaixo de 5.0 se (A) ou (B) falharem gravemente.
+  - Esta régua prevalece sobre as âncoras genéricas de score para o Espontâneo."""
 
 
 def _text_first_rule() -> str:
@@ -318,11 +333,13 @@ def _price_absence_rule(archetype: Archetype) -> str:
     if archetype != Archetype.COMPETITIVO:
         return ""
     return (
-        "- Não transforme ausência de preço em `preco_percebido`; "
-        "não transforme ausência de Pix em `pix_desconto`. "
-        "Se a ausência de preço, lote ou condição de ingresso for relevante, "
-        "use `preco_ausente`. Só use `preco_percebido`/`pix_desconto` quando "
-        "preço/Pix aparecerem na arte ou no contexto."
+        "- SEPARAÇÃO PREÇO AUSENTE vs. PREÇO PERCEBIDO: fora dos casos de saúde "
+        "regulada e lançamento institucional, se o preço, valor, lote ou condição "
+        "aparecer na imagem OU no texto do post, é PROIBIDO usar `preco_ausente`; "
+        "avalie `preco_percebido`, `parcelamento`, `frete`, `prazo_entrega` ou "
+        "`pix_desconto` conforme o caso. Use `preco_ausente` apenas quando não "
+        "houver preço/condição em nenhum dos dois. Não transforme ausência de Pix "
+        "em `pix_desconto`."
     )
 
 
@@ -408,7 +425,8 @@ def build_prompt(
     trust_context_rule = _trust_context_rule(archetype, caption, offer_context)
     independent_score_rule = _independent_score_rule(archetype)
     universal_rule = _universal_art_direction_rule()
-    budget_rule = _budget_rule(archetype)
+    budget_rule = _competitive_value_rule(archetype)
+    spontaneous_rule = _spontaneous_clarity_rule(archetype)
     health_rule = _regulated_health_rule(archetype, caption, offer_context)
     return f"""{ARCHETYPE_INSTRUCTIONS[archetype]}
 
@@ -447,6 +465,7 @@ REGRAS:
 {trust_context_rule}
 {independent_score_rule}
 {budget_rule}
+{spontaneous_rule}
 - `severity` vai de 1 a 3.
 - Cada `objection_id` deve vir da taxonomia DESTE arquétipo; não use IDs de outro arquétipo.
 - `evidence` deve citar o que na arte justifica a objeção, em primeira pessoa e de forma curta.
@@ -493,7 +512,8 @@ def build_single_prompt(
     trust_context_rule = _trust_context_rule(archetype, caption, offer_context)
     independent_score_rule = _independent_score_rule(archetype)
     universal_rule = _universal_art_direction_rule()
-    budget_rule = _budget_rule(archetype)
+    budget_rule = _competitive_value_rule(archetype)
+    spontaneous_rule = _spontaneous_clarity_rule(archetype)
     health_rule = _regulated_health_rule(archetype, caption, offer_context)
     return f"""MODO: MEDOIDE 1:1
 {ARCHETYPE_INSTRUCTIONS[archetype]}
@@ -533,6 +553,7 @@ REGRAS:
 {trust_context_rule}
 {independent_score_rule}
 {budget_rule}
+{spontaneous_rule}
 - `severity` vai de 1 a 3.
 - Cada `objection_id` deve vir da taxonomia DESTE arquétipo; não use IDs de outro arquétipo.
 - `evidence` deve citar o que na arte justifica a objeção, em primeira pessoa e de forma curta.

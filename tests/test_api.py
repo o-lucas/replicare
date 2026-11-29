@@ -60,6 +60,10 @@ class ApiRouteTest(unittest.TestCase):
         self.assertIn("criterios-body", report_html)
         self.assertIn("score-pillars", report_html)
         self.assertIn("calibration-note", report_html)
+        index_html = (web / "index.html").read_text()
+        self.assertIn("overlay-graph", index_html)
+        self.assertIn('data-stage="leitura"', index_html)
+        self.assertIn("renderProgress", (web / "app.js").read_text())
         self.assertIn("Perfil real do seu público", report_html)
         self.assertIn("Dados oficiais da população (Censo IBGE)", report_html)
         self.assertIn("renderCriteriaTable", report_js)
@@ -214,6 +218,15 @@ class SimulationApiTest(unittest.TestCase):
         self.assertIsNotNone(response.resultado["agregacao"]["nota_final"])
         self.assertEqual(len(response.resultado["chamadas"]), 6)
         self.assertEqual(response.resultado["expansao"]["n"], 1000)
+        self.assertIsNotNone(response.progresso)
+        self.assertEqual(response.progresso.estado, "concluido")
+        self.assertEqual(response.progresso.etapa, "sintese")
+        self.assertEqual(response.progresso.indice, response.progresso.total)
+        self.assertEqual(response.progresso.chamadas_concluidas, 6)
+        self.assertEqual(response.progresso.chamadas_total, 6)
+        self.assertEqual(response.progresso.amostra["personas"], 1000)
+        self.assertEqual(response.progresso.amostra["assentos"], 12)
+        self.assertNotIn("doador_id", response.progresso.amostra)
         self.assertEqual(
             response.imagem["url"],
             f"/api/v1/simulacoes/{created.simulacao_id}/imagem",

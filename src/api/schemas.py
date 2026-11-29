@@ -184,6 +184,19 @@ class SimulationCreated(BaseModel):
     criada_em: str
 
 
+class ProgressResponse(BaseModel):
+    """Marco público da simulação; alimenta o grafo da tela de carregamento."""
+
+    etapa: Literal["recebido", "territorio", "amostra", "leitura", "sintese"]
+    indice: int
+    total: int
+    estado: Literal["em_curso", "concluido", "interrompido"]
+    chamadas_concluidas: int = 0
+    chamadas_total: int = 0
+    amostra: dict[str, float | int] | None = None
+    atualizado_em: str
+
+
 class SimulationResponse(BaseModel):
     simulacao_id: str
     status: str
@@ -192,6 +205,7 @@ class SimulationResponse(BaseModel):
     legenda: str | None = None
     contexto_oferta: str | None = None
     imagem: dict[str, str | int]
+    progresso: ProgressResponse | None = None
     resultado: dict | None = None
     erro: str | None = None
     criada_em: str

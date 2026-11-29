@@ -9,12 +9,25 @@ import re
 import statistics
 import time
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from .capture import capture_into, record
+from .delivery import (
+    BAND_LEVEL,
+    BAND_METHOD,
+    BARRIER_ORDER,
+    barrier_delivery,
+    build_interval,
+    delivery_for,
+    label_for_score,
+    reading_for_score,
+)
 from .llm import VisionProvider, VisionRequest
 from .medoids import select_medoids
 from .model import Model
+from .progress import STAGE_READING, STAGE_SAMPLE, STAGE_SYNTHESIS, STAGE_TERRITORY
 from .prompts import (
     build_prompt,
     build_single_prompt,
@@ -31,6 +44,7 @@ from .taxonomy import (
 )
 
 ARCHETYPES = (Archetype.METODICO, Archetype.COMPETITIVO, Archetype.ESPONTANEO)
+PRODUCTION_ROUNDS = 2
 
 STABILITY_DELTA_MAX = 1.0
 STABILITY_OVERLAP_MIN = 2.0 / 3.0
@@ -48,6 +62,11 @@ CHANNEL_IDENTITY_IDS = frozenset(
     }
 )
 FIX_AXIS_ORDER = ("offer", "visual", "channel")
+# Eixos canônicos do Plano Prático. A taxonomia de 16 IDs é preservada;
+# o eixo é uma camada de apresentação/roteiro, não um novo objection_id.
+# - offer: oferta, valor, condição e risco financeiro.
+# - visual: leitura, hierarquia e adequação da peça ao recorte.
+# - channel: identificação, confiança, prova social, atendimento e chamada.
 OBJECTION_AXIS = {
     ObjectionId.PRECO_PERCEBIDO.value: "offer",
     ObjectionId.PRECO_AUSENTE.value: "offer",
@@ -55,17 +74,29 @@ OBJECTION_AXIS = {
     ObjectionId.PRAZO_ENTREGA.value: "offer",
     ObjectionId.PARCELAMENTO.value: "offer",
     ObjectionId.PIX_DESCONTO.value: "offer",
-    ObjectionId.CONFIANCA_INSTITUCIONAL.value: "visual",
-    ObjectionId.IDENTIDADE_LEGAL.value: "channel",
     ObjectionId.GARANTIA.value: "offer",
-    ObjectionId.PROVA_SOCIAL.value: "visual",
-    ObjectionId.ATENDIMENTO.value: "channel",
     ObjectionId.CLAREZA_OFERTA.value: "offer",
+    ObjectionId.CONFIANCA_INSTITUCIONAL.value: "channel",
+    ObjectionId.IDENTIDADE_LEGAL.value: "channel",
+    ObjectionId.PROVA_SOCIAL.value: "channel",
+    ObjectionId.ATENDIMENTO.value: "channel",
     ObjectionId.CTA_AUSENTE.value: "channel",
     ObjectionId.HIERARQUIA_VISUAL.value: "visual",
     ObjectionId.LEGIBILIDADE_MOBILE.value: "visual",
-    ObjectionId.ADEQUACAO_PUBLICO.value: "offer",
+    ObjectionId.ADEQUACAO_PUBLICO.value: "visual",
 }
+
+# Filtro de consenso entre rodadas. Uma objeção só entra no Plano Prático
+# se aparecer nas duas rodadas e tiver massa média mínima.
+CONSENSUS_MIN_FREQUENCY = 0.15
+TOP1_CONSENSUS_MIN_FREQUENCY = 0.25
+SMALL_SET_OVERLAP_MIN = 0.50
+
+
+def _emit(on_progress: Callable[..., None] | None, stage: str, **fields: Any) -> None:
+    """Avisa a etapa atual; sem callback de progresso, não faz nada."""
+    if on_progress is not None:
+        on_progress(stage, **fields)
 
 
 def _score_std(scores: list[float]) -> float | None:
@@ -366,6 +397,10 @@ class CallOutcome:
     batch: dict[str, Any] | None = None
     error: str | None = None
     score_std: float | None = None
+    modelo_retornado: str | None = None
+    tokens_entrada: int | None = None
+    tokens_saida: int | None = None
+    finish_reason: str | None = None
 
 
 @dataclass
@@ -377,6 +412,21 @@ class MedoidCallOutcome:
     attempts: int
     persona: dict[str, Any] | None = None
     error: str | None = None
+    modelo_retornado: str | None = None
+    tokens_entrada: int | None = None
+    tokens_saida: int | None = None
+    finish_reason: str | None = None
+
+
+def _envelope_fields(call: CallOutcome | MedoidCallOutcome) -> dict[str, Any]:
+    """Provider envelope metadata, included only when the provider returned it."""
+    fields = {
+        "modelo_retornado": call.modelo_retornado,
+        "tokens_entrada": call.tokens_entrada,
+        "tokens_saida": call.tokens_saida,
+        "finish_reason": call.finish_reason,
+    }
+    return {key: value for key, value in fields.items() if value is not None}
 
 
 def _call_to_public(call: CallOutcome) -> dict[str, Any]:
@@ -389,6 +439,7 @@ def _call_to_public(call: CallOutcome) -> dict[str, Any]:
         "lote": call.batch,
         "erro": call.error,
         "score_std": call.score_std,
+        **_envelope_fields(call),
     }
 
 
@@ -401,6 +452,7 @@ def _medoid_call_to_public(call: MedoidCallOutcome) -> dict[str, Any]:
         "tentativas": call.attempts,
         "persona": call.persona,
         "erro": call.error,
+        **_envelope_fields(call),
     }
 
 
@@ -434,6 +486,27 @@ def _context(model: Model, metadata: dict, donors: list[dict]) -> dict:
     }
 
 
+def _flush_capture(buffer: list[dict[str, Any]], chave: dict[str, Any], capture: list[dict[str, Any]] | None) -> None:
+    if capture is None:
+        return
+    for item in buffer:
+        item.setdefault("chave", chave)
+        capture.append(item)
+
+
+def _envelope(buffer: list[dict[str, Any]]) -> dict[str, Any]:
+    """Envelope of the last successful provider exchange in this call."""
+    for item in reversed(buffer):
+        if item.get("camada") == "provider" and not item.get("erro"):
+            return {
+                "modelo_retornado": item.get("modelo_retornado"),
+                "tokens_entrada": item.get("tokens_entrada"),
+                "tokens_saida": item.get("tokens_saida"),
+                "finish_reason": item.get("finish_reason"),
+            }
+    return {}
+
+
 async def _run_call(
     provider: VisionProvider,
     image: bytes,
@@ -443,39 +516,65 @@ async def _run_call(
     round_number: int,
     timeout: float,
     semaphore: asyncio.Semaphore,
+    capture: list[dict[str, Any]] | None = None,
+    on_done: Callable[[], None] | None = None,
 ) -> CallOutcome:
     last_error = ""
+    chave = {"tipo": "producao", "arquetipo": archetype.value, "rodada": round_number, "medoid_id": None}
+    buffer: list[dict[str, Any]] = []
     async with semaphore:
         started = time.perf_counter()
-        for attempt in range(1, 4):
-            try:
-                request = VisionRequest(image=image, mime=mime, prompt=prompt)
-                raw = await asyncio.wait_for(provider.analyze(request), timeout=timeout)
-                batch = LLMBatch.model_validate(raw)
-                if batch.arquetipo != archetype:
-                    raise ValueError("Arquétipo devolvido diferente do solicitado.")
-                if batch.rodada != round_number:
-                    raise ValueError("Rodada devolvida diferente da solicitada.")
-                scores = [float(persona.score) for persona in batch.personas]
+        try:
+            with capture_into(buffer):
+                for attempt in range(1, 4):
+                    attempt_started = time.perf_counter()
+                    try:
+                        request = VisionRequest(image=image, mime=mime, prompt=prompt)
+                        raw = await asyncio.wait_for(provider.analyze(request), timeout=timeout)
+                        batch = LLMBatch.model_validate(raw)
+                        if batch.arquetipo != archetype:
+                            raise ValueError("Arquétipo devolvido diferente do solicitado.")
+                        if batch.rodada != round_number:
+                            raise ValueError("Rodada devolvida diferente da solicitada.")
+                        scores = [float(persona.score) for persona in batch.personas]
+                        record(
+                            camada="orquestrador",
+                            n_tentativa=attempt,
+                            valida_schema=True,
+                            erro_schema=None,
+                            latencia_ms=int((time.perf_counter() - attempt_started) * 1000),
+                        )
+                        return CallOutcome(
+                            archetype=archetype.value,
+                            round_number=round_number,
+                            status="ok",
+                            latency_ms=int((time.perf_counter() - started) * 1000),
+                            attempts=attempt,
+                            batch=batch.model_dump(mode="json"),
+                            score_std=_score_std(scores),
+                            **_envelope(buffer),
+                        )
+                    except Exception as exc:  # retry whole call, as specified
+                        last_error = f"{type(exc).__name__}: {exc}"
+                        record(
+                            camada="orquestrador",
+                            n_tentativa=attempt,
+                            valida_schema=False,
+                            erro_schema=last_error,
+                            latencia_ms=int((time.perf_counter() - attempt_started) * 1000),
+                        )
                 return CallOutcome(
                     archetype=archetype.value,
                     round_number=round_number,
-                    status="ok",
+                    status="erro",
                     latency_ms=int((time.perf_counter() - started) * 1000),
-                    attempts=attempt,
-                    batch=batch.model_dump(mode="json"),
-                    score_std=_score_std(scores),
+                    attempts=3,
+                    error=last_error,
                 )
-            except Exception as exc:  # retry whole call, as specified
-                last_error = f"{type(exc).__name__}: {exc}"
-        return CallOutcome(
-            archetype=archetype.value,
-            round_number=round_number,
-            status="erro",
-            latency_ms=int((time.perf_counter() - started) * 1000),
-            attempts=3,
-            error=last_error,
-        )
+        finally:
+            _flush_capture(buffer, chave, capture)
+            if on_done is not None:
+                on_done()
 
 
 def _round_score(batch: dict, donors: list[dict]) -> float | None:
@@ -521,13 +620,160 @@ def _default_axis(objection_id: str) -> str:
     return OBJECTION_AXIS.get(objection_id, "visual")
 
 
-def _top_distinct_dimensions(obj_map: dict[str, dict]) -> list[dict]:
-    """Top-3 global com um item por dimensão e família de canal fundida.
+def _set_overlap(left: set[str], right: set[str]) -> float:
+    if not left and not right:
+        return 1.0
+    if not left or not right:
+        return 0.0
+    return len(left & right) / max(len(left), len(right))
 
-    A ordem é fixa (oferta -> leitura visual -> canal), como um roteiro de
-    correção. Identificação, atendimento e chamada são colapsados em um único
-    cartão quando mais de um aparece, porque a mesma faixa de rodapé resolve
-    todos eles.
+
+def _relevant_ids(obj_map: dict[str, dict]) -> set[str]:
+    """Top-3 do arquétipo, filtrado por massa mínima de 0,15."""
+    return {
+        item["objection_id"] for item in _top_three(obj_map) if float(item["frequencia"]) >= CONSENSUS_MIN_FREQUENCY
+    }
+
+
+def _top1_id(obj_map: dict[str, dict]) -> str | None:
+    top = _top_three(obj_map)
+    return top[0]["objection_id"] if top else None
+
+
+def _axis_candidates(obj_maps: dict[int, dict[str, dict]]) -> dict[str, list[dict]]:
+    """Candidatos por eixo, com a frequência de cada rodada.
+
+    A sobrevivência é decidida no **eixo**, não no ID: se duas leituras apontam
+    o mesmo problema com IDs diferentes (`legibilidade_mobile` numa,
+    `poluicao_visual` na outra), o eixo continua vivo e o relatório não perde
+    o cartão. A escolha do campeão prefere o ID presente nas duas rodadas —
+    sem isso, um par de IDs que só coincidem por acaso empataria.
+    """
+    rounds = sorted(obj_maps)
+    keys = set().union(*(set(obj_maps.get(round_number, {})) for round_number in rounds)) if rounds else set()
+    by_axis: dict[str, list[dict]] = {}
+    for key in keys:
+        per_round = {round_number: obj_maps.get(round_number, {}).get(key) for round_number in rounds}
+        measured = {round_number: item for round_number, item in per_round.items() if item}
+        reached = [
+            round_number
+            for round_number, item in measured.items()
+            if float(item["frequencia"]) >= CONSENSUS_MIN_FREQUENCY
+        ]
+        if not reached:
+            continue
+        frequencies = [float(item["frequencia"]) for item in measured.values()]
+        severities = [float(item["severidade"]) for item in measured.values()]
+        source = measured[reached[0]]
+        by_axis.setdefault(_default_axis(key), []).append(
+            {
+                "objection_id": key,
+                "frequencia": sum(frequencies) / len(rounds),
+                "frequencia_max": max(frequencies),
+                "rodadas_presentes": len(reached),
+                "severidade": sum(severities) / len(severities),
+                "descricao": source.get("descricao") or "",
+                "titulo": source.get("titulo") or key,
+            }
+        )
+    for candidates in by_axis.values():
+        candidates.sort(
+            key=lambda item: (
+                -item["rodadas_presentes"],
+                -item["frequencia"],
+                -item["frequencia_max"],
+                -item["severidade"],
+                item["objection_id"],
+            )
+        )
+    return by_axis
+
+
+def _axis_has_signal(obj_maps: dict[int, dict[str, dict]], axis: str) -> bool:
+    """Um eixo só entra no Plano se teve sinal mínimo em **todas** as rodadas."""
+    rounds = sorted(obj_maps) or [1]
+    for round_number in rounds:
+        if not any(
+            _default_axis(key) == axis and float(item["frequencia"]) >= CONSENSUS_MIN_FREQUENCY
+            for key, item in obj_maps.get(round_number, {}).items()
+        ):
+            return False
+    return True
+
+
+def _canonical_plan(obj_maps: dict[int, dict[str, dict]]) -> list[dict]:
+    """Um campeão por eixo, na ordem offer -> visual -> channel.
+
+    - Eixos sem sinal mínimo em qualquer rodada ficam de fora (omissão honesta).
+    - Eixos com sinal nas duas rodadas entram mesmo que os IDs não coincidam.
+    - No canal, se houver 2+ membros da família de identificação, eles são
+      fundidos em um único passo. Caso contrário, vence o primeiro candidato.
+    """
+    by_axis = _axis_candidates(obj_maps)
+    selected: dict[str, dict] = {}
+    for axis in FIX_AXIS_ORDER:
+        candidates = by_axis.get(axis, [])
+        if not candidates or not _axis_has_signal(obj_maps, axis):
+            continue
+        if axis == "channel":
+            identity = [candidate for candidate in candidates if candidate["objection_id"] in CHANNEL_IDENTITY_IDS]
+            if len(identity) >= 2:
+                representative = identity[0]
+                selected["channel"] = {
+                    **representative,
+                    "family": "channel_identity",
+                    "merged_from": [member["objection_id"] for member in identity],
+                    "titulo": "Falta um canal direto de contato e a localização",
+                    "descricao": (
+                        "A arte não reúne, no mesmo bloco, a identificação de quem vende "
+                        "e o canal direto de contato/compra."
+                    ),
+                }
+            else:
+                selected["channel"] = candidates[0]
+        else:
+            selected[axis] = candidates[0]
+    for axis in selected:
+        selected[axis]["axis"] = axis
+    return [selected[axis] for axis in FIX_AXIS_ORDER if axis in selected]
+
+
+def _weak_signal_step(obj_maps: dict[int, dict[str, dict]]) -> dict | None:
+    """Último recurso: o sinal mais forte disponível, marcado como fraco.
+
+    Um relatório com rótulo "Precisa de revisão" ou "Boa base, com ajustes" e
+    nenhum passo é um beco sem saída para o dono do negócio. O piso entrega o
+    único sinal que existe, marcado com `sinal_fraco`, em vez de nada.
+    """
+    best: dict | None = None
+    for round_number in sorted(obj_maps):
+        for key, item in obj_maps[round_number].items():
+            frequency = float(item["frequencia"])
+            if frequency <= 0:
+                continue
+            candidate = {
+                "objection_id": key,
+                "frequencia": frequency,
+                "frequencia_max": frequency,
+                "rodadas_presentes": 1,
+                "severidade": float(item["severidade"]),
+                "descricao": item.get("descricao") or "",
+                "titulo": item.get("titulo") or key,
+                "sinal_fraco": True,
+            }
+            if best is None or (frequency, candidate["severidade"], key) > (
+                best["frequencia_max"],
+                best["severidade"],
+                best["objection_id"],
+            ):
+                best = candidate
+    return best
+
+
+def _top_distinct_dimensions(obj_map: dict[str, dict]) -> list[dict]:
+    """Legacy: Top-3 global por ranking livre, mantido para compatibilidade.
+
+    O fluxo atual usa ``_axis_candidates`` + ``_axis_has_signal`` + ``_canonical_plan``.
     """
     items = [{"objection_id": key, **value} for key, value in obj_map.items()]
     items.sort(key=lambda x: (-x["frequencia"], -x["severidade"], x["objection_id"]))
@@ -670,6 +916,7 @@ def _aggregate(
     per_archetype: dict[str, dict] = {}
     positive_candidates_by_archetype: dict[str, list[dict]] = {}
     combined_by_archetype: dict[str, dict[str, dict]] = {}
+    round_maps_by_archetype: dict[str, dict[int, dict[str, dict]]] = {}
     for archetype in ARCHETYPES:
         calls = sorted(by_arch[archetype.value], key=lambda c: c.round_number)
         valid = [c for c in calls if c.status == "ok" and c.batch]
@@ -678,6 +925,7 @@ def _aggregate(
         if scores:
             score = sum(scores.values()) / len(scores)
         obj_maps = {c.round_number: _objections(c.batch, donors) for c in valid}
+        round_maps_by_archetype[archetype.value] = obj_maps
         combined: dict[str, dict] = {}
         if obj_maps:
             for obj_map in obj_maps.values():
@@ -705,10 +953,41 @@ def _aggregate(
             r2 = _top_three(obj_maps.get(2, {}))
             delta = abs(scores[1] - scores[2])
             overlap = _overlap(r1, r2)
-            passa = delta <= STABILITY_DELTA_MAX + _EPS and overlap >= STABILITY_OVERLAP_MIN - _EPS
+            relevant_1 = _relevant_ids(obj_maps.get(1, {}))
+            relevant_2 = _relevant_ids(obj_maps.get(2, {}))
+            overlap_relevantes = _set_overlap(relevant_1, relevant_2)
+            top1_1 = _top1_id(obj_maps.get(1, {}))
+            top1_2 = _top1_id(obj_maps.get(2, {}))
+            max_frequency_1 = max(
+                (float(item["frequencia"]) for item in obj_maps.get(1, {}).values()),
+                default=0.0,
+            )
+            max_frequency_2 = max(
+                (float(item["frequencia"]) for item in obj_maps.get(2, {}).values()),
+                default=0.0,
+            )
+            gate_5_1 = delta <= STABILITY_DELTA_MAX + _EPS
+            gate_5_2 = True
+            if max_frequency_1 >= TOP1_CONSENSUS_MIN_FREQUENCY and top1_1 is not None and top1_1 not in relevant_2:
+                gate_5_2 = False
+            if max_frequency_2 >= TOP1_CONSENSUS_MIN_FREQUENCY and top1_2 is not None and top1_2 not in relevant_1:
+                gate_5_2 = False
+            if len(relevant_1) <= 2 and len(relevant_2) <= 2:
+                gate_5_3 = overlap_relevantes >= SMALL_SET_OVERLAP_MIN - _EPS and top1_1 == top1_2
+            else:
+                gate_5_3 = overlap_relevantes >= STABILITY_OVERLAP_MIN - _EPS
+            passa = gate_5_1 and gate_5_2 and gate_5_3
             stability = {
                 "delta_nota": delta,
                 "overlap_top3": overlap,
+                "overlap_relevantes": overlap_relevantes,
+                "relevantes_r1": sorted(relevant_1),
+                "relevantes_r2": sorted(relevant_2),
+                "top1_r1": top1_1,
+                "top1_r2": top1_2,
+                "gate_5_1": gate_5_1,
+                "gate_5_2": gate_5_2,
+                "gate_5_3": gate_5_3,
                 "passa": passa,
                 "status": "ok" if passa else "falha",
             }
@@ -716,6 +995,14 @@ def _aggregate(
             stability = {
                 "delta_nota": None,
                 "overlap_top3": None,
+                "overlap_relevantes": None,
+                "relevantes_r1": [],
+                "relevantes_r2": [],
+                "top1_r1": None,
+                "top1_r2": None,
+                "gate_5_1": False,
+                "gate_5_2": False,
+                "gate_5_3": False,
                 "passa": False,
                 "status": "uma_rodada",
             }
@@ -723,6 +1010,14 @@ def _aggregate(
             stability = {
                 "delta_nota": None,
                 "overlap_top3": None,
+                "overlap_relevantes": None,
+                "relevantes_r1": [],
+                "relevantes_r2": [],
+                "top1_r1": None,
+                "top1_r2": None,
+                "gate_5_1": False,
+                "gate_5_2": False,
+                "gate_5_3": False,
                 "passa": False,
                 "status": "sem_rodada",
             }
@@ -759,6 +1054,7 @@ def _aggregate(
             "top3": top,
             "estabilidade": stability,
             "chamadas_ok": len(valid),
+            **barrier_delivery(score, stability),
         }
 
     notes = [v["nota"] for v in per_archetype.values() if v["nota"] is not None]
@@ -902,25 +1198,30 @@ def _aggregate(
         last_sex = chosen.get("sexo")
         last_income = chosen.get("renda_sm")
 
-        # O Top-3 geral é a média de F_o entre os arquétipos para TODAS as
-        # objeções observadas. Agregar apenas o Top-3 de cada arquétipo
-        # subestima objeções que ficam em 4º lugar em uma lente e são
-        # frequentes nas outras.
-    overall: dict[str, dict] = {}
-    for archetype in ARCHETYPES:
-        for key, item in combined_by_archetype[archetype.value].items():
-            target = overall.setdefault(
-                key,
-                {
-                    "frequencia": 0.0,
-                    "severidade": 0.0,
-                    "descricao": item["descricao"],
-                    "titulo": item["titulo"],
-                },
-            )
-            target["frequencia"] += item["frequencia"] / len(ARCHETYPES)
-            target["severidade"] += item["severidade"] / len(ARCHETYPES)
-    top_overall = _top_distinct_dimensions(overall)
+        # O Plano Prático global exige consenso entre as duas rodadas.
+        # Primeiro agregamos F_o por rodada (média entre arquétipos); depois
+        # filtramos objeções presentes nas duas rodadas com F_o >= 0,15 e
+        # alocamos no máximo um campeão por eixo canônico.
+    overall_by_round: dict[int, dict[str, dict]] = {1: {}, 2: {}}
+    for round_number in (1, 2):
+        for archetype in ARCHETYPES:
+            for key, item in round_maps_by_archetype.get(archetype.value, {}).get(round_number, {}).items():
+                target = overall_by_round[round_number].setdefault(
+                    key,
+                    {
+                        "frequencia": 0.0,
+                        "severidade": 0.0,
+                        "descricao": item["descricao"],
+                        "titulo": item["titulo"],
+                    },
+                )
+                target["frequencia"] += item["frequencia"] / len(ARCHETYPES)
+                target["severidade"] += item["severidade"] / len(ARCHETYPES)
+    top_overall = _canonical_plan(overall_by_round)
+    if not top_overall and label_for_score(final_score) not in (None, "Forte"):
+        weak = _weak_signal_step(overall_by_round)
+        if weak:
+            top_overall = [weak]
     fixes_by_objection = _top_fixes_index(outcomes)
     for item in top_overall:
         item["evidencia"] = _representative_evidence(item["objection_id"], outcomes, final_score, donors_by_persona, uf)
@@ -945,6 +1246,12 @@ def _aggregate(
             "status": "pass" if stability.get("passa") else "fail",
             "delta_nota": stability.get("delta_nota"),
             "overlap_top3": stability.get("overlap_top3"),
+            "overlap_relevantes": stability.get("overlap_relevantes"),
+            "top1_r1": stability.get("top1_r1"),
+            "top1_r2": stability.get("top1_r2"),
+            "gate_5_1": stability.get("gate_5_1"),
+            "gate_5_2": stability.get("gate_5_2"),
+            "gate_5_3": stability.get("gate_5_3"),
         }
     gate5_pass = all(item["status"] == "pass" for item in gate5_by_archetype.values())
     gate_5 = {
@@ -952,10 +1259,20 @@ def _aggregate(
         "thresholds": {
             "delta_nota_max": STABILITY_DELTA_MAX,
             "overlap_top3_min": STABILITY_OVERLAP_MIN,
+            "relevancia_min": CONSENSUS_MIN_FREQUENCY,
+            "top1_frequencia_min": TOP1_CONSENSUS_MIN_FREQUENCY,
+            "overlap_pequeno_min": SMALL_SET_OVERLAP_MIN,
         },
         "por_arquetipo": gate5_by_archetype,
     }
-    publishable = final_score is not None and gate5_pass
+    entrega = delivery_for(final_score, gate5_pass)
+    interval_overall = build_interval(final_score)
+    publishable = entrega == "normal"
+    ressalvas = [
+        {"barreira": barrier, **caveat}
+        for barrier in BARRIER_ORDER
+        for caveat in (per_archetype.get(barrier, {}).get("ressalvas") or [])
+    ]
     global_scores = [
         float(persona["score"])
         for outcome in outcomes
@@ -981,6 +1298,20 @@ def _aggregate(
         "consensus_label": consensus_label,
         "low_variance_warning": low_variance_warning,
         "gate_5": gate_5,
+        "entrega": entrega,
+        "ressalvas": ressalvas,
+        "plano_sinal_fraco": any(item.get("sinal_fraco") for item in top_overall),
+        "rotulo": label_for_score(final_score),
+        "leitura": reading_for_score(final_score),
+        "intervalo_nota": {
+            "nivel": BAND_LEVEL,
+            "metodo": BAND_METHOD,
+            "geral": interval_overall,
+            # Dado para análise, canário e efeito mínimo relevante; não é exibido.
+            "por_arquetipo": {
+                barrier: build_interval(per_archetype.get(barrier, {}).get("nota")) for barrier in BARRIER_ORDER
+            },
+        },
         "publicavel": publishable,
         "llm_coverage_mass": coverage_mass,
         "m_eff": len(donors),
@@ -997,36 +1328,59 @@ async def _run_medoid_call(
     archetype: Archetype,
     timeout: float,
     semaphore: asyncio.Semaphore,
+    capture: list[dict[str, Any]] | None = None,
 ) -> MedoidCallOutcome:
     last_error = ""
+    chave = {"tipo": "medoide", "arquetipo": archetype.value, "rodada": None, "medoid_id": medoid_id}
+    buffer: list[dict[str, Any]] = []
     async with semaphore:
         started = time.perf_counter()
-        for attempt in range(1, 4):
-            try:
-                request = VisionRequest(image=image, mime=mime, prompt=prompt)
-                raw = await asyncio.wait_for(provider.analyze(request), timeout=timeout)
-                persona = PersonaResult.model_validate(raw)
-                if persona.persona_id != "P01":
-                    raise ValueError("Medoide deve retornar persona_id P01.")
-                _validate_persona_for_archetype(persona, archetype)
+        try:
+            with capture_into(buffer):
+                for attempt in range(1, 4):
+                    attempt_started = time.perf_counter()
+                    try:
+                        request = VisionRequest(image=image, mime=mime, prompt=prompt)
+                        raw = await asyncio.wait_for(provider.analyze(request), timeout=timeout)
+                        persona = PersonaResult.model_validate(raw)
+                        if persona.persona_id != "P01":
+                            raise ValueError("Medoide deve retornar persona_id P01.")
+                        _validate_persona_for_archetype(persona, archetype)
+                        record(
+                            camada="orquestrador",
+                            n_tentativa=attempt,
+                            valida_schema=True,
+                            erro_schema=None,
+                            latencia_ms=int((time.perf_counter() - attempt_started) * 1000),
+                        )
+                        return MedoidCallOutcome(
+                            medoid_id=medoid_id,
+                            archetype=archetype.value,
+                            status="ok",
+                            latency_ms=int((time.perf_counter() - started) * 1000),
+                            attempts=attempt,
+                            persona=persona.model_dump(mode="json"),
+                            **_envelope(buffer),
+                        )
+                    except Exception as exc:
+                        last_error = f"{type(exc).__name__}: {exc}"
+                        record(
+                            camada="orquestrador",
+                            n_tentativa=attempt,
+                            valida_schema=False,
+                            erro_schema=last_error,
+                            latencia_ms=int((time.perf_counter() - attempt_started) * 1000),
+                        )
                 return MedoidCallOutcome(
                     medoid_id=medoid_id,
                     archetype=archetype.value,
-                    status="ok",
+                    status="erro",
                     latency_ms=int((time.perf_counter() - started) * 1000),
-                    attempts=attempt,
-                    persona=persona.model_dump(mode="json"),
+                    attempts=3,
+                    error=last_error,
                 )
-            except Exception as exc:
-                last_error = f"{type(exc).__name__}: {exc}"
-        return MedoidCallOutcome(
-            medoid_id=medoid_id,
-            archetype=archetype.value,
-            status="erro",
-            latency_ms=int((time.perf_counter() - started) * 1000),
-            attempts=3,
-            error=last_error,
-        )
+        finally:
+            _flush_capture(buffer, chave, capture)
 
 
 def _medoid_objections(calls: list[MedoidCallOutcome], medoids: list[dict]) -> dict[str, dict]:
@@ -1067,6 +1421,7 @@ async def run_medoid_audit(
     seed: str = "replicare",
     timeout: float = 90.0,
     k: int = 4,
+    capture: list[dict[str, Any]] | None = None,
 ) -> dict:
     metadata = model.metadata(uf, age, income, education, sex)
     selected = select_medoids(model, uf, age, income, education, sex, k=k)
@@ -1089,6 +1444,7 @@ async def run_medoid_audit(
                     archetype,
                     timeout,
                     semaphore,
+                    capture,
                 )
             )
     calls = await asyncio.gather(*tasks)
@@ -1164,11 +1520,39 @@ async def run_simulation(
     timeout: float = 90.0,
     total: int = 12,
     audit_medoids: bool = False,
+    capture: list[dict[str, Any]] | None = None,
+    on_progress: Callable[..., None] | None = None,
 ) -> dict:
     metadata = model.metadata(uf, age, income, education, sex)
+    _emit(
+        on_progress,
+        STAGE_TERRITORY,
+        amostra={
+            "populacao": metadata["populacao_censo_18mais"],
+            "celulas": metadata["n_cells_total"],
+        },
+    )
     selection = model.select_donors(uf, age, income, education, sex, seed=seed, total=total)
     donors = selection["donors"]
     expansion = model.expand_personas(uf, age, income, education, sex, seed=seed)
+    # As 3 taxas dos cartões do Raio-X usam o posterior exato da mistura de
+    # pools, não a média amostral da expansão de 1.000 personas. Isso remove
+    # a variação entre seeds na camada demográfica exibida ao cliente.
+    deterministic_digital = {
+        indicator: float(
+            model.estimate(
+                uf,
+                indicator,
+                age=age,
+                income=income,
+                education=education,
+                sex=sex,
+            )["p_hat"]
+        )
+        for indicator in ("comprou_online", "usou_pix", "exclusivo_celular")
+    }
+    expansion.setdefault("digital", {}).update(deterministic_digital)
+    expansion["digital_rates_source"] = "posterior_exato"
     digital_tips = generate_tic_tips(expansion.get("digital"))
     expansion["digital_tips"] = digital_tips
     expansion["digital_cards"] = [
@@ -1179,6 +1563,16 @@ async def run_simulation(
         }
         for key in ("comprou_online", "usou_pix", "exclusivo_celular")
     ]
+    _emit(
+        on_progress,
+        STAGE_SAMPLE,
+        amostra={
+            "personas": expansion["n"],
+            "assentos": len(donors),
+            "m_eff": selection["m_eff"],
+            "cobertura": selection["coverage_mass"],
+        },
+    )
     filters = {
         "idade": age,
         "renda": income,
@@ -1208,6 +1602,7 @@ async def run_simulation(
         },
     }
     if selection["m_eff"] < 12:
+        _emit(on_progress, STAGE_SYNTHESIS)
         return {
             **base,
             "status": "lote_insuficiente",
@@ -1219,6 +1614,7 @@ async def run_simulation(
                 "destaques": None,
                 "positivos": {},
                 "gate_5": {"status": "not_applicable", "por_arquetipo": {}},
+                "entrega": "retido",
                 "publicavel": False,
                 "llm_coverage_mass": selection["coverage_mass"],
                 "m_eff": selection["m_eff"],
@@ -1228,9 +1624,17 @@ async def run_simulation(
 
     context = _context(model, metadata, donors)
     semaphore = asyncio.Semaphore(6)
+    calls_total = len(ARCHETYPES) * PRODUCTION_ROUNDS
+    completed = 0
+
+    def call_finished() -> None:
+        nonlocal completed
+        completed += 1
+        _emit(on_progress, STAGE_READING, chamadas_concluidas=completed, chamadas_total=calls_total)
+
     tasks = []
     for archetype in ARCHETYPES:
-        for round_number in (1, 2):
+        for round_number in range(1, PRODUCTION_ROUNDS + 1):
             ordered = _permuted_donors(donors, round_number, seed)
             prompt = build_prompt(archetype, ordered, context, round_number, caption, offer_context)
             tasks.append(
@@ -1243,9 +1647,13 @@ async def run_simulation(
                     round_number,
                     timeout,
                     semaphore,
+                    capture,
+                    on_done=call_finished,
                 )
             )
+    _emit(on_progress, STAGE_READING, chamadas_concluidas=0, chamadas_total=calls_total)
     outcomes = await asyncio.gather(*tasks)
+    _emit(on_progress, STAGE_SYNTHESIS)
     result = {
         **base,
         "status": "ok" if all(o.status == "ok" for o in outcomes) else "parcial",
@@ -1284,6 +1692,7 @@ async def run_simulation(
             offer_context=offer_context,
             seed=seed,
             timeout=timeout,
+            capture=capture,
         )
         result["auditoria_medoides"] = audit
         result["contaminacao"] = evaluate_contamination(result, audit)

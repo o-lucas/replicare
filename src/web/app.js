@@ -91,6 +91,9 @@ const STEP_CONFIGS = Object.fromEntries(STEP_FILTERS.map((config) => [config.id,
 let currentId = null;
 let timer = null;
 let pollAttempts = 0;
+// Arquivo recuperado de uma análise anterior. Alguns navegadores não aceitam
+// atribuir `input.files`, então o envio usa este arquivo como fallback.
+let pendingFile = null;
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -103,37 +106,116 @@ function setHidden(id, hidden) {
   $(id).classList.toggle('hidden', hidden);
 }
 
-const OVERLAY_PHASES = [
-  'Segmentando o público…',
-  'Criando personas…',
-  'Analisando o criativo…',
-  'Consolidando as objeções…',
-];
-let phaseTimer = null;
-let phaseIndex = 0;
+// Etapas reais emitidas por src/api/progress.py. O grafo só avança quando o
+// backend confirma o marco; o pulso indica atividade entre eventos.
+const PROGRESS_STAGES = ['recebido', 'territorio', 'amostra', 'leitura', 'sintese'];
+const PROGRESS_COPY = {
+  recebido: { titulo: 'Arte recebida', detalhe: 'Preparando o recorte do público…' },
+  territorio: { titulo: 'Lendo o território', detalhe: 'Cruzando o recorte com as células do Censo 2022…' },
+  amostra: { titulo: 'Montando a plateia', detalhe: 'Sorteando personas do Censo com o comportamento digital da TIC…' },
+  leitura: { titulo: 'Lendo a arte com as personas', detalhe: 'Três barreiras de compra, duas rodadas cada.' },
+  sintese: { titulo: 'Consolidando o diagnóstico', detalhe: 'Somando notas, confiança e objeções.' },
+};
+const INITIAL_PROGRESS = {
+  etapa: 'recebido',
+  indice: 1,
+  total: PROGRESS_STAGES.length,
+  estado: 'em_curso',
+  chamadas_concluidas: 0,
+  chamadas_total: 0,
+  amostra: null,
+};
 
-function showPhase(index) {
-  const box = $('overlay-phase');
-  if (!box) return;
-  box.textContent = OVERLAY_PHASES[index % OVERLAY_PHASES.length];
-  box.classList.remove('is-swapping');
-  void box.offsetWidth;
-  box.classList.add('is-swapping');
+const numberFormat = new Intl.NumberFormat('pt-BR');
+const compactFormat = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 });
+const percentFormat = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 0 });
+
+function stageIndex(stage) {
+  const index = PROGRESS_STAGES.indexOf(stage);
+  return index === -1 ? 0 : index;
 }
 
-function startPhases() {
-  clearInterval(phaseTimer);
-  phaseIndex = 0;
-  showPhase(phaseIndex);
-  phaseTimer = setInterval(() => {
-    phaseIndex += 1;
-    showPhase(phaseIndex);
-  }, 2600);
+function describeProgress(progress) {
+  if (progress.estado === 'concluido') {
+    return { titulo: 'Diagnóstico pronto', detalhe: 'Abrindo o relatório…' };
+  }
+  const base = PROGRESS_COPY[progress.etapa] || PROGRESS_COPY.recebido;
+  const amostra = progress.amostra || {};
+  if (progress.etapa === 'territorio' && amostra.populacao) {
+    const populacao = compactFormat.format(amostra.populacao);
+    const celulas = numberFormat.format(amostra.celulas || 0);
+    return { titulo: base.titulo, detalhe: `${populacao} pessoas no Censo 2022 · ${celulas} células no recorte` };
+  }
+  if (progress.etapa === 'amostra' && amostra.personas) {
+    const partes = [
+      `${numberFormat.format(amostra.personas)} personas simuladas`,
+      `${numberFormat.format(amostra.assentos || 0)} personas-vozes`,
+    ];
+    if (typeof amostra.cobertura === 'number') partes.push(`${percentFormat.format(amostra.cobertura)} de cobertura`);
+    return { titulo: base.titulo, detalhe: partes.join(' · ') };
+  }
+  if (progress.etapa === 'leitura' && progress.chamadas_total) {
+    const feitas = progress.chamadas_concluidas || 0;
+    const detalhe = feitas
+      ? `${feitas} de ${progress.chamadas_total} leituras concluídas`
+      : `Iniciando ${progress.chamadas_total} leituras em paralelo…`;
+    return { titulo: base.titulo, detalhe };
+  }
+  return base;
 }
 
-function stopPhases() {
-  clearInterval(phaseTimer);
-  phaseTimer = null;
+function progressFraction(progress, index, total) {
+  if (progress.estado === 'concluido') return 1;
+  let fraction = index / total;
+  if (progress.etapa === 'leitura' && progress.chamadas_total) {
+    const done = Math.min(progress.chamadas_concluidas || 0, progress.chamadas_total);
+    fraction = (index + done / progress.chamadas_total) / total;
+  }
+  return Math.min(1, Math.max(0.06, fraction));
+}
+
+function renderProgress(progress) {
+  const data = { ...INITIAL_PROGRESS, ...(progress || {}) };
+  const index = stageIndex(data.etapa);
+  const total = data.total || PROGRESS_STAGES.length;
+  const finished = data.estado === 'concluido';
+
+  const { titulo, detalhe } = describeProgress(data);
+  const phase = $('overlay-phase');
+  if (phase && phase.textContent !== titulo) {
+    phase.textContent = titulo;
+    phase.classList.remove('is-swapping');
+    void phase.offsetWidth;
+    phase.classList.add('is-swapping');
+  }
+  const detail = $('overlay-detail');
+  if (detail) detail.textContent = detalhe;
+
+  const graph = $('overlay-graph');
+  if (graph) {
+    graph.querySelectorAll('[data-stage]').forEach((group) => {
+      const groupIndex = stageIndex(group.dataset.stage);
+      const done = finished || groupIndex < index;
+      group.classList.toggle('is-done', done);
+      group.classList.toggle('is-active', !done && groupIndex === index);
+    });
+    graph.querySelectorAll('[data-edge]').forEach((edge) => {
+      edge.classList.toggle('is-done', finished || Number(edge.dataset.edge) < index);
+    });
+    const feitas = Math.min(data.chamadas_concluidas || 0, data.chamadas_total || 0);
+    graph.querySelectorAll('.pg-call').forEach((node) => {
+      const order = Number(node.dataset.call);
+      const done = finished || order <= feitas;
+      node.classList.toggle('is-done', done);
+      node.classList.toggle('is-active', !done && data.etapa === 'leitura' && order === feitas + 1);
+    });
+  }
+
+  const percent = Math.round(progressFraction(data, index, total) * 100);
+  const fill = $('overlay-bar-fill');
+  if (fill) fill.style.width = `${percent}%`;
+  const track = $('overlay-bar');
+  if (track) track.setAttribute('aria-valuenow', String(percent));
 }
 
 function openOverlay() {
@@ -146,12 +228,11 @@ function openOverlay() {
   overlay.classList.add('is-visible');
   const panel = overlay.querySelector('.overlay-panel');
   if (panel) panel.focus({ preventScroll: true });
-  startPhases();
+  renderProgress(INITIAL_PROGRESS);
 }
 
 function closeOverlay(onClosed) {
   const overlay = $('overlay');
-  stopPhases();
   overlay.classList.remove('is-visible');
   document.body.classList.remove('overlay-open');
   window.setTimeout(() => {
@@ -165,7 +246,6 @@ function closeOverlay(onClosed) {
 function showError(message) {
   const overlay = $('overlay');
   if (overlay.classList.contains('hidden')) openOverlay();
-  stopPhases();
   setHidden('overlay-loading', true);
   setHidden('overlay-error', false);
   $('overlay-error-text').textContent = message;
@@ -465,8 +545,13 @@ function renderSummaryRegions() {
   }
 }
 
+function currentArtwork() {
+  const input = $('imagem');
+  return (input && input.files && input.files[0]) || pendingFile;
+}
+
 function updateSummary() {
-  const file = $('imagem').files[0];
+  const file = currentArtwork();
   const art = $('sum-arte');
   art.textContent = file ? '✓ Selecionada' : '✗ Nenhuma';
   art.classList.toggle('ok', Boolean(file));
@@ -521,9 +606,7 @@ function renderPreview(file) {
 }
 
 function syncFileSelection() {
-  const input = $('imagem');
-  const file = input && input.files && input.files[0];
-  renderPreview(file || null);
+  renderPreview(currentArtwork());
   updateSummary();
 }
 
@@ -541,7 +624,8 @@ function initPreview() {
   });
 
   input.addEventListener('change', () => {
-    renderPreview(input.files && input.files[0] ? input.files[0] : null);
+    if (input.files && input.files[0]) pendingFile = null;
+    renderPreview(input.files && input.files[0] ? input.files[0] : pendingFile);
   });
   ['dragenter', 'dragover'].forEach((name) => drop.addEventListener(name, (event) => {
     event.preventDefault();
@@ -557,6 +641,104 @@ function initPreview() {
   });
 }
 
+function repeatFormState(simulation) {
+  const filtros = (simulation && simulation.filtros) || {};
+  const sliders = {};
+  for (const config of STEP_FILTERS) {
+    const wanted = filtros[config.id] || '';
+    const index = config.steps.findIndex((step) => step.value === wanted);
+    sliders[config.id] = index >= 0 ? index : 0;
+  }
+  const raw = String((simulation && simulation.uf) || '');
+  const ufs = raw
+    ? raw.split(',').map((code) => code.trim().toUpperCase()).filter(Boolean)
+    : [];
+  const imagem = (simulation && simulation.imagem) || {};
+  return {
+    legenda: (simulation && simulation.legenda) || '',
+    contexto: (simulation && simulation.contexto_oferta) || '',
+    sliders,
+    ufs,
+    imageUrl: imagem.url || '',
+    mime: imagem.mime || '',
+    criadaEm: (simulation && simulation.criada_em) || '',
+  };
+}
+
+const REPEAT_EXTENSIONS = { 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
+
+async function loadRepeatImage(state) {
+  if (!state.imageUrl) return false;
+  const response = await fetch(state.imageUrl, { cache: 'no-store' });
+  if (!response.ok) return false;
+  const blob = await response.blob();
+  const mime = state.mime || blob.type || 'image/jpeg';
+  const name = `arte-repetida.${REPEAT_EXTENSIONS[mime] || 'jpg'}`;
+  pendingFile = typeof File === 'function' ? new File([blob], name, { type: mime }) : blob;
+  renderPreview(pendingFile);
+  return true;
+}
+
+function showRepeatNotice(message) {
+  const box = $('repeat-notice');
+  if (!box) return;
+  box.textContent = message;
+  box.classList.toggle('hidden', !message);
+}
+
+function repeatDate(iso) {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return ` de ${date.toLocaleDateString('pt-BR')}`;
+}
+
+async function restoreRepeat() {
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get('repetir');
+  if (!id) return;
+  try {
+    const response = await fetch(`/api/v1/simulacoes/${encodeURIComponent(id)}`, { cache: 'no-store' });
+    if (!response.ok) throw new Error(await parseError(response));
+    const simulation = await response.json();
+    const state = repeatFormState(simulation);
+
+    $('legenda').value = state.legenda;
+    $('contexto_oferta').value = state.contexto;
+    for (const [filterId, index] of Object.entries(state.sliders)) {
+      const input = $(filterId);
+      if (!input) continue;
+      input.value = String(index);
+      input.dispatchEvent(new Event('input'));
+    }
+
+    // Lista vazia de UF significa "Brasil": marca todas.
+    const wanted = new Set(state.ufs);
+    const all = state.ufs.length === 0;
+    document.querySelectorAll('#uf-selector .uf-state input').forEach((input) => {
+      const target = all || wanted.has(input.value);
+      if (input.checked !== target) {
+        input.checked = target;
+        input.dispatchEvent(new Event('change'));
+      }
+    });
+
+    const hasImage = await loadRepeatImage(state);
+    updateSummary();
+    showRepeatNotice(
+      hasImage
+        ? `Repetindo a análise${repeatDate(state.criadaEm)} com a mesma arte e os mesmos filtros. A leitura é uma nova amostra: o resultado pode variar.`
+        : `Repetindo a análise${repeatDate(state.criadaEm)} com os mesmos filtros. A arte original não está mais disponível: envie a imagem de novo.`
+    );
+  } catch (error) {
+    showRepeatNotice(
+      `Não foi possível recuperar a análise anterior (${error.message}). Preencha os campos e envie de novo.`
+    );
+  } finally {
+    history.replaceState({}, '', window.location.pathname);
+  }
+}
+
 async function checkDemo() {
   try {
     const response = await fetch('/health', { cache: 'no-store' });
@@ -568,7 +750,7 @@ async function checkDemo() {
 }
 
 function formPayload() {
-  const file = $('imagem').files[0];
+  const file = currentArtwork();
   if (!file) throw new Error('Selecione uma imagem.');
   const ufs = selectedUfs();
   if (!ufs.length) throw new Error('Selecione ao menos uma região ou UF.');
@@ -649,6 +831,7 @@ async function poll() {
     if (!response.ok) throw new Error(await parseError(response));
     const data = await response.json();
     if (data.status === 'processando') {
+      if (data.progresso) renderProgress(data.progresso);
       schedulePoll(2000);
       return;
     }
@@ -679,6 +862,7 @@ function init() {
   updateSummary();
   checkDemo();
   $('form').addEventListener('submit', submit);
+  restoreRepeat();
 }
 
 document.addEventListener('DOMContentLoaded', init);
