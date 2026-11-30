@@ -1,19 +1,18 @@
 # Tabelas `dvry`
 
-Camada de consulta do Replicare. Contém as tabelas base que o motor lê em runtime:
+Dados já tratados pelo pipeline do Replicare, prontos para a aplicação consumir em runtime. Não é preciso baixar microdados nem rodar ETL para usar o sistema: basta ler estes arquivos.
 
-| Tabela | Conteúdo |
+O conteúdo vem de duas fontes públicas:
+
+- **Censo 2022 (IBGE):** população por UF, sexo, faixa de idade, renda e escolaridade.
+- **TIC Domicílios 2025 (Cetic.br / NIC.br):** entrevistados e indicadores de uso da internet por macrorregião, sexo, faixa de idade, renda e escolaridade.
+
+| Arquivo | O que tem dentro |
 |---|---|
-| `censo_cells.parquet` | Pesos demográficos do Censo por UF, sexo, idade, renda e escolaridade. |
-| `tic_cells.parquet` | Agregados digitais da TIC por região, sexo, idade, renda e escolaridade. |
-| `tic_doadores_18m.parquet` | 21.356 doadores elegíveis, com pesos, estrato, `f1`–`f6` e `pool_exato`. |
+| `censo_cells.parquet` | 1.944 células do Censo. Cada linha traz UF, macrorregião, sexo, faixa de idade, renda, escolaridade, o peso populacional (`w_censo`) e a contagem de pessoas (`n_censo`). |
+| `tic_cells.parquet` | 357 células da TIC por macrorregião. Traz o tamanho da amostra (`n`) e os pesos e fatores de calibração (`sw`, `sw2`, `sw_f1` a `sw_f6`). É a base para estimar comportamento digital, como uso de internet, compra online e Pix. |
+| `tic_doadores_18m.parquet` | 21.356 entrevistados elegíveis da TIC, com peso amostral, domicílio, morador, faixa de idade, renda, escolaridade, `pool_exato` e fatores `f1` a `f6`. É dessa base que o motor seleciona os doadores anonimizados que formam as 12 personas-vozes. |
 
-Pools, fallback, células UF, taxas locais e posteriores são calculados em memória pela aplicação a partir dessas tabelas. Não há `p_post.parquet`, `amostra_pools.parquet` nem `pool_indicadores.parquet`.
+`manifest.json` guarda a versão e os nomes das tabelas geradas. `gate_report.json` registra o resultado da última checagem de qualidade do pipeline. Os dois são apoio de build; a aplicação lê apenas os três Parquet.
 
-`manifest.json` e `gate_report.json` são artefatos de build/validação; `gate_report.json` é gerado pelo comando:
-
-```bash
-PYTHONPATH=src .venv/bin/python -m pipeline gate
-```
-
-As tabelas são pequenas e ficam versionadas temporariamente. `raw/` e `stage/` não vão para o Git.
+Estes arquivos são gerados a partir de `data/raw/` e `data/stage/`. Só `data/dvry/` vai para o Git. Para regerar, veja [docs/PIPELINE.md](../../docs/PIPELINE.md).
