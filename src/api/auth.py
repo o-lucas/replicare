@@ -1,10 +1,12 @@
 """Static-credential gate for public demo deployments.
 
 There is no user database: one shared credential, fixed in ``Settings``,
-protects the application. Only the health probe and the institutional landing
-page (with the CSS, the pilot art thumbnail and the icons it loads) stay public;
-the form at ``/simulate``, reports and the API remain behind the gate. It exists
-only to keep public pilot links from draining the LLM provider quota.
+protects the application. Public routes are the health probe, the institutional
+landing page (with the CSS, the pilot art thumbnail and the icons it loads), the
+report pages and the read-only simulation endpoints they call. Report IDs work
+as share links. The form at ``/simulate`` and every write remain behind the
+gate. It exists only to keep public pilot links from draining the LLM provider
+quota.
 """
 
 from __future__ import annotations
@@ -25,10 +27,17 @@ PUBLIC_PATHS = frozenset(
         "/",
         "/styles.css",
         "/piloto-camarao.jpg",
+        "/report.js",
         "/favicon.svg",
         "/favicon-32.png",
         "/apple-touch-icon.png",
     }
+)
+# Report IDs are opaque share links: the page and the reads it performs stay
+# public, while ``POST /api/v1/simulacoes`` (no trailing id) stays gated.
+PUBLIC_PREFIXES = (
+    "/relatorio/",
+    "/api/v1/simulacoes/",
 )
 _PUBLIC_PATHS = frozenset(path.rstrip("/") for path in PUBLIC_PATHS)
 REALM = "Replicare (demo)"
@@ -72,7 +81,8 @@ def _matches(user: str, password: str) -> bool:
 async def require_basic_auth(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
     if not settings.auth_enabled:
         return await call_next(request)
-    if request.url.path.rstrip("/") in _PUBLIC_PATHS:
+    path = request.url.path
+    if path.rstrip("/") in _PUBLIC_PATHS or path.startswith(PUBLIC_PREFIXES):
         return await call_next(request)
     if not settings.auth_user or not settings.auth_password:
         return _unauthorized()

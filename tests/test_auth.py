@@ -78,9 +78,15 @@ class BasicAuthMiddlewareTest(unittest.TestCase):
                 self.assertEqual(self._call(_request(path=path)).status_code, 200)
 
     def test_application_pages_are_gated(self):
-        for path in ("/simulate", "/relatorio/abc", "/app.js", "/api/v1/simulacoes/abc"):
+        for path in ("/simulate", "/app.js", "/api/v1/simulacoes", "/api/v1/segmentos/previa"):
             with self.subTest(path=path):
                 self.assertEqual(self._call(_request(path=path)).status_code, 401)
+
+    def test_report_share_links_are_public(self):
+        paths = ("/relatorio/abc", "/report.js", "/api/v1/simulacoes/abc", "/api/v1/simulacoes/abc/imagem")
+        for path in paths:
+            with self.subTest(path=path):
+                self.assertEqual(self._call(_request(path=path)).status_code, 200)
 
     def test_malformed_header_is_rejected(self):
         headers = (
@@ -155,8 +161,10 @@ class ApplicationGateTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("Formulário de simulação", body.decode())
 
-    def test_report_page_requires_credentials(self):
-        self.assertEqual(self._get("/relatorio/abc")[0], 401)
+    def test_report_page_is_public(self):
+        status, body = self._get("/relatorio/abc")
+        self.assertEqual(status, 200)
+        self.assertIn("report.js", body.decode())
 
     def test_landing_page_stays_public(self):
         status, body = self._get("/")

@@ -34,7 +34,7 @@ src/api/
 |---|---|
 | `GET /` | Landing page pública (`src/web/index.html`). |
 | `GET /simulate` | Formulário da aplicação (`simulate.html` + `app.js`). |
-| `GET /relatorio/{id}` | Página de relatório; o ID é usado pelo `report.js`. |
+| `GET /relatorio/{id}` | Página pública de relatório; o ID é usado pelo `report.js`. |
 | `GET /health` | Probe de saúde. |
 | `GET /api/v1/segmentos/previa` | Prévia da amostra e do perfil do recorte. |
 | `POST /api/v1/simulacoes` | Inicia uma análise (`multipart/form-data`). |
@@ -72,11 +72,14 @@ metadados de cobertura.
 
 ## Autenticação
 
-Só são públicas a landing (`GET /`), seu CSS (`/styles.css`), a miniatura da
-arte do piloto (`/piloto-camarao.jpg`) e os favicons, além do probe `GET
-/health`. O formulário, o relatório e a API exigem HTTP Basic. A credencial de demonstração é `demouser` / `hackbrasil`, fixa no
-projeto (em `Settings`). O gate não implementa usuários, sessão, rate limit nem
-autorização por recurso.
+São públicas a landing (`GET /`), seu CSS (`/styles.css`), a miniatura da arte
+do piloto (`/piloto-camarao.jpg`), os favicons, o probe `GET /health`, o
+`report.js`, as páginas `GET /relatorio/{id}` e as leituras `GET
+/api/v1/simulacoes/{id}` e `/imagem`. O ID do relatório funciona como link
+compartilhável. O formulário, a prévia de segmento e a criação de simulação
+exigem HTTP Basic. A credencial de demonstração é `demouser` / `hackbrasil`,
+fixa no projeto (em `Settings`). O gate não implementa usuários, sessão, rate
+limit nem autorização por recurso.
 
 ## Rodar
 

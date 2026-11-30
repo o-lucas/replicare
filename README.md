@@ -24,7 +24,7 @@ Para experimentar sem instalar nada, há uma versão pública de testes:
 - **Usuário:** `demouser`
 - **Senha:** `hackbrasil`
 
-A landing é aberta. Ao clicar em **Testar minha arte**, o navegador abre a janela de login do gate: é só preencher o usuário e a senha acima. Cada simulação real conversa com a API da DeepSeek, por isso o formulário é protegido por essas credenciais de demonstração. O relatório pronto usa as mesmas credenciais e serve de exemplo quando não der para rodar uma simulação ao vivo. Na primeira visita, o servidor pode levar alguns segundos para responder.
+A landing é aberta. Ao clicar em **Testar minha arte**, o navegador abre a janela de login do gate: é só preencher o usuário e a senha acima. Cada simulação real conversa com a API da DeepSeek, por isso o formulário é protegido por essas credenciais de demonstração. O relatório pronto abre sem login, basta o link, e serve de exemplo quando não der para rodar uma simulação ao vivo. Na primeira visita, o servidor pode levar alguns segundos para responder.
 
 ## 🎯 O problema
 
