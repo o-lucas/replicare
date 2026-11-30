@@ -14,6 +14,16 @@
 
 **Em uma frase:** o Replicare é um ensaio de mercado rápido para pequenos negócios que precisam testar uma comunicação antes de publicá-la ou impulsioná-la.
 
+## 🔗 Acesso à demo
+
+Para experimentar sem instalar nada, há uma versão pública de testes:
+
+- **URL:** [replicare.onrender.com](https://replicare.onrender.com)
+- **Usuário:** `demouser`
+- **Senha:** `hackbrasil`
+
+Cada simulação real conversa com a API da DeepSeek, então o acesso é protegido por essas credenciais de demonstração. Quando o navegador abrir a janela de login, é só preencher o usuário e a senha acima. Na primeira visita, o servidor pode levar alguns segundos para responder.
+
 ## 🎯 O problema
 
 A arte está pronta, a oferta parece boa, mas ninguém sabe se vai funcionar. A alternativa é publicar e esperar — correndo o risco de ficar no vácuo nos grupos de clientes, não ter engajamento no feed ou gastar verba de anúncio enquanto o algoritmo "aprende".
