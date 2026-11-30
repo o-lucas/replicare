@@ -23,6 +23,11 @@ from .taxonomy import ARCHETYPE_OBJECTIONS, OBJECTION_MEI_TITLES
 
 DEFAULT_TEMPERATURE = 0.4
 
+DEEPSEEK_PROVIDER = "deepseek"
+DEEPSEEK_MODEL = "deepseek-flash"
+DEEPSEEK_BASE_URL = "https://api.deepseek.com"
+DEEPSEEK_TIMEOUT = 90.0
+
 
 @dataclass(frozen=True)
 class VisionRequest:
@@ -69,9 +74,9 @@ class DeepSeekVisionProvider:
         timeout: float | None = None,
     ) -> None:
         self.api_key = api_key or os.getenv("LLM_API_KEY") or os.getenv("DEEPSEEK_API_KEY", "")
-        self.base_url = (base_url or os.getenv("LLM_BASE_URL", "https://api.deepseek.com")).rstrip("/")
-        self.model = model or os.getenv("LLM_MODEL", "deepseek-flash")
-        self.timeout = timeout or float(os.getenv("LLM_TIMEOUT", "90"))
+        self.base_url = (base_url or DEEPSEEK_BASE_URL).rstrip("/")
+        self.model = model or DEEPSEEK_MODEL
+        self.timeout = timeout or DEEPSEEK_TIMEOUT
 
     def build_payload(self, request: VisionRequest) -> dict[str, Any]:
         encoded = base64.b64encode(request.image).decode("ascii")
@@ -164,13 +169,14 @@ class DeepSeekVisionProvider:
 
 
 class FakeVisionProvider:
-    """Deterministic, non-network provider for UI development and tests.
+    """Deterministic, non-network provider for demos and automated tests.
 
     It does not inspect the image and must never be presented as a real
     evaluation. Enable with ``LLM_PROVIDER=fake``.
     """
 
     name = "fake"
+    model = "fake"
 
     async def analyze(self, request: VisionRequest) -> dict[str, Any]:
         return self.build_response(request.prompt)
@@ -239,32 +245,31 @@ class FakeVisionProvider:
 
 
 def configured_provider_name() -> str:
-    """Provider requested by the environment (before factory validation)."""
-    return (os.getenv("LLM_PROVIDER") or "deepseek").strip().lower()
+    """Vision provider requested by the environment (DeepSeek by default)."""
+    return (os.getenv("LLM_PROVIDER") or DEEPSEEK_PROVIDER).strip().lower()
 
 
-def configured_model() -> str | None:
-    """Model alias configured for the adapter.
+def configured_model() -> str:
+    """Model alias requested by the adapter.
 
     This is the *requested* model, not the one served: the served model is read
     from the response envelope (``response_meta``) and stored per call.
     """
-    value = (os.getenv("LLM_MODEL") or "").strip()
-    return value or None
+    return DEEPSEEK_MODEL
 
 
 def get_vision_provider(
     provider: str | None = None,
     **kwargs: Any,
 ) -> VisionProvider:
-    """Factory for OpenAI-compatible vision providers.
+    """Factory for the vision providers.
 
-    DeepSeek is the default. Any other OpenAI-compatible vision endpoint can
-    be used by setting LLM_PROVIDER=openai_compatible and LLM_BASE_URL.
+    DeepSeek is the default. ``LLM_PROVIDER=fake`` switches to the deterministic
+    provider for demos without a key; ``fake``/``mock`` are also used by tests.
     """
-    name = (provider or os.getenv("LLM_PROVIDER", "deepseek")).lower()
+    name = (provider or configured_provider_name()).lower()
     if name in {"fake", "mock"}:
         return FakeVisionProvider()
-    if name in {"deepseek", "openai_compatible"}:
-        return DeepSeekVisionProvider(**kwargs)
-    raise ValueError(f"Provedor LLM não suportado: {name}")
+    if name != DEEPSEEK_PROVIDER:
+        raise ValueError(f"Provedor LLM não suportado: {name}")
+    return DeepSeekVisionProvider(**kwargs)

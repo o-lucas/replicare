@@ -45,7 +45,7 @@ class DeepSeekPayloadTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.provider.parse_response({"choices": [{"message": {"content": "[1, 2]"}}]})
 
-    def test_provider_factory_reads_env(self):
+    def test_provider_factory_uses_fixed_endpoint(self):
         with patch.dict(
             "os.environ",
             {
@@ -57,8 +57,8 @@ class DeepSeekPayloadTest(unittest.TestCase):
             clear=False,
         ):
             provider = get_vision_provider()
-        self.assertEqual(provider.base_url, "https://example.test/v1")
-        self.assertEqual(provider.model, "model-x")
+        self.assertEqual(provider.base_url, "https://api.deepseek.com")
+        self.assertEqual(provider.model, "deepseek-flash")
         self.assertEqual(provider.api_key, "key-x")
 
     def test_fake_provider_batch_and_medoid(self):

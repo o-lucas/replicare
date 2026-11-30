@@ -77,31 +77,37 @@ Pré-requisitos: [uv](https://docs.astral.sh/uv/) e Python 3.14+.
 uv sync
 cp .env.example .env
 # edite LLM_API_KEY
+uv run uvicorn api.main:app
 ```
 
-Sem chave e sem chamadas reais (o provedor determinístico não olha a imagem):
+A única variável obrigatória é `LLM_API_KEY`. O provedor é DeepSeek por padrão;
+modelo, endpoint e gate são fixos:
+
+| Item | Valor |
+|---|---|
+| Provider | `deepseek` (padrão) ou `fake` para demo sem chave |
+| Modelo | `deepseek-flash` |
+| Endpoint | `https://api.deepseek.com` |
+| Gate | HTTP Basic com `demouser` / `hackbrasil` |
+
+| Variável | Descrição |
+|---|---|
+| `LLM_API_KEY` | chave do provedor (também aceita `DEEPSEEK_API_KEY`) |
+| `LLM_PROVIDER` | opcional; `deepseek` (padrão) ou `fake` |
+| `REPLICARE_STORAGE_DIR` | opcional; diretório do SQLite e uploads (no Render, use o caminho do disco persistente) |
+
+Para demonstrar o fluxo sem chave e sem chamadas reais:
 
 ```bash
 LLM_PROVIDER=fake uv run uvicorn api.main:app
 ```
 
-Principais variáveis:
+O provedor fake não avalia a imagem.
 
-| Variável | Padrão | Descrição |
-|---|---|---|
-| `LLM_PROVIDER` | `deepseek` | `deepseek`, `openai_compatible` ou `fake` |
-| `LLM_API_KEY` / `DEEPSEEK_API_KEY` | vazio | chave do provedor (obrigatória fora do fake) |
-| `LLM_MODEL` | `deepseek-flash` | modelo de visão |
-| `LLM_BASE_URL` | `https://api.deepseek.com` | endpoint compatível com OpenAI |
-| `REPLICARE_AUTH_ENABLED` | `1` | gate HTTP Basic em todas as rotas, exceto `/health` |
-| `REPLICARE_AUTH_USER` | `demouser` | usuário do gate de demonstração |
-| `REPLICARE_AUTH_PASSWORD` | `hackbrasil` | senha do gate de demonstração |
-
-A UI fica em `http://localhost:8000/`. Para desenvolvimento local sem prompt:
-`REPLICARE_AUTH_ENABLED=0 uv run uvicorn api.main:app`.
-
-O gate é uma credencial única e estática para o piloto — não há usuários, sessão
-nem rate limit. Para exposição pública, use HTTPS e troque a senha por ambiente.
+A UI fica em `http://localhost:8000/` e pede a credencial do gate. O gate é uma
+credencial única e estática para o piloto — não há usuários, sessão nem rate
+limit. Para exposição pública, use HTTPS. Para trocar usuário/senha, altere
+`Settings` em `src/api/config.py` e faça um novo deploy.
 
 ## 📁 Organização do repositório
 

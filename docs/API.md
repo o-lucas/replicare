@@ -72,17 +72,18 @@ metadados de cobertura.
 ## Autenticação
 
 Todas as rotas, exceto `GET /health`, exigem HTTP Basic. A credencial de
-demonstração é `demouser` / `hackbrasil`, configurável por
-`REPLICARE_AUTH_USER` e `REPLICARE_AUTH_PASSWORD` (ou desligada com
-`REPLICARE_AUTH_ENABLED=0`). O gate não implementa usuários, sessão, rate limit
-nem autorização por recurso.
+demonstração é `demouser` / `hackbrasil`, fixa no projeto (em `Settings`). O gate
+não implementa usuários, sessão, rate limit nem autorização por recurso.
 
 ## Rodar
 
 ```bash
 uv sync
-LLM_PROVIDER=fake uv run uvicorn api.main:app
+cp .env.example .env  # preencha LLM_API_KEY
+uv run uvicorn api.main:app
 ```
+
+Para demo sem chave: `LLM_PROVIDER=fake uv run uvicorn api.main:app`.
 
 A UI fica em `http://localhost:8000/`. Para detalhes de UI e fluxo, consulte
 [`docs/UI.md`](UI.md). O pipeline que gera as tabelas está em

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -13,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from .artifacts import load_artifacts
 from .auth import require_basic_auth
 from .config import settings
+from .llm import configured_provider_name
 from .routes import router
 from .storage import Database
 
@@ -58,7 +58,7 @@ def health(request: Request) -> dict:
     return {
         "status": "ok" if art is not None else "starting",
         "version": settings.version,
-        "llm_provider": os.getenv("LLM_PROVIDER", "deepseek"),
+        "llm_provider": configured_provider_name(),
         "artifacts": {
             "pools": len(art.pools) if art else 0,
             "cells": len(art.targets) if art else 0,

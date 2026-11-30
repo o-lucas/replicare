@@ -1,8 +1,8 @@
 """Static-credential gate for public demo deployments.
 
-There is no user database: one shared credential, configured by environment
-variables, protects every route except the health probe. It exists only to
-keep public pilot links from draining the LLM provider quota.
+There is no user database: one shared credential, fixed in ``Settings``,
+protects every route except the health probe. It exists only to keep public
+pilot links from draining the LLM provider quota.
 """
 
 from __future__ import annotations

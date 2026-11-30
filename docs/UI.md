@@ -20,14 +20,16 @@ com a API por `fetch` e não tem estado próprio além do formulário.
   (aceita também `?id=`).
 - `/?repetir={id}` — formulário preenchido a partir de uma análise anterior.
 
-## Demo sem chave
+## Provedor
+
+O padrão é `deepseek` / `deepseek-flash`. Para demonstrar o fluxo sem chave:
 
 ```bash
 LLM_PROVIDER=fake
 ```
 
 O banner de demonstração aparece quando `/health` informa `llm_provider=fake`.
-O provedor fake não avalia a imagem; serve para demonstrar o fluxo.
+O provedor fake não avalia a imagem; serve apenas para demonstrar o fluxo.
 
 ## Regras de copy
 
