@@ -20,7 +20,7 @@ Para experimentar sem instalar nada, há uma versão pública de testes:
 
 - **Landing:** [replicare.onrender.com](https://replicare.onrender.com)
 - **Formulário:** [replicare.onrender.com/simulate](https://replicare.onrender.com/simulate)
-- **Relatório pronto:** [exemplo já processado](https://replicare.onrender.com/relatorio/6de73de0dcc54670a7aae6681f43f6b3)
+- **Relatório pronto:** [exemplo já processado](https://replicare.onrender.com/relatorio/0e9cd56f961644c5a4a64eaf6bd34c2f)
 - **Usuário:** `demouser`
 - **Senha:** `hackbrasil`
 
