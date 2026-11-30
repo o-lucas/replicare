@@ -20,10 +20,11 @@ Para experimentar sem instalar nada, há uma versão pública de testes:
 
 - **Landing:** [replicare.onrender.com](https://replicare.onrender.com)
 - **Formulário:** [replicare.onrender.com/simulate](https://replicare.onrender.com/simulate)
+- **Relatório pronto:** [exemplo já processado](https://replicare.onrender.com/relatorio/6de73de0dcc54670a7aae6681f43f6b3)
 - **Usuário:** `demouser`
 - **Senha:** `hackbrasil`
 
-A landing é aberta. Ao clicar em **Testar minha arte**, o navegador abre a janela de login do gate: é só preencher o usuário e a senha acima. Cada simulação real conversa com a API da DeepSeek, por isso o formulário é protegido por essas credenciais de demonstração. Na primeira visita, o servidor pode levar alguns segundos para responder.
+A landing é aberta. Ao clicar em **Testar minha arte**, o navegador abre a janela de login do gate: é só preencher o usuário e a senha acima. Cada simulação real conversa com a API da DeepSeek, por isso o formulário é protegido por essas credenciais de demonstração. O relatório pronto usa as mesmas credenciais e serve de exemplo quando não der para rodar uma simulação ao vivo. Na primeira visita, o servidor pode levar alguns segundos para responder.
 
 ## 🎯 O problema
 
