@@ -67,6 +67,23 @@ def health(request: Request) -> dict:
     }
 
 
+@app.get("/", include_in_schema=False)
+def home_page() -> FileResponse:
+    """Serve the public landing page; the application lives at ``/simulate``."""
+    return FileResponse(WEB_DIR / "index.html")
+
+
+@app.get("/simulate", include_in_schema=False)
+def simulate_page() -> FileResponse:
+    """Serve the simulation form.
+
+    ``StaticFiles(html=True)`` does not map ``/simulate`` to ``simulate.html``,
+    so the clean URL needs an explicit route. Assets and ``fetch`` calls use
+    root-absolute paths, which is what keeps them working from this sub-route.
+    """
+    return FileResponse(WEB_DIR / "simulate.html")
+
+
 @app.get("/relatorio/{simulacao_id}", include_in_schema=False)
 def report_page(simulacao_id: str) -> FileResponse:
     """Serve the report page; the ID is consumed by ``report.js``."""

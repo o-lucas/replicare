@@ -18,11 +18,12 @@
 
 Para experimentar sem instalar nada, há uma versão pública de testes:
 
-- **URL:** [replicare.onrender.com](https://replicare.onrender.com)
+- **Landing:** [replicare.onrender.com](https://replicare.onrender.com)
+- **Formulário:** [replicare.onrender.com/simulate](https://replicare.onrender.com/simulate)
 - **Usuário:** `demouser`
 - **Senha:** `hackbrasil`
 
-Cada simulação real conversa com a API da DeepSeek, então o acesso é protegido por essas credenciais de demonstração. Quando o navegador abrir a janela de login, é só preencher o usuário e a senha acima. Na primeira visita, o servidor pode levar alguns segundos para responder.
+A landing é aberta. Ao clicar em **Testar minha arte**, o navegador abre a janela de login do gate: é só preencher o usuário e a senha acima. Cada simulação real conversa com a API da DeepSeek, por isso o formulário é protegido por essas credenciais de demonstração. Na primeira visita, o servidor pode levar alguns segundos para responder.
 
 ## 🎯 O problema
 
@@ -114,7 +115,8 @@ LLM_PROVIDER=fake uv run uvicorn api.main:app
 
 O provedor fake não avalia a imagem.
 
-A UI fica em `http://localhost:8000/` e pede a credencial do gate. O gate é uma
+A landing fica em `http://localhost:8000/` e é pública. O formulário fica em
+`http://localhost:8000/simulate` e pede a credencial do gate. O gate é uma
 credencial única e estática para o piloto — não há usuários, sessão nem rate
 limit. Para exposição pública, use HTTPS. Para trocar usuário/senha, altere
 `Settings` em `src/api/config.py` e faça um novo deploy.
@@ -124,7 +126,7 @@ limit. Para exposição pública, use HTTPS. Para trocar usuário/senha, altere
 | Caminho | Papel |
 |---|---|
 | `src/api/` | Aplicação FastAPI, motor de amostragem, LLM e persistência. |
-| `src/web/` | UI estática do MVP, servida pela própria FastAPI em `/`. |
+| `src/web/` | UI estática do MVP: landing em `/` e formulário em `/simulate`. |
 | `src/pipeline/` | Pipeline que gera as tabelas `dvry` a partir das bases públicas. |
 | `src/etl/` | Conversão dos microdados do Censo 2022 e da TIC 2025. |
 | `data/dvry/` | Tabelas pequenas consultadas em runtime e versionadas. |

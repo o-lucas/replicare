@@ -1,7 +1,8 @@
 # UI do MVP
 
-HTML, CSS e JavaScript sem build, servidos pela FastAPI em `/`. A UI conversa
-com a API por `fetch` e não tem estado próprio além do formulário.
+HTML, CSS e JavaScript sem build. A landing institucional fica em `/` e a
+aplicação em `/simulate`. A UI conversa com a API por `fetch` com caminhos
+absolutos e não tem estado próprio além do formulário.
 
 ## Fluxo
 
@@ -15,10 +16,18 @@ com a API por `fetch` e não tem estado próprio além do formulário.
 
 ## Páginas
 
-- `/` — formulário (`index.html` + `app.js`).
+- `/` — landing pública (`index.html` + `styles.css`): proposta de valor, os
+  três passos, a prévia de um relatório real (arte “Camarão Premium” com
+  miniatura em `piloto-camarao.jpg`) e o CTA para o formulário.
+- `/simulate` — formulário (`simulate.html` + `app.js`), protegido pelo gate.
 - `/relatorio/{id}` — relatório autocontido; o ID vem de `location.pathname`
   (aceita também `?id=`).
-- `/?repetir={id}` — formulário preenchido a partir de uma análise anterior.
+- `/simulate?repetir={id}` — formulário preenchido a partir de uma análise
+  anterior.
+
+Como o formulário vive em uma sub-rota, todo caminho de asset e toda chamada
+`fetch` começam com `/` (`/styles.css`, `/api/v1/simulacoes`). Caminhos
+relativos resolveriam contra `/simulate/` e quebrariam a página.
 
 ## Provedor
 

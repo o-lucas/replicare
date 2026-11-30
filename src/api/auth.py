@@ -1,8 +1,10 @@
 """Static-credential gate for public demo deployments.
 
 There is no user database: one shared credential, fixed in ``Settings``,
-protects every route except the health probe. It exists only to keep public
-pilot links from draining the LLM provider quota.
+protects the application. Only the health probe and the institutional landing
+page (with the CSS, the pilot art thumbnail and the icons it loads) stay public;
+the form at ``/simulate``, reports and the API remain behind the gate. It exists
+only to keep public pilot links from draining the LLM provider quota.
 """
 
 from __future__ import annotations
@@ -17,7 +19,17 @@ from fastapi.responses import JSONResponse
 
 from .config import settings
 
-PUBLIC_PATHS = frozenset({"/health"})
+PUBLIC_PATHS = frozenset(
+    {
+        "/health",
+        "/",
+        "/styles.css",
+        "/piloto-camarao.jpg",
+        "/favicon.svg",
+        "/favicon-32.png",
+        "/apple-touch-icon.png",
+    }
+)
 _PUBLIC_PATHS = frozenset(path.rstrip("/") for path in PUBLIC_PATHS)
 REALM = "Replicare (demo)"
 

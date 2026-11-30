@@ -3,191 +3,141 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Replicare: teste sua oferta antes de gastar com anúncio.">
-  <title>Replicare — ensaio de mercado para pequenos negócios</title>
+  <meta name="description" content="Envie a arte, defina quem você quer atingir e descubra o que pode fazer o cliente desistir da compra no WhatsApp, no Instagram ou em anúncios.">
+  <meta name="theme-color" content="#0d6b6b">
+  <title>Replicare: teste sua comunicação antes de publicar ou impulsionar</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="/favicon-32.png" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css">
 </head>
-<body>
+<body class="landing-page">
   <header class="topbar">
     <a class="brand" href="/" aria-label="Replicare, início">
       <span class="brand-mark" aria-hidden="true">R</span>
       <span class="brand-rest">eplicare</span>
     </a>
-    <span class="tag">MVP · diagnóstico de arte</span>
+    <div class="topbar-links">
+      <a class="tag" href="https://github.com/o-lucas/replicare" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <a class="tag" href="/simulate">Abrir o MVP</a>
+    </div>
   </header>
 
-  <main class="page">
-    <section class="hero">
+  <main class="page landing">
+    <section class="landing-hero">
       <p class="kicker">Ensaio de mercado</p>
-      <h1>Teste sua oferta antes de gastar com anúncio.</h1>
+      <h1>Teste sua comunicação antes de publicar ou impulsionar.</h1>
       <p class="lede">
-        Envie a arte, escolha o público e veja o que pode travar a decisão de compra.
-        O resultado combina dados oficiais do IBGE/TIC com leitura por barreiras de compra.
+        Envie a arte, defina quem você quer atingir e descubra o que pode fazer o cliente
+        desistir da compra no WhatsApp, no Instagram ou em anúncios.
       </p>
+      <div class="landing-actions">
+        <a class="primary landing-cta" href="/simulate">Testar minha arte</a>
+        <span class="landing-note">Acesso restrito ao piloto (solicite a credencial para testar).</span>
+      </div>
     </section>
 
-    <div id="demo-banner" class="notice demo hidden" role="status">
-      <strong>Modo demonstração.</strong>
-      O servidor está usando o provedor <code>fake</code>. As notas e objeções são sintéticas e não avaliam a imagem.
-    </div>
+    <section class="landing-steps" aria-labelledby="steps-title">
+      <h2 id="steps-title">Como funciona na prática</h2>
+      <ol class="steps">
+        <li class="step">
+          <span class="step-num" aria-hidden="true">1</span>
+          <h3>Arte</h3>
+          <p>Você sobe a imagem da oferta e escolhe o perfil do público por estado, idade, renda e escolaridade.</p>
+        </li>
+        <li class="step">
+          <span class="step-num" aria-hidden="true">2</span>
+          <h3>Personas</h3>
+          <p>Cruzamos dados do Censo 2022 e da TIC Domicílios 2025 para montar 12 perfis fiéis ao comportamento real desse público.</p>
+        </li>
+        <li class="step">
+          <span class="step-num" aria-hidden="true">3</span>
+          <h3>Diagnóstico</h3>
+          <p>Cada perfil avalia a peça em três pontos (Confiança, Valor e Clareza) e aponta o que precisa mudar antes da publicação.</p>
+        </li>
+      </ol>
+    </section>
 
-    <div class="layout">
-      <section class="card form-card" aria-label="Formulário de simulação">
-        <form id="form" novalidate>
-          <p id="repeat-notice" class="notice repeat-notice hidden" role="status" aria-live="polite"></p>
-          <label class="drop" id="drop" for="imagem">
-            <input id="imagem" name="imagem" type="file" accept="image/jpeg,image/png,image/webp,image/gif" autocomplete="off" required>
-            <span class="drop-art" aria-hidden="true">
-              <svg class="drop-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="12" y="14" width="36" height="44" rx="5" transform="rotate(-6 30 36)" fill="#e7e3d6" stroke="#c8c2b2" stroke-width="2"/>
-                <rect x="22" y="10" width="36" height="44" rx="5" fill="#f5f2e8" stroke="#c8c2b2" stroke-width="2"/>
-                <path d="M34 32h12M40 26v12" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
-              </svg>
-            </span>
-            <span class="drop-copy">
-              <span class="drop-title">Arraste ou clique para enviar a arte</span>
-              <span class="drop-help">Recebe JPEG, PNG, WebP ou GIF · até 10 MiB</span>
-            </span>
-            <img id="preview" class="preview hidden" alt="Prévia da arte selecionada">
-          </label>
-          <p id="file-name" class="file-name" aria-live="polite"></p>
+    <section class="landing-preview" aria-labelledby="preview-title">
+      <div class="preview-intro">
+        <div>
+          <p class="kicker">O que você recebe</p>
+          <h2 id="preview-title">Um diagnóstico com o que corrigir primeiro.</h2>
+          <p class="section-subtitle">
+            Exemplo real com um panfleto de restaurante (combo de camarão por R$ 149) avaliado por 12 perfis do Rio de Janeiro.
+          </p>
+        </div>
+        <span class="tag">Análise piloto (RJ)</span>
+      </div>
 
-          <label class="field">
-            <span>Texto do post</span>
-            <textarea id="legenda" name="legenda" rows="5" maxlength="2000" placeholder="Escreva a legenda que acompanha a arte…"></textarea>
-            <span class="hint">Opcional · entra como contexto para a leitura, que foca na imagem.</span>
-          </label>
-
-          <label class="field">
-            <span>Contexto da oferta</span>
-            <textarea id="contexto_oferta" name="contexto_oferta" rows="3" maxlength="500" placeholder="Ex.: venda de ingressos para show; evento gratuito; lançamento de produto…"></textarea>
-            <span class="hint">Opcional · ajuda a interpretar o tipo de oferta e evita suposições sobre preço, ingresso ou frete.</span>
-          </label>
-
-          <div class="filters">
-            <div class="filter-grid" aria-label="Filtros de público">
-              <div class="slider-field" data-filter="idade"></div>
-              <div class="slider-field" data-filter="renda_sm"></div>
-              <div class="slider-field" data-filter="escolaridade"></div>
-              <div class="slider-field" data-filter="sexo"></div>
+      <div class="report-preview" role="group" aria-label="Prévia do relatório de diagnóstico">
+        <div class="score-grid">
+          <div class="score-card preview-score-card">
+            <img class="preview-art" src="/piloto-camarao.jpg" width="320" height="424" loading="lazy" decoding="async"
+                 alt="Arte analisada: panfleto do combo Camarão Premium para 2 pessoas com 2 bebidas por R$ 149.">
+            <div class="preview-score-copy">
+              <span class="mini-label">Diagnóstico geral</span>
+              <strong>Boa base, mas vale corrigir os pontos abaixo antes de divulgar.</strong>
+              <span class="pillar-badge status-atencao preview-count">3 ajustes prioritários</span>
             </div>
           </div>
-
-          <div class="uf-selector" id="uf-selector" aria-label="Seleção de UF"></div>
-
-          <div class="form-actions">
-            <button id="submit" class="primary" type="submit">Analisar arte</button>
-            <p class="fineprint">
-              O resultado é um diagnóstico da arte estática. A legenda e o contexto entram apenas como apoio;
-              destino pós-clique, comentários e prova social fora da imagem não entram nesta versão.
-            </p>
-            <p id="form-error" class="error hidden" role="alert"></p>
+          <div class="score-card score-pillars">
+            <span class="mini-label">Leitura por pilar</span>
+            <div class="score-pillar-list">
+              <div class="score-pillar">
+                <div class="score-pillar-head">
+                  <span class="score-pillar-label">Confiança</span>
+                  <span class="pillar-badge status-critico">Crítico</span>
+                </div>
+                <span class="pillar-consensus pillar-consensus-single">Só a logo não basta se a arte circular fora do perfil</span>
+              </div>
+              <div class="score-pillar">
+                <div class="score-pillar-head">
+                  <span class="score-pillar-label">Valor</span>
+                  <span class="pillar-badge status-atencao">Atenção</span>
+                </div>
+                <span class="pillar-consensus">O preço parece alto pelo que entrega</span>
+              </div>
+              <div class="score-pillar">
+                <div class="score-pillar-head">
+                  <span class="score-pillar-label">Clareza</span>
+                  <span class="pillar-badge status-atencao">Atenção</span>
+                </div>
+                <span class="pillar-consensus">Falta dizer onde comprar ou clicar</span>
+              </div>
+            </div>
           </div>
-        </form>
-      </section>
+        </div>
 
-      <aside class="card summary-card" aria-labelledby="summary-title">
-        <h3 id="summary-title">Resumo</h3>
-        <ul class="summary-list">
-          <li><span class="summary-label">Arte</span><span id="sum-arte" class="summary-value muted">✗ Nenhuma</span></li>
-          <li><span class="summary-label">Texto do post</span><span id="sum-texto" class="summary-value">—</span></li>
-          <li><span class="summary-label">Contexto da oferta</span><span id="sum-contexto" class="summary-value">—</span></li>
-          <li><span class="summary-label">Idade</span><span id="sum-idade" class="summary-value">Todas</span></li>
-          <li><span class="summary-label">Renda</span><span id="sum-renda" class="summary-value">Todas</span></li>
-          <li><span class="summary-label">Escolaridade</span><span id="sum-escolaridade" class="summary-value">Todas</span></li>
-          <li><span class="summary-label">Sexo</span><span id="sum-sexo" class="summary-value">Todos</span></li>
-          <li><span class="summary-label">Regiões</span><span id="sum-regioes" class="summary-value summary-regions">Nenhuma região</span></li>
-        </ul>
-      </aside>
-    </div>
+        <div class="preview-priorities">
+          <span class="mini-label">O que corrigir primeiro</span>
+          <ol>
+            <li>
+              <strong>O preço parece alto pelo que entrega</strong>
+              <span>Ao lado do valor, deixe claro que o combo serve 2 pessoas com 2 bebidas e que sai por R$ 74,50 por pessoa. Mantenha a validade de segunda a quinta.</span>
+            </li>
+            <li>
+              <strong>O texto some na tela do celular</strong>
+              <span>Traga a validade para uma faixa horizontal no rodapé, na mesma fonte do restante, em letra maior e com fundo escuro para dar contraste.</span>
+            </li>
+            <li>
+              <strong>Falta um canal direto de contato e a localização</strong>
+              <span>Use uma única faixa no rodapé com @ oficial, WhatsApp, bairro/morada e o caminho de compra. Não espalhe contato, arroba e endereço em blocos separados.</span>
+            </li>
+          </ol>
+        </div>
+      </div>
 
+      <p class="preview-caption">
+        Recorte do relatório de uma análise piloto da arte “Camarão Premium” (RJ).
+        O relatório completo traz o Plano Prático, a leitura por pilar e a base da análise.
+      </p>
+    </section>
   </main>
 
-  <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
-    <div class="overlay-panel" tabindex="-1">
-      <div id="overlay-loading" class="overlay-view">
-        <div id="overlay-graph" class="progress-graph" aria-hidden="true">
-          <svg viewBox="0 0 340 118" role="presentation" focusable="false">
-            <g class="pg-edges">
-              <path class="pg-edge" data-edge="0" d="M 40 54 H 68" />
-              <path class="pg-edge" data-edge="1" d="M 106 54 H 140" />
-              <path class="pg-edge" data-edge="2" d="M 180 54 H 208" />
-              <path class="pg-edge" data-edge="3" d="M 258 54 H 288" />
-            </g>
-            <g class="pg-group" data-stage="recebido">
-              <rect class="pg-node" x="15" y="40" width="22" height="28" rx="4" />
-              <text class="pg-label" x="26" y="96">arte</text>
-            </g>
-            <g class="pg-group" data-stage="territorio">
-              <circle class="pg-dot" cx="80" cy="46" r="3" />
-              <circle class="pg-dot" cx="88" cy="46" r="3" />
-              <circle class="pg-dot" cx="96" cy="46" r="3" />
-              <circle class="pg-dot" cx="80" cy="62" r="3" />
-              <circle class="pg-dot" cx="88" cy="62" r="3" />
-              <circle class="pg-dot" cx="96" cy="62" r="3" />
-              <text class="pg-label" x="88" y="96">território</text>
-            </g>
-            <g class="pg-group" data-stage="amostra">
-              <circle class="pg-dot" cx="160" cy="38" r="2.4" />
-              <circle class="pg-dot" cx="169.4" cy="41.1" r="2.4" />
-              <circle class="pg-dot" cx="175.2" cy="49.1" r="2.4" />
-              <circle class="pg-dot" cx="175.2" cy="58.9" r="2.4" />
-              <circle class="pg-dot" cx="169.4" cy="66.9" r="2.4" />
-              <circle class="pg-dot" cx="160" cy="70" r="2.4" />
-              <circle class="pg-dot" cx="150.6" cy="66.9" r="2.4" />
-              <circle class="pg-dot" cx="144.8" cy="58.9" r="2.4" />
-              <circle class="pg-dot" cx="144.8" cy="49.1" r="2.4" />
-              <circle class="pg-dot" cx="150.6" cy="41.1" r="2.4" />
-              <text class="pg-label" x="160" y="96">amostra</text>
-            </g>
-            <g class="pg-group" data-stage="leitura">
-              <circle class="pg-call" data-call="1" cx="214" cy="46" r="4.6" />
-              <circle class="pg-call" data-call="2" cx="232" cy="46" r="4.6" />
-              <circle class="pg-call" data-call="3" cx="250" cy="46" r="4.6" />
-              <circle class="pg-call" data-call="4" cx="214" cy="62" r="4.6" />
-              <circle class="pg-call" data-call="5" cx="232" cy="62" r="4.6" />
-              <circle class="pg-call" data-call="6" cx="250" cy="62" r="4.6" />
-              <text class="pg-label" x="232" y="96">leitura</text>
-            </g>
-            <g class="pg-group" data-stage="sintese">
-              <circle class="pg-node" cx="306" cy="54" r="13" />
-              <path class="pg-check" d="M 299.5 54 l 4.4 4.4 L 313 47.5" />
-              <text class="pg-label" x="306" y="96">nota</text>
-            </g>
-          </svg>
-        </div>
-        <p class="kicker">Passo 2</p>
-        <h2 id="overlay-title">Analisando a arte</h2>
-        <p id="overlay-phase" class="overlay-phase" aria-live="polite">Arte recebida</p>
-        <p id="overlay-detail" class="overlay-detail muted">Preparando o recorte do público…</p>
-        <div
-          id="overlay-bar"
-          class="progress-track"
-          role="progressbar"
-          aria-label="Progresso da análise"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow="0"
-        >
-          <div id="overlay-bar-fill" class="progress-fill"></div>
-        </div>
-        <p class="overlay-note muted">Não feche esta aba. Isso costuma levar alguns segundos.</p>
-      </div>
-      <div id="overlay-error" class="overlay-view hidden" role="alert">
-        <p class="kicker">Não foi possível concluir</p>
-        <h2>Algo saiu do previsto</h2>
-        <p id="overlay-error-text" class="muted"></p>
-        <button id="overlay-back" class="secondary" type="button">Voltar ao formulário</button>
-      </div>
-    </div>
-  </div>
-
   <footer class="footer">
-    <span>Replicare · ensaio de mercado para micro, pequenos negócios e empreendedores.</span>
-    <span>Diagnóstico, não previsão de conversão.</span>
+    <span>Replicare. Ferramenta de validação de ofertas para pequenos negócios.</span>
+    <span>Simulação diagnóstica com dados públicos (IBGE e TIC Domicílios).</span>
   </footer>
-
-  <script src="/br-states.js"></script>
-  <script src="/app.js"></script>
 </body>
 </html>

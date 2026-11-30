@@ -900,7 +900,7 @@ function initRepeat() {
   button.addEventListener('click', () => {
     const id = simulationId();
     if (!id) return;
-    window.location.assign(`/?repetir=${encodeURIComponent(id)}`);
+    window.location.assign(`/simulate?repetir=${encodeURIComponent(id)}`);
   });
 }
 

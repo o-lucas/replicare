@@ -32,9 +32,10 @@ src/api/
 
 | Rota | Descrição |
 |---|---|
-| `GET /` | UI estática de `src/web/`. |
+| `GET /` | Landing page pública (`src/web/index.html`). |
+| `GET /simulate` | Formulário da aplicação (`simulate.html` + `app.js`). |
 | `GET /relatorio/{id}` | Página de relatório; o ID é usado pelo `report.js`. |
-| `GET /health` | Probe de saúde (única rota fora do gate). |
+| `GET /health` | Probe de saúde. |
 | `GET /api/v1/segmentos/previa` | Prévia da amostra e do perfil do recorte. |
 | `POST /api/v1/simulacoes` | Inicia uma análise (`multipart/form-data`). |
 | `GET /api/v1/simulacoes/{id}` | Polling de status, progresso e resultado. |
@@ -71,9 +72,11 @@ metadados de cobertura.
 
 ## Autenticação
 
-Todas as rotas, exceto `GET /health`, exigem HTTP Basic. A credencial de
-demonstração é `demouser` / `hackbrasil`, fixa no projeto (em `Settings`). O gate
-não implementa usuários, sessão, rate limit nem autorização por recurso.
+Só são públicas a landing (`GET /`), seu CSS (`/styles.css`), a miniatura da
+arte do piloto (`/piloto-camarao.jpg`) e os favicons, além do probe `GET
+/health`. O formulário, o relatório e a API exigem HTTP Basic. A credencial de demonstração é `demouser` / `hackbrasil`, fixa no
+projeto (em `Settings`). O gate não implementa usuários, sessão, rate limit nem
+autorização por recurso.
 
 ## Rodar
 
@@ -85,6 +88,7 @@ uv run uvicorn api.main:app
 
 Para demo sem chave: `LLM_PROVIDER=fake uv run uvicorn api.main:app`.
 
-A UI fica em `http://localhost:8000/`. Para detalhes de UI e fluxo, consulte
+A landing fica em `http://localhost:8000/` e o formulário (protegido pelo gate)
+em `http://localhost:8000/simulate`. Para detalhes de UI e fluxo, consulte
 [`docs/UI.md`](UI.md). O pipeline que gera as tabelas está em
 [`docs/PIPELINE.md`](PIPELINE.md).

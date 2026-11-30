@@ -112,8 +112,8 @@ class CopyTest(unittest.TestCase):
             "imageUrl",
         ):
             self.assertIn(token, js)
-        index = (WEB_DIR / "index.html").read_text(encoding="utf-8")
-        self.assertIn('id="repeat-notice"', index)
+        simulate = (WEB_DIR / "simulate.html").read_text(encoding="utf-8")
+        self.assertIn('id="repeat-notice"', simulate)
 
     def test_artwork_resolution_is_shared_by_summary_preview_and_submit(self):
         """A arte restaurada precisa contar no resumo, na prévia e no envio."""

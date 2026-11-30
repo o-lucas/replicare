@@ -12,7 +12,7 @@ from starlette.responses import PlainTextResponse
 from api.auth import require_basic_auth
 
 
-def _request(path: str = "/", authorization: str | None = None) -> Request:
+def _request(path: str = "/simulate", authorization: str | None = None) -> Request:
     headers = [] if authorization is None else [(b"authorization", authorization.encode())]
     scope = {
         "type": "http",
@@ -63,6 +63,24 @@ class BasicAuthMiddlewareTest(unittest.TestCase):
     def test_health_is_public(self):
         self.assertEqual(self._call(_request(path="/health")).status_code, 200)
         self.assertEqual(self._call(_request(path="/health/")).status_code, 200)
+
+    def test_landing_and_its_assets_are_public(self):
+        paths = (
+            "/",
+            "/styles.css",
+            "/piloto-camarao.jpg",
+            "/favicon.svg",
+            "/favicon-32.png",
+            "/apple-touch-icon.png",
+        )
+        for path in paths:
+            with self.subTest(path=path):
+                self.assertEqual(self._call(_request(path=path)).status_code, 200)
+
+    def test_application_pages_are_gated(self):
+        for path in ("/simulate", "/relatorio/abc", "/app.js", "/api/v1/simulacoes/abc"):
+            with self.subTest(path=path):
+                self.assertEqual(self._call(_request(path=path)).status_code, 401)
 
     def test_malformed_header_is_rejected(self):
         headers = (
@@ -130,12 +148,27 @@ class ApplicationGateTest(unittest.TestCase):
         return result["status"], result["body"]
 
     def test_form_page_requires_credentials(self):
-        self.assertEqual(self._get("/")[0], 401)
+        self.assertEqual(self._get("/simulate")[0], 401)
 
     def test_form_page_loads_with_credentials(self):
-        status, body = self._get("/", _basic("demouser", "hackbrasil"))
+        status, body = self._get("/simulate", _basic("demouser", "hackbrasil"))
         self.assertEqual(status, 200)
         self.assertIn("Formulário de simulação", body.decode())
+
+    def test_report_page_requires_credentials(self):
+        self.assertEqual(self._get("/relatorio/abc")[0], 401)
+
+    def test_landing_page_stays_public(self):
+        status, body = self._get("/")
+        self.assertEqual(status, 200)
+        html = body.decode()
+        self.assertIn("Testar minha arte", html)
+        self.assertIn('href="/simulate"', html)
+
+    def test_landing_assets_stay_public(self):
+        for path in ("/styles.css", "/piloto-camarao.jpg", "/favicon.svg"):
+            with self.subTest(path=path):
+                self.assertEqual(self._get(path)[0], 200)
 
     def test_health_probe_stays_public(self):
         self.assertEqual(self._get("/health")[0], 200)

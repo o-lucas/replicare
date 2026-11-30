@@ -22,7 +22,9 @@ class ApiRouteTest(unittest.TestCase):
     def test_app_imports(self):
         self.assertEqual(app.title, "Replicare API")
         self.assertIn("/api/v1/segmentos/previa", app.openapi()["paths"])
-        self.assertIn("/relatorio/{simulacao_id}", {getattr(route, "path", None) for route in app.routes})
+        paths = {getattr(route, "path", None) for route in app.routes}
+        self.assertIn("/relatorio/{simulacao_id}", paths)
+        self.assertIn("/simulate", paths)
 
     def test_previa_pe(self):
         response = segment_preview(
@@ -52,7 +54,7 @@ class ApiRouteTest(unittest.TestCase):
 
         root = Path(__file__).resolve().parents[1]
         web = root / "src" / "web"
-        for name in ("index.html", "styles.css", "app.js", "report.html", "report.js"):
+        for name in ("index.html", "simulate.html", "styles.css", "app.js", "report.html", "report.js"):
             self.assertTrue((web / name).exists(), name)
         report_html = (web / "report.html").read_text()
         report_js = (web / "report.js").read_text()
@@ -60,9 +62,9 @@ class ApiRouteTest(unittest.TestCase):
         self.assertIn("criterios-body", report_html)
         self.assertIn("score-pillars", report_html)
         self.assertIn("calibration-note", report_html)
-        index_html = (web / "index.html").read_text()
-        self.assertIn("overlay-graph", index_html)
-        self.assertIn('data-stage="leitura"', index_html)
+        simulate_html = (web / "simulate.html").read_text()
+        self.assertIn("overlay-graph", simulate_html)
+        self.assertIn('data-stage="leitura"', simulate_html)
         self.assertIn("renderProgress", (web / "app.js").read_text())
         self.assertIn("Perfil real do seu público", report_html)
         self.assertIn("Dados oficiais da população (Censo IBGE)", report_html)
@@ -71,6 +73,29 @@ class ApiRouteTest(unittest.TestCase):
         self.assertIn("fix-step", report_js)
         self.assertIn("1º Lote", report_js)
         self.assertNotIn("Ingressos a partir de R$ X no Sympla", report_js)
+
+    def test_landing_sends_visitors_to_the_form(self):
+        from pathlib import Path
+
+        web = Path(__file__).resolve().parents[1] / "src" / "web"
+        landing = (web / "index.html").read_text()
+        self.assertIn('href="/simulate"', landing)
+        self.assertIn("Teste sua comunicação antes de publicar ou impulsionar", landing)
+        self.assertIn('class="report-preview"', landing)
+        self.assertIn("Camarão Premium", landing)
+        self.assertIn("https://github.com/o-lucas/replicare", landing)
+        self.assertIn('href="/styles.css"', landing)
+        self.assertIn('src="/piloto-camarao.jpg"', landing)
+        self.assertTrue((web / "piloto-camarao.jpg").is_file())
+        self.assertIn('status-critico">Crítico', landing)
+        self.assertEqual(landing.count('status-atencao">Atenção'), 2)
+        self.assertNotIn('id="form"', landing)
+        simulate = (web / "simulate.html").read_text()
+        self.assertIn('id="form"', simulate)
+        for asset in ('href="/styles.css"', 'src="/app.js"', 'src="/br-states.js"'):
+            self.assertIn(asset, simulate)
+        self.assertIn('href="/simulate"', (web / "report.html").read_text())
+        self.assertIn("/simulate?repetir=", (web / "report.js").read_text())
 
 
 if __name__ == "__main__":
