@@ -10,7 +10,6 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from .artifacts import load_artifacts
-from .auth import require_basic_auth
 from .config import settings
 from .llm import configured_provider_name
 from .routes import router
@@ -45,11 +44,6 @@ async def revalidate_assets(request: Request, call_next):
     response = await call_next(request)
     response.headers["Cache-Control"] = "no-cache"
     return response
-
-
-# Registered after ``revalidate_assets`` so it wraps every response, including
-# 401s, and no route (static files included) escapes the gate.
-app.middleware("http")(require_basic_auth)
 
 
 @app.get("/health")

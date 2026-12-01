@@ -5,7 +5,6 @@ Aplicação FastAPI com módulos flat em `src/api/`:
 ```text
 src/api/
   main.py         # app FastAPI + lifespan
-  auth.py         # gate HTTP Basic do piloto
   config.py       # configuração por ambiente
   routes.py       # endpoints
   schemas.py      # modelos Pydantic
@@ -70,16 +69,11 @@ metadados de cobertura.
 `status`: `processando`, `concluida` ou `erro`. `entrega`: `normal`,
 `com_ressalva` ou `retido`. As ressalvas são específicas por barreira.
 
-## Autenticação
+## Acesso
 
-São públicas a landing (`GET /`), seu CSS (`/styles.css`), a miniatura da arte
-do piloto (`/piloto-camarao.jpg`), os favicons, o probe `GET /health`, o
-`report.js`, as páginas `GET /relatorio/{id}` e as leituras `GET
-/api/v1/simulacoes/{id}` e `/imagem`. O ID do relatório funciona como link
-compartilhável. O formulário, a prévia de segmento e a criação de simulação
-exigem HTTP Basic. A credencial de demonstração é `demouser` / `hackbrasil`,
-fixa no projeto (em `Settings`). O gate não implementa usuários, sessão, rate
-limit nem autorização por recurso.
+A aplicação não tem autenticação. Landing, formulário, relatório e API ficam
+abertos; o ID do relatório funciona como link compartilhável. Não há usuários,
+sessão, rate limit nem autorização por recurso.
 
 ## Rodar
 
@@ -91,7 +85,7 @@ uv run uvicorn api.main:app
 
 Para demo sem chave: `LLM_PROVIDER=fake uv run uvicorn api.main:app`.
 
-A landing fica em `http://localhost:8000/` e o formulário (protegido pelo gate)
-em `http://localhost:8000/simulate`. Para detalhes de UI e fluxo, consulte
+A landing fica em `http://localhost:8000/` e o formulário em
+`http://localhost:8000/simulate`. Para detalhes de UI e fluxo, consulte
 [`docs/UI.md`](UI.md). O pipeline que gera as tabelas está em
 [`docs/PIPELINE.md`](PIPELINE.md).

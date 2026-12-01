@@ -50,9 +50,6 @@ class Settings:
     storage_dir: Path = Path(os.getenv("REPLICARE_STORAGE_DIR", str(ROOT / "storage")))
     max_upload_bytes: int = int(os.getenv("REPLICARE_MAX_UPLOAD_BYTES", str(10 * 1024 * 1024)))
     llm_timeout: float = 90.0
-    auth_enabled: bool = True
-    auth_user: str = "demouser"
-    auth_password: str = "hackbrasil"
 
     @property
     def uploads_dir(self) -> Path:

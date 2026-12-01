@@ -21,10 +21,8 @@ Para experimentar sem instalar nada, há uma versão pública de testes:
 - **Landing:** [replicare.onrender.com](https://replicare.onrender.com)
 - **Formulário:** [replicare.onrender.com/simulate](https://replicare.onrender.com/simulate)
 - **Relatório pronto:** [exemplo já processado](https://replicare.onrender.com/relatorio/0e9cd56f961644c5a4a64eaf6bd34c2f)
-- **Usuário:** `demouser`
-- **Senha:** `hackbrasil`
 
-A landing é aberta. Ao clicar em **Testar minha arte**, o navegador abre a janela de login do gate: é só preencher o usuário e a senha acima. Cada simulação real conversa com a API da DeepSeek, por isso o formulário é protegido por essas credenciais de demonstração. O relatório pronto abre sem login, basta o link, e serve de exemplo quando não der para rodar uma simulação ao vivo. Na primeira visita, o servidor pode levar alguns segundos para responder.
+Tudo fica aberto: landing, formulário e relatório. Cada simulação real conversa com a API da DeepSeek, então o tempo de resposta depende do provedor. Na primeira visita, o servidor pode levar alguns segundos para responder.
 
 ## 🎯 O problema
 
@@ -93,14 +91,13 @@ uv run uvicorn api.main:app
 ```
 
 A única variável obrigatória é `LLM_API_KEY`. O provedor é DeepSeek por padrão;
-modelo, endpoint e gate são fixos:
+modelo e endpoint são fixos:
 
 | Item | Valor |
 |---|---|
 | Provider | `deepseek` (padrão) ou `fake` para demo sem chave |
 | Modelo | `deepseek-flash` |
 | Endpoint | `https://api.deepseek.com` |
-| Gate | HTTP Basic com `demouser` / `hackbrasil` |
 
 | Variável | Descrição |
 |---|---|
@@ -116,11 +113,8 @@ LLM_PROVIDER=fake uv run uvicorn api.main:app
 
 O provedor fake não avalia a imagem.
 
-A landing fica em `http://localhost:8000/` e é pública. O formulário fica em
-`http://localhost:8000/simulate` e pede a credencial do gate. O gate é uma
-credencial única e estática para o piloto — não há usuários, sessão nem rate
-limit. Para exposição pública, use HTTPS. Para trocar usuário/senha, altere
-`Settings` em `src/api/config.py` e faça um novo deploy.
+A landing fica em `http://localhost:8000/` e o formulário em
+`http://localhost:8000/simulate`. Para exposição pública, use HTTPS.
 
 ## 📁 Organização do repositório
 
@@ -148,8 +142,6 @@ locais e também não é versionado.
   100%.
 - Não há validação preditiva contra campanhas reais; a calibração existente mede
   consistência e ancoragem, não acerto de mercado.
-- O gate de acesso é uma credencial de demonstração, adequada ao piloto — não a
-  produção.
 
 ## 📄 Licença e uso
 

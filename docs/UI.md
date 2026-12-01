@@ -19,7 +19,7 @@ absolutos e não tem estado próprio além do formulário.
 - `/` — landing pública (`index.html` + `styles.css`): proposta de valor, os
   três passos, a prévia de um relatório real (arte “Camarão Premium” com
   miniatura em `piloto-camarao.jpg`) e o CTA para o formulário.
-- `/simulate` — formulário (`simulate.html` + `app.js`), protegido pelo gate.
+- `/simulate` — formulário (`simulate.html` + `app.js`), aberto.
 - `/relatorio/{id}` — relatório autocontido e público; o ID vem de
   `location.pathname` (aceita também `?id=`) e funciona como link compartilhável.
 - `/simulate?repetir={id}` — formulário preenchido a partir de uma análise
