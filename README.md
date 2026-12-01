@@ -20,7 +20,7 @@ Para experimentar sem instalar nada, há uma versão pública de testes:
 
 - **Landing:** [replicare.onrender.com](https://replicare.onrender.com)
 - **Formulário:** [replicare.onrender.com/simulate](https://replicare.onrender.com/simulate)
-- **Relatório pronto:** [exemplo já processado](https://replicare.onrender.com/relatorio/0e9cd56f961644c5a4a64eaf6bd34c2f)
+- **Relatório pronto:** [exemplo já processado](https://replicare.onrender.com/relatorio/17b9017e192547189e83375a073013a1)
 
 Tudo fica aberto: landing, formulário e relatório. Cada simulação real conversa com a API da DeepSeek, então o tempo de resposta depende do provedor. Na primeira visita, o servidor pode levar alguns segundos para responder.
 
